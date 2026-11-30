@@ -4,10 +4,10 @@ import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "../../db/index.js";
 import { usageDaily } from "../../db/schema.js";
 
-export const METRICS = ["visit", "pageview", "search", "search_no_results", "filter", "assistant", "profile", "profile_shown", "profile_skip", "assistant_role",
+export const METRICS = ["visit", "directory_visit", "pageview", "pageview_hour", "search", "search_no_results", "filter", "assistant", "profile", "profile_shown", "profile_skip", "assistant_role",
   "visitor_day", "visitor_new", "visitor_month", "country", "assistant_capped", "jobs_assistant", "jobs_assistant_capped", "training_assistant", "training_assistant_capped"] as const;
 // Counted on the server only. The browser can't send these.
-const SERVER_ONLY = new Set(["assistant", "country", "assistant_capped", "jobs_assistant", "jobs_assistant_capped", "training_assistant", "training_assistant_capped"]);
+const SERVER_ONLY = new Set(["pageview_hour", "assistant", "country", "assistant_capped", "jobs_assistant", "jobs_assistant_capped", "training_assistant", "training_assistant_capped"]);
 // Sent once per browser (per day, ever, or per month). The browser only remembers the date it last sent them.
 const VISITOR = new Set(["visitor_day", "visitor_new", "visitor_month"]);
 
@@ -48,8 +48,26 @@ const KEY = /^[a-z0-9]([a-z0-9:-]{0,58}[a-z0-9])?$/;
 export const MAX_EVENTS = 5;
 
 // Days run on Singapore time, so "today" matches the dashboard reader's day.
-export function sgDay(date = new Date()): string {
-  return new Date(date.getTime() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
+export function sgTimestamp(date = new Date()): string {
+  return new Date(date.getTime() + 8 * 60 * 60 * 1000).toISOString();
+}
+export const sgDay = (date = new Date()) => sgTimestamp(date).slice(0, 10);
+
+const DIRECTORIES = { "service-directory": "Service directory", jobs: "Jobs board", training: "Training directory" } as const;
+type Directory = keyof typeof DIRECTORIES;
+const isDirectory = (key: string): key is Directory => Object.hasOwn(DIRECTORIES, key);
+function pageDirectory(key: string): Directory | undefined {
+  if (isDirectory(key)) return key;
+  if (key === "home" || key.startsWith("help:")) return "service-directory";
+  if (key === "job") return "jobs";
+}
+
+export function hourlyPageviews(events: UsageEvent[], sgTime: string): UsageEvent[] {
+  const hour = sgTime.slice(11, 13);
+  return events.flatMap(event => {
+    const directory = event.metric === "pageview" ? pageDirectory(event.key) : undefined;
+    return directory ? [{ metric: "pageview_hour", key: `${directory}:${hour}` }] : [];
+  });
 }
 
 // Search engines and link previewers shouldn't count as people.
@@ -69,6 +87,7 @@ export function cleanEvents(input: unknown): UsageEvent[] {
     const key = (e as { key?: unknown }).key ?? "";
     if (typeof metric !== "string" || !(METRICS as readonly string[]).includes(metric) || SERVER_ONLY.has(metric)) continue;
     if (typeof key !== "string" || (key !== "" && !KEY.test(key))) continue;
+    if (metric === "directory_visit" && !isDirectory(key)) continue;
     // Pop-up answers must be from the fixed lists; anything else is dropped.
     if (metric === "profile") { const [role, agency, extra] = key.split(":"); if (extra !== undefined || !isRole(role) || !isAgency(agency)) continue; }
     if (metric === "assistant_role" && !isRole(key)) continue;
@@ -184,6 +203,8 @@ export function summarise(rows: UsageRow[], subs: SubmissionRow[], period: Retur
   const daily = new Map<string, Totals & { day: string }>();
   for (let d = period.from; d <= period.to; d = addDays(d, 1)) daily.set(d, { day: d, ...zero() });
   const pages = new Map<string, number>(), filters = new Map<string, number>();
+  const directories = Object.entries(DIRECTORIES).map(([key, label]) => ({ key, label, visits: 0, pageviews: 0, hourly: Array<number>(24).fill(0) }));
+  const byDirectory = new Map(directories.map(directory => [directory.key, directory]));
   const roles = new Map<string, number>(), agencies = new Map<string, number>(), assistantByRole = new Map<string, number>();
   const combos = new Map<string, number>(), countries = new Map<string, number>();
   let uniqueThisMonth = 0;
@@ -198,6 +219,19 @@ export function summarise(rows: UsageRow[], subs: SubmissionRow[], period: Retur
     if (inCurrent(r.day)) {
       if (field) { totals[field] += n; daily.get(r.day)![field] += n; }
       if (r.metric === "pageview" && r.key) bump(pages, r.key, n);
+      if (r.metric === "pageview") {
+        const directory = byDirectory.get(pageDirectory(r.key) ?? "");
+        if (directory) directory.pageviews += n;
+      }
+      if (r.metric === "directory_visit") {
+        const directory = byDirectory.get(r.key);
+        if (directory) directory.visits += n;
+      }
+      if (r.metric === "pageview_hour") {
+        const match = /^([^:]+):([01]\d|2[0-3])$/.exec(r.key);
+        const directory = match && byDirectory.get(match[1]);
+        if (directory && match) directory.hourly[Number(match[2])] += n;
+      }
       if (r.metric === "filter" && r.key) bump(filters, r.key, n);
       if (r.metric === "profile" && r.key) {
         const [role, agency] = r.key.split(":");
@@ -218,7 +252,7 @@ export function summarise(rows: UsageRow[], subs: SubmissionRow[], period: Retur
   const sorted = (m: Map<string, number>) => [...m].map(([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count || a.key.localeCompare(b.key));
   const asked = totals.profiles + totals.profileSkips;
   return {
-    range: period, totals, previous, daily: [...daily.values()], pages: sorted(pages), filters: sorted(filters),
+    range: period, totals, previous, daily: [...daily.values()], pages: sorted(pages), filters: sorted(filters), directories,
     visitors: {
       thisMonth: uniqueThisMonth,           // different browsers since the 1st of this month
       monthFrom: period.monthFrom,

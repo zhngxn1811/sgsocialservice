@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const page = readFileSync(new URL('../public/service-directory.html', import.meta.url), 'utf8');
 // esc lives in the shared renderer (public/render.js), which the page loads first.
 const sharedRenderer = readFileSync(new URL('../public/render.js', import.meta.url), 'utf8');
 const rendererSource = page.slice(page.indexOf('function md(t){'), page.indexOf('let abortCtl=null;'));

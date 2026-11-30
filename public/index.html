@@ -3,264 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SG Social Services | Singapore Referral Directory</title>
-<meta name="description" content="Find social services in Singapore, including family services, counselling and mental health support. Use our free SG directory for your next referral.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="/site.css">
-
+<title>SG Social Services | Singapore’s Social Service Hub</title>
+<meta name="description" content="Find social services, community support, social sector jobs and professional training in Singapore in one free, volunteer-run hub.">
+<meta property="og:site_name" content="SG Social Services">
+<meta property="og:title" content="SG Social Services | Singapore’s Social Service Hub">
+<meta property="og:description" content="Find social services, community support, social sector jobs and professional training in Singapore in one free, volunteer-run hub.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_SG">
+<meta name="twitter:card" content="summary_large_image">
+<!-- build:head -->
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="apple-mobile-web-app-title" content="SG Social">
-<meta name="theme-color" content="#18262B" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#E6ECEA" media="(prefers-color-scheme: dark)">
-<meta property="og:site_name" content="SG Social Services">
-<meta property="og:title" content="SG Social Services | Singapore Referral Directory">
-<meta property="og:description" content="Find social services in Singapore, including family services, counselling and mental health support. Use our free SG directory for your next referral.">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="en_SG">
-<meta name="twitter:card" content="summary_large_image">
-<!-- build:head (canonical link, share image and structured data, added by scripts/build.mjs) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/home.css">
 <script src="/theme.js"></script>
-<script src="/donations.js" defer></script>
+<script src="/track.js" defer></script>
 </head>
 <body>
-<div class="crisis" role="region" aria-label="Crisis lines">
-  <div class="wrap">
-    <b>Immediate risk</b>
-    <span>Emergency <span class="mono">995</span> / Police <span class="mono">999</span></span>
-    <span>SOS <span class="mono">1767</span></span>
-    <span>National mindline <span class="mono">1771</span></span>
-    <span>Anti-Violence &amp; Sexual Harassment <span class="mono">1800 777 0000</span></span>
-  </div>
-</div>
-
-<header class="top">
-  <div class="wrap">
-    <div class="brand">
-      <div class="mark" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-4.4-7-10.2A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7 2.8C19 16.6 12 21 12 21Z" fill="var(--accent-ink)"/></svg>
-      </div>
-      <div>
-        <h1>SG Social Services</h1>
-        <p>Referral directory for Social Services in Singapore</p>
-      </div>
-    </div>
-    <div class="header-actions"><button class="theme-toggle" type="button" aria-pressed="false" aria-label="Dark mode" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg><span>Dark mode</span></button>
-    <a class="btn teal" href="https://sgsocialservices.app/jobs/">Jobs Board</a>
-    <button class="btn primary" id="openForm" type="button">Recommend a service or report an update</button></div>
-  </div>
-</header>
-
 <main>
-  <section class="wrap desk" aria-labelledby="asstTitle">
-    <div class="panel">
-      <p class="eyebrow">Case resourcing assistant</p>
-      <h2 id="asstTitle">Describe the presenting issues</h2>
-      <p class="lede">The assistant reads the directory below and suggests which services fit this case, in what order, and what to check before referring. You can also ask it to draft referral letters for you.</p>
-      <label for="caseText">Case summary and request (de-identified)</label>
-      <textarea id="caseText" placeholder="Example: 42F, sole caregiver to two primary-school kids. Husband's gambling has led to about $18k in debt, utilities in arrears. Reports he shouts and once pushed her during an argument last month. Low mood, poor sleep, no current suicidal ideation reported. Prefers Mandarin. You can also ask: Draft a referral letter to a family service centre based on this summary."></textarea>
-      <div class="privacy"><strong>No identifying details.</strong> Leave out names, NRIC, addresses, phone numbers and school names. Age, gender and circumstances are enough.</div>
-      <div class="row">
-        <button class="btn teal" id="askBtn" type="button">Find services or draft a letter</button>
-        <button class="btn" id="clearBtn" type="button">Clear</button>
+  <section class="home-hero" aria-labelledby="homeTitle">
+    <div class="wrap home-hero-inner">
+      <div class="home-intro">
+        <h1 id="homeTitle">Singapore's First and Only AI-Powered Directory for Helping Professionals.</h1>
+        <ul class="home-counts" role="list" aria-label="Directory at a glance">
+          <li><strong><!-- build:service-count --></strong> Service listings</li>
+          <li><strong><!-- build:issue-count --></strong> Presenting issues</li>
+          <li><strong><!-- build:training-count --></strong> Courses &amp; programmes</li>
+        </ul>
+        <p>Look up support for yourself or someone you work with, explore jobs in the social service sector, or find training to build your practice.</p>
+        <div class="home-hero-links"><a class="btn teal" href="/service-directory">Find social services <span aria-hidden="true">→</span></a><a href="/help/suicide-prevention-crisis/">Urgent support and helplines</a></div>
       </div>
-    </div>
-    <div class="panel out" id="out" aria-live="polite">
-      <p class="placeholder">Suggestions will appear here, grouped by presenting issue, with risk flags first. You can also request a referral-letter draft. Enter your de-identified case summary and request on the left to get started.</p>
+      <div class="home-map" aria-hidden="true">
+        <svg viewBox="0 0 400 325" fill="none" focusable="false">
+          <defs><pattern id="mapDots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#90aea1" fill-opacity=".42"/></pattern></defs>
+          <rect width="400" height="325" fill="url(#mapDots)"/>
+          <circle cx="205" cy="162" r="101" stroke="#b6cfb9" stroke-opacity=".32"/>
+          <circle cx="205" cy="162" r="120" stroke="#b6cfb9" stroke-opacity=".23" stroke-dasharray="3 7"/>
+          <path d="M71 231h69l65-69h109M205 162l56-80h68" stroke="#e1be78" stroke-width="2"/>
+          <circle cx="71" cy="231" r="7" fill="#f3da9e"/><circle cx="314" cy="162" r="7" fill="#f3da9e"/><circle cx="329" cy="82" r="7" fill="#f3da9e"/>
+          <circle cx="205" cy="162" r="29" fill="#f3da9e"/>
+          <path d="M205 175s-13-8.2-13-18.9a8 8 0 0 1 13-5.2 8 8 0 0 1 13 5.2c0 10.7-13 18.9-13 18.9Z" fill="#17352f"/>
+        </svg>
+        <span class="home-map-caption">ONE HUB / THREE DIRECTORIES</span>
+      </div>
     </div>
   </section>
 
-  <section class="wrap" aria-labelledby="dirTitle">
-    <div class="dir-head">
-      <div>
-        <h2 id="dirTitle">Directory</h2>
-        <p class="meta"><span id="count"><!-- build:count --></span> · Contact details last checked Nov 2026. Confirm hours and eligibility before referring.</p>
-      </div>
-      <input id="q" type="search" placeholder="Search services, e.g. gambling, Mandarin, debt" aria-label="Search services">
+  <section class="wrap home-directories" aria-labelledby="exploreTitle">
+    <div class="home-section-heading"><p class="eyebrow">Explore the hub</p><h2 id="exploreTitle">Three places to start</h2></div>
+    <div class="home-directory-grid">
+      <article><p class="home-index" aria-hidden="true">01 / FIND SUPPORT</p><h3><a href="/service-directory">Service directory <span aria-hidden="true">↗</span></a></h3><p>Search for counselling, family and disability services, financial assistance, and more. Browse by presenting issue or use the case assistant to plan a referral.</p></article>
+      <article><p class="home-index" aria-hidden="true">02 / FIND WORK</p><h3><a href="/jobs/">Jobs board <span aria-hidden="true">↗</span></a></h3><p>Explore social service and healthcare roles in Singapore, from internships to experienced positions. Find a role here and apply through the employer’s listing.</p></article>
+      <article><p class="home-index" aria-hidden="true">03 / BUILD SKILLS</p><h3><a href="/training/">Training directory <span aria-hidden="true">↗</span></a></h3><p>Find short courses, supervision and postgraduate programmes for social workers, counsellors and psychologists.</p></article>
     </div>
-    <div class="cats" id="cats" role="group" aria-label="Filter by presenting issue"><!-- build:cats --></div>
-    <div class="grid" id="grid"><!-- build:grid --></div>
-    <nav class="directory-pages" id="directoryPages" aria-label="Directory pages" hidden>
-      <button class="btn" id="prevPage" type="button" aria-controls="grid">Previous</button>
-      <span id="pageStatus" role="status"></span>
-      <button class="btn" id="nextPage" type="button" aria-controls="grid">Next</button>
-    </nav>
   </section>
 
-  <!-- build:browse (links to each presenting-issue page, added by scripts/build.mjs) -->
+  <section class="wrap home-issues" aria-labelledby="helpTitle">
+    <div class="home-section-heading"><p class="eyebrow">Community support</p><h2 id="helpTitle">Browse by what you need</h2></div>
+    <!-- build:featured-issues -->
+  </section>
+
+  <section class="wrap home-giving" aria-labelledby="givingTitle">
+    <div class="home-giving-inner">
+      <div><p class="eyebrow">Independent and volunteer-run</p><h2 id="givingTitle">Help keep this site free.</h2><p>Contributions help cover hosting and the cost of running our assistants, so anyone can use the directories without paying.</p></div>
+      <a class="btn teal" href="https://buymeacoffee.com/sgsocialservices">Support us on Buy Me a Coffee <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
 </main>
-
-<footer><div class="wrap">SG Social Services is an independent, volunteer-run directory. It is not affiliated with MSF or any listed agency. The assistant gives suggestions, not clinical or legal advice. Use your professional judgement and your agency's protocols, especially for risk. <a href="/privacy.html">Privacy</a> · <a href="/sitemap">Sitemap</a></div></footer>
-
-<dialog id="dlg" aria-labelledby="dlgTitle">
-  <form class="modal" id="subForm" name="service-recommendations-updates" method="POST" data-netlify="true" netlify-honeypot="website" novalidate>
-    <input type="hidden" name="form-name" value="service-recommendations-updates">
-    <input type="hidden" id="fKind" name="kind" value="recommend">
-    <h2 id="dlgTitle">Help keep this directory useful</h2>
-    <div class="seg" role="group" aria-label="Submission type">
-      <button type="button" data-kind="recommend" aria-pressed="true">Recommend a service</button>
-      <button type="button" data-kind="update" aria-pressed="false">Report an update</button>
-    </div>
-    <p class="note">Prefer a full page? <a href="/recommend">Recommend a service</a> or <a href="/report">report an update</a>.</p>
-    <div id="fRecommend">
-      <div class="two">
-        <div><label for="fName">Service or programme name</label><input id="fName" name="name" required></div>
-        <div><label for="fOrg">Organisation</label><input id="fOrg" name="org"></div>
-      </div>
-      <div style="margin-top:12px"><label for="fCat">Best fits under</label><select id="fCat" name="category"></select></div>
-      <div class="two" style="margin-top:12px">
-        <div><label for="fPhone">Phone / hotline</label><input id="fPhone" name="phone"></div>
-        <div><label for="fWeb">Website</label><input id="fWeb" name="web" placeholder="https://"></div>
-      </div>
-      <div class="two" style="margin-top:12px">
-        <div><label for="fSmsWhatsapp">SMS/WhatsApp</label><input id="fSmsWhatsapp" name="sms_whatsapp" type="tel"></div>
-        <div><label for="fEmail">Email Address</label><input id="fEmail" name="email" type="email"></div>
-      </div>
-    </div>
-    <div id="fUpdate" hidden>
-      <label for="fWhich">Which listing?</label><select id="fWhich" name="serviceId"></select>
-    </div>
-    <div><label for="fDetails" id="fDetailsLabel">Why is it helpful? Who is it for?</label><textarea id="fDetails" name="details" style="min-height:100px" required></textarea></div>
-    <fieldset class="userdetails">
-      <legend>Your details</legend>
-      <div><label for="fUserEmail">Your email address</label><input id="fUserEmail" name="submitter_email" type="email" autocomplete="email" placeholder="So we can follow up if needed" required></div>
-      <div class="two" style="margin-top:12px">
-        <div><label for="fRole">Occupation</label><input id="fRole" name="role" autocomplete="organization-title" placeholder="e.g. caseworker, school counsellor" required></div>
-        <div><label for="fOrgType">Organisation type</label><select id="fOrgType" name="submitter_org_type" required>
-          <option value="">Choose one</option>
-          <option>School</option>
-          <option>Family Service Centre</option>
-          <option>Community Services</option>
-          <option>Social Service Agency</option>
-          <option>Private Practice</option>
-          <option>Hospital</option>
-          <option>Government Agency</option>
-          <option>Other</option>
-        </select></div>
-      </div>
-    </fieldset>
-    <input id="fHp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-    <p class="note">Please don't include any client information.</p>
-    <div id="fMsg" role="status" aria-live="polite" hidden></div>
-    <div class="row" style="justify-content:flex-end">
-      <button type="button" class="btn" id="cancelForm">Close</button>
-      <button type="submit" class="btn primary" id="sendForm">Submit</button>
-    </div>
-  </form>
-</dialog>
-
-<script src="/track.js" defer></script>
-<script src="/render.js"></script>
-<script src="/submission-form.js"></script>
-<script type="module">
-import { classifySearchTopic } from "/search-topics.js";
-
-let CATS=[], S=[];
-let directoryLoaded=false, matchingCount=0;
-
-const $=s=>document.querySelector(s);
-const {esc,card}=SGSSRender;
-let active="all", page=1;
-const PAGE_SIZE=6;
-
-function renderCats(){
-  $("#cats").innerHTML=SGSSRender.chips(CATS,S,active);
-}
-function renderGrid(){
-  const q=$("#q").value.trim().toLowerCase();
-  const list=S.filter(s=>(active==="all"||s.cats.includes(active))&&(!q||[s.name,s.org,s.desc,s.address,s.other,...(s.tags||[])].join(" ").toLowerCase().includes(q)));
-  matchingCount=list.length;
-  const pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
-  page=Math.min(page,pages);
-  const start=(page-1)*PAGE_SIZE;
-  $("#grid").innerHTML=list.length?list.slice(start,start+PAGE_SIZE).map(card).join(""):`<p class="empty">Nothing matches that yet. Know a service that should be here? <button class="linkbtn" type="button" data-open="1">Recommend it</button>.</p>`;
-  $("#count").textContent=list.length?`Showing ${start+1}–${Math.min(start+PAGE_SIZE,list.length)} of ${list.length} matching services (${S.length} total)`:`0 of ${S.length} services`;
-  $("#directoryPages").hidden=pages<=1;
-  $("#pageStatus").textContent=`Page ${page} of ${pages}`;
-  $("#prevPage").disabled=page===1;
-  $("#nextPage").disabled=page===pages;
-}
-$("#cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;active=b.dataset.cat;page=1;renderCats();renderGrid();if(active!=="all")window.sgssTrack?.("filter",active);});
-function changePage(offset){
-  page+=offset;
-  renderGrid();
-  $("#dirTitle").scrollIntoView({block:"start"});
-}
-$("#prevPage").addEventListener("click",()=>changePage(-1));
-$("#nextPage").addEventListener("click",()=>changePage(1));
-let searchTimer,lastCounted="";
-$("#q").addEventListener("input",()=>{
-  page=1;
-  renderGrid();
-  clearTimeout(searchTimer);
-  if(!$("#q").value.trim())lastCounted="";
-  searchTimer=setTimeout(()=>{
-    const q=$("#q").value.trim().toLowerCase();
-    if(!directoryLoaded||q.length<3||q===lastCounted)return;
-    lastCounted=q;
-    const topic=classifySearchTopic(q);
-    window.sgssTrack?.("search",topic);
-    if(!matchingCount)window.sgssTrack?.("search_no_results",topic);
-  },1200);
-});
-fetch("/api/services").then(r=>r.json()).then(d=>{CATS=d.categories;S=d.services;renderCats();renderGrid();directoryLoaded=true;SGSSForm.init(d);})
-  .catch(()=>{
-    // The listings are already in the page from the build, so only say something if they're missing.
-    if(!$("#grid .card"))$("#grid").innerHTML='<p class="empty">The directory didn\'t load. Refresh the page to try again.</p>';
-  });
-/* ---------- AI assistant ---------- */
-const DISCLAIM='<p class="disclaim">AI-generated service guidance or referral-letter draft. Verify details, consent and recipient requirements, complete any placeholders locally, and use your professional judgement before referring or sending.</p>';
-function md(t){
-  const lines=t.split("\n");let html="",inList=false;
-  const inline=s=>{
-    // Parse only bold and links; escape all model-generated text and attributes.
-    const tokens=/\*\*(.+?)\*\*|\[([^\]\n]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g;
-    let html="",last=0;
-    for(const match of s.matchAll(tokens)){
-      html+=esc(s.slice(last,match.index));
-      if(match[1]!==undefined){html+=`<strong>${inline(match[1])}</strong>`;}
-      else{
-        let safe=false;
-        try{const url=new URL(match[3]);safe=["https:","http:"].includes(url.protocol);}catch{}
-        html+=safe?`<a href="${esc(match[3])}" target="_blank" rel="noopener noreferrer">${esc(match[2])}</a>`:esc(match[0]);
-      }
-      last=match.index+match[0].length;
-    }
-    return html+esc(s.slice(last));
-  };
-  for(const raw of lines){const l=raw.trim();
-    if(/^#{1,4}\s/.test(l)){if(inList){html+="</ul>";inList=false}html+=`<h4>${inline(l.replace(/^#+\s*/,""))}</h4>`;}
-    else if(/^[-*]\s/.test(l)){if(!inList){html+="<ul>";inList=true}html+=`<li>${inline(l.slice(2))}</li>`;}
-    else if(l){if(inList){html+="</ul>";inList=false}html+=`<p>${inline(l)}</p>`;}
-  }
-  if(inList)html+="</ul>";return html;
-}
-let abortCtl=null;
-$("#askBtn").addEventListener("click",async()=>{
-  const text=$("#caseText").value.trim();const out=$("#out");
-  if(text.length<15){out.innerHTML='<p class="err">Add a bit more about the case: age, presenting issues, risk, language or other needs.</p>';return;}
-  const btn=$("#askBtn");btn.disabled=true;btn.textContent="Thinking…";
-  out.innerHTML='<p class="placeholder">Preparing service guidance or a referral-letter draft…</p>';
-  abortCtl?.abort();abortCtl=new AbortController();
-  let acc="";
-  try{
-    const r=await fetch("/api/assistant",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({caseText:text}),signal:abortCtl.signal});
-    if(!r.ok){const e=await r.json().catch(()=>({}));out.innerHTML=`<p class="err">${esc(e.error||"Something went wrong getting suggestions. Try again in a moment.")}</p>`;return;}
-    const reader=r.body.getReader(),dec=new TextDecoder();
-    for(;;){const {done,value}=await reader.read();if(done)break;acc+=dec.decode(value,{stream:true});out.innerHTML=md(acc)+DISCLAIM;}
-    out.innerHTML=md(acc)+DISCLAIM;
-  }catch(err){
-    if(err.name!=="AbortError")out.innerHTML=(acc?md(acc):"")+'<p class="err">The connection dropped. Try again in a moment.</p>';
-  }finally{btn.disabled=false;btn.textContent="Find services or draft a letter";}
-});
-$("#clearBtn").addEventListener("click",()=>{$("#caseText").value="";$("#caseText").focus();});
-
-</script>
-
+<footer><div class="wrap">SG Social Services is not affiliated with government agencies or listed providers. <a href="/privacy.html">Privacy</a> · <a href="/sitemap">Sitemap</a></div></footer>
 </body>
 </html>

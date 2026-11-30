@@ -39,14 +39,6 @@
   --teal-soft: #1B3433;
   --warn-soft: #3A1E1B;
 }
-.header-actions, .page-top {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-}
-.page-top { justify-content: space-between; margin-bottom: 20px; }
-.page-top h1 { margin: 0; }
 .theme-toggle {
   display: inline-flex;
   align-items: center;
@@ -90,7 +82,7 @@
 }
 .crisis ~ .donation-panel { scroll-margin-top: 120px; }
 .donation-panel p { margin: 0; color: var(--muted); }
-.donation-button, .donation-shortcut {
+.donation-button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -107,8 +99,7 @@
   text-decoration: none;
 }
 .donation-panel .donation-button:hover { text-decoration: underline; }
-.donation-shortcut { color: var(--teal); }
-.donation-button:focus-visible, .donation-shortcut:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.donation-button:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 .donation-goals {
   padding: 16px;
   border-radius: 8px;

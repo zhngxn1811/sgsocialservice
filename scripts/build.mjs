@@ -1,7 +1,7 @@
 // Build step for SG Social Services. Netlify runs this on every deploy (see netlify.toml).
 //
 // It copies public/ to dist/ and then:
-//   1. writes every listing into the home page HTML, so search engines and slow
+//   1. writes every listing into the service directory HTML, so search engines and slow
 //      connections see the full directory without waiting for JavaScript
 //   2. creates a page per presenting issue at /help/<slug>/, with its own title,
 //      description and listings (copy lives in content/categories.json)
@@ -13,12 +13,13 @@
 // The site address comes from Netlify's URL variable (your custom domain once it's set as primary).
 // To override it, set SITE_URL. Run locally with: node scripts/build.mjs
 
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { RULES, SITE_NAME, checkSeo, resolveMeta, validateDirectory } from "./seo.mjs";
 import { seoPreviewHtml } from "./seo-preview.mjs";
+import { navigation, navigationStyles } from "../netlify/lib/site-navigation.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -28,13 +29,13 @@ const slugify = s => String(s).toLowerCase().replace(/&/g, "and").replace(/[^a-z
 function between(html, start, end, what) {
   const a = html.indexOf(start);
   const b = a === -1 ? -1 : html.indexOf(end, a);
-  if (a === -1 || b === -1) throw new Error(`Build: couldn't find the ${what} in public/index.html`);
+  if (a === -1 || b === -1) throw new Error(`Build: couldn't find the ${what} in the service directory template`);
   return html.slice(a, b + end.length);
 }
 
 function replaceMarker(html, name, content) {
   const re = new RegExp(`<!-- build:${name}\\b[^>]*-->`);
-  if (!re.test(html)) throw new Error(`Build: marker "build:${name}" is missing from public/index.html`);
+  if (!re.test(html)) throw new Error(`Build: marker "build:${name}" is missing`);
   return html.replace(re, () => content);
 }
 
@@ -85,7 +86,7 @@ function categoryHtml({ page, pages, base, crisis, footer, render }) {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "SG Social Services", item: `${base}/` },
+          { "@type": "ListItem", position: 1, name: "Service directory", item: `${base}/service-directory` },
           { "@type": "ListItem", position: 2, name: page.label, item: url },
         ],
       },
@@ -150,25 +151,9 @@ ${jsonLd(data)}
 <body>
 ${crisis}
 
-<header class="top">
-  <div class="wrap">
-    <a class="brand brand-link" href="/">
-      <div class="mark" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-4.4-7-10.2A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7 2.8C19 16.6 12 21 12 21Z" fill="var(--accent-ink)"/></svg>
-      </div>
-      <div>
-        <span class="name">SG Social Services</span>
-        <p>Referral directory for Social Services in Singapore</p>
-      </div>
-    </a>
-    <div class="header-actions"><button class="theme-toggle" type="button" aria-pressed="false" aria-label="Dark mode" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg><span>Dark mode</span></button>
-    <a class="btn primary" href="/">Open the case assistant</a></div>
-  </div>
-</header>
-
 <main>
   <section class="wrap issue-hero" aria-labelledby="pageTitle">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Directory</a> <span aria-hidden="true">›</span> <span aria-current="page">${esc(page.label)}</span></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/service-directory">Directory</a> <span aria-hidden="true">›</span> <span aria-current="page">${esc(page.label)}</span></nav>
     <h1 id="pageTitle">${esc(page.title)}</h1>
     <p>${esc(page.intro)}</p>
   </section>
@@ -176,7 +161,7 @@ ${crisis}
   <section class="wrap" aria-labelledby="listTitle">
     <div class="cta">
       <p><strong>Working with more than one presenting issue?</strong> Describe the de-identified case to the assistant and it suggests which services fit, in what order.</p>
-      <a class="btn teal" href="/">Use the case assistant</a>
+      <a class="btn teal" href="/service-directory#assistant">Use the case assistant</a>
     </div>
     <div class="dir-head">
       <div>
@@ -193,10 +178,10 @@ ${crisis}
 ${footer}
 
 <script>
-// "Report an update" opens the form on the home page, already set to this listing.
+// "Report an update" opens the form in the directory, already set to this listing.
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-report]");
-  if (b) location.href = "/?report=" + encodeURIComponent(b.dataset.report);
+  if (b) location.href = "/service-directory?report=" + encodeURIComponent(b.dataset.report);
 });
 </script>
 </body>
@@ -207,9 +192,12 @@ document.addEventListener("click", e => {
 function sitemap(base, pages, date) {
   const urls = [
     { loc: `${base}/`, priority: "1.0" },
+    { loc: `${base}/service-directory`, priority: "0.9" },
     ...pages.map(p => ({ loc: `${base}/help/${p.slug}/`, priority: "0.8" })),
     { loc: `${base}/jobs/`, priority: "0.9" },
     { loc: `${base}/training/`, priority: "0.8" },
+    { loc: `${base}/training/submit-course/`, priority: "0.5" },
+    { loc: `${base}/sitemap`, priority: "0.3" },
     { loc: `${base}/privacy.html`, priority: "0.3" },
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -217,6 +205,16 @@ function sitemap(base, pages, date) {
 ${urls.map(u => `  <url><loc>${u.loc.replace(/&/g, "&amp;")}</loc><lastmod>${date}</lastmod><priority>${u.priority}</priority></url>`).join("\n")}
 </urlset>
 `;
+}
+
+async function addNavigation(outDir) {
+  for (const relative of await readdir(outDir, { recursive: true })) {
+    if (!relative.endsWith(".html")) continue;
+    const file = path.join(outDir, relative);
+    const html = await readFile(file, "utf8");
+    await writeFile(file, html.replace("</head>", `${navigationStyles}\n</head>`)
+      .replace(/<body\b[^>]*>/i, tag => `${tag}\n${navigation(`/${relative.split(path.sep).join("/")}`)}`));
+  }
 }
 
 export async function build({ root = ROOT, outDir = path.join(root, "dist"), siteUrl, date } = {}) {
@@ -243,19 +241,19 @@ export async function build({ root = ROOT, outDir = path.join(root, "dist"), sit
   const site = await readJson(path.join(root, "content", "site.json"), {});
   const pages = categoryPages(directory, copy);
   const homeMeta = resolveMeta(site.home);
+  const directoryMeta = resolveMeta(site.directory);
   const privacyMeta = resolveMeta(site.privacy);
 
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
   await cp(pub, outDir, { recursive: true });
 
-  // Home page: listings, chips, count, browse links and head tags.
-  const source = await readFile(path.join(pub, "index.html"), "utf8");
+  const source = await readFile(path.join(pub, "service-directory.html"), "utf8");
   const crisis = between(source, '<div class="crisis"', "</div>\n</div>", "crisis strip");
   const footer = between(source, "<footer>", "</footer>", "footer");
   const { esc } = render;
   const total = directory.services.length;
-  let home = applyMeta(source, homeMeta, esc);
+  let home = applyMeta(await readFile(path.join(pub, "index.html"), "utf8"), homeMeta, esc);
   home = replaceMarker(home, "head", shareTags(esc, base, `${base}/`) + "\n" + jsonLd({
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -264,11 +262,27 @@ export async function build({ root = ROOT, outDir = path.join(root, "dist"), sit
     description: homeMeta.description,
     inLanguage: "en-SG",
   }));
-  home = replaceMarker(home, "count", `${total} of ${total} services`);
-  home = replaceMarker(home, "cats", render.chips(directory.categories, directory.services, "all"));
-  home = replaceMarker(home, "grid", directory.services.map(render.card).join(""));
-  home = replaceMarker(home, "browse", browseNav(pages, esc));
+  const number = new Intl.NumberFormat("en-SG");
+  const training = await readJson(path.join(pub, "training", "courses.json"));
+  home = replaceMarker(home, "service-count", number.format(total));
+  home = replaceMarker(home, "issue-count", number.format(pages.length));
+  home = replaceMarker(home, "training-count", number.format(training.courses.length));
+  const featured = ["mental", "family", "financial", "youth", "disability", "crisis"];
+  const featuredPages = featured.map(id => pages.find(page => page.id === id)).filter(Boolean);
+  home = replaceMarker(home, "featured-issues", `<ul>${featuredPages.map(page => `<li><a href="/help/${esc(page.slug)}/">${esc(page.label)} <span aria-hidden="true">→</span></a></li>`).join("")}</ul><p><a href="/service-directory#browseTitle">See all presenting issues</a></p>`);
   await writeFile(path.join(outDir, "index.html"), home);
+
+  let serviceDirectory = applyMeta(source, directoryMeta, esc);
+  serviceDirectory = replaceMarker(serviceDirectory, "head", shareTags(esc, base, `${base}/service-directory`) + "\n" + jsonLd({
+    "@context": "https://schema.org", "@type": "CollectionPage", name: directoryMeta.title,
+    url: `${base}/service-directory`, description: directoryMeta.description, inLanguage: "en-SG",
+    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: `${base}/` },
+  }));
+  serviceDirectory = replaceMarker(serviceDirectory, "count", `${total} of ${total} services`);
+  serviceDirectory = replaceMarker(serviceDirectory, "cats", render.chips(directory.categories, directory.services, "all"));
+  serviceDirectory = replaceMarker(serviceDirectory, "grid", directory.services.map(render.card).join(""));
+  serviceDirectory = replaceMarker(serviceDirectory, "browse", browseNav(pages, esc));
+  await writeFile(path.join(outDir, "service-directory.html"), serviceDirectory);
 
   // One page per presenting issue.
   for (const page of pages) {
@@ -294,6 +308,13 @@ export async function build({ root = ROOT, outDir = path.join(root, "dist"), sit
   }
 
   // Sitemap, and point robots.txt at it.
+  let htmlSitemap = await readFile(path.join(pub, "sitemap.html"), "utf8");
+  htmlSitemap = replaceMarker(htmlSitemap, "head", shareTags(esc, base, `${base}/sitemap`));
+  htmlSitemap = replaceMarker(htmlSitemap, "browse", browseNav(pages, esc));
+  htmlSitemap = replaceMarker(htmlSitemap, "footer", footer);
+  await writeFile(path.join(outDir, "sitemap.html"), htmlSitemap);
+  const courseForm = path.join(outDir, "training", "submit-course", "index.html");
+  await writeFile(courseForm, replaceMarker(await readFile(courseForm, "utf8"), "head", shareTags(esc, base, `${base}/training/submit-course/`)));
   await writeFile(path.join(outDir, "sitemap.xml"), sitemap(base, pages, today));
   const robots = existsSync(path.join(pub, "robots.txt")) ? await readFile(path.join(pub, "robots.txt"), "utf8") : "User-agent: *\nAllow: /\n";
   await writeFile(path.join(outDir, "robots.txt"), robots.trimEnd() + `\n\nSitemap: ${base}/sitemap.xml\n`);
@@ -301,6 +322,7 @@ export async function build({ root = ROOT, outDir = path.join(root, "dist"), sit
   // SEO checks, shown in the deploy log and on /admin/seo. Warnings never stop a deploy.
   const seoPages = [
     { name: "Home", path: "/", meta: homeMeta },
+    { name: "Service directory", path: "/service-directory", meta: directoryMeta },
     ...pages.map(p => ({ name: p.label, path: `/help/${p.slug}/`, meta: p.meta })),
     { name: "Privacy", path: "/privacy.html", meta: privacyMeta },
   ];
@@ -309,6 +331,7 @@ export async function build({ root = ROOT, outDir = path.join(root, "dist"), sit
   await writeFile(path.join(outDir, "admin", "seo.html"), seoPreviewHtml({ pages: seoPages, issues, base, rules: RULES, esc, builtAt: today }));
   // For the /admin/stats dashboard: which /help/ address belongs to which presenting issue.
   await writeFile(path.join(outDir, "admin", "issues.json"), JSON.stringify(pages.map(p => ({ id: p.id, label: p.label, slug: p.slug }))));
+  await addNavigation(outDir);
 
   return { base, pages: pages.map(p => ({ id: p.id, slug: p.slug, count: p.services.length })), total, issues };
 }

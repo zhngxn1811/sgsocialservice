@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { classifySearchTopic } from '../public/search-topics.js';
 
-const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const page = readFileSync(new URL('../public/service-directory.html', import.meta.url), 'utf8');
 const renderer = readFileSync(new URL('../public/render.js', import.meta.url), 'utf8');
 const directory = JSON.parse(readFileSync(new URL('../public/services.json', import.meta.url), 'utf8'));
 

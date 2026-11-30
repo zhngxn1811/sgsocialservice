@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>List a Training Course | SG Social Services</title>
+<meta name="description" content="Suggest a course or programme for social workers, counsellors and psychologists in Singapore for the SG Social Services training directory.">
+<!-- build:head -->
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/jobs/jobs.css">
+<link rel="stylesheet" href="/theme.css">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<script src="/theme.js"></script>
+</head>
+<body>
+<main class="wrap job-post">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/training/">Training directory</a> / <span aria-current="page">List a training course</span></nav>
+  <section class="panel" aria-labelledby="courseTitle">
+    <p class="eyebrow">Training directory · Suggest a listing</p>
+    <h1 id="courseTitle">List a training course</h1>
+    <p class="lede">Share a course, workshop or programme relevant to Singapore’s social service practitioners. We review suggestions before adding them to the directory.</p>
+    <form name="training-course" method="post" action="/training/course-submitted/" data-netlify="true" netlify-honeypot="bot-field">
+      <input type="hidden" name="form-name" value="training-course">
+      <div class="job-post-fields">
+        <label>Course title<input name="course-title" required maxlength="200"></label>
+        <label>Training provider<input name="provider" required maxlength="200"></label>
+        <label class="job-post-wide">Official course or registration link<input name="course-url" type="url" required maxlength="600" pattern="https://.+" placeholder="https://…"></label>
+        <label>Dates or intake (optional)<input name="dates" maxlength="150" placeholder="e.g. March 2027 or self-paced"></label>
+        <label>Fees and funding (optional)<input name="fees" maxlength="200" placeholder="e.g. S$250, SkillsFuture eligible"></label>
+        <label class="job-post-wide">Who it is for and what they’ll learn<textarea name="description" required maxlength="2500"></textarea></label>
+        <label class="job-post-wide">Your email<input type="email" name="email" autocomplete="email" required maxlength="254" aria-describedby="coursePrivacy"></label>
+        <div hidden><label>Leave this blank<input name="bot-field" tabindex="-1" autocomplete="off"></label></div>
+      </div>
+      <p class="note" id="coursePrivacy">We use your email only to follow up and won’t publish it. Share only public course details; don’t include client information. <a href="/privacy.html#training">Privacy</a></p>
+      <div class="row"><button class="btn teal" type="submit">Submit for review</button></div>
+    </form>
+  </section>
+</main>
+</body>
+</html>

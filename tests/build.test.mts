@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cp, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -20,16 +20,61 @@ async function buildInto(root = ROOT) {
 }
 const jsonLdBlocks = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
 
-test('home page has every listing in its HTML, before any JavaScript runs', async () => {
+test('service directory has every listing in its HTML, before any JavaScript runs', async () => {
   const { read } = await buildInto();
+  const html = await read('service-directory.html');
+  for (const s of directory.services) assert.ok(html.includes(`<h3>${esc(s.name)}</h3>`), `missing ${s.id}`);
+  assert.equal(html.match(/<article class="card/g)!.length, directory.services.length);
+  assert.ok(html.includes(`${directory.services.length} of ${directory.services.length} services`));
+  assert.ok(!html.includes('<!-- build:'), 'a build marker was left unfilled');
+  assert.ok(html.includes(`<link rel="canonical" href="${SITE}/service-directory">`));
+  assert.ok(html.includes(`<meta property="og:image" content="${SITE}/og-image.png">`));
+  assert.equal(jsonLdBlocks(html)[0]['@type'], 'CollectionPage');
+});
+
+test('landing page has crawlable counts, help links, and a donation call to action', async () => {
+  const { read, result } = await buildInto();
   const home = await read('index.html');
-  for (const s of directory.services) assert.ok(home.includes(`<h3>${esc(s.name)}</h3>`), `missing ${s.id}`);
-  assert.equal(home.match(/<article class="card/g)!.length, directory.services.length);
-  assert.ok(home.includes(`${directory.services.length} of ${directory.services.length} services`));
-  assert.ok(!home.includes('<!-- build:'), 'a build marker was left unfilled');
+  const training = JSON.parse(await readFile(path.join(ROOT, 'public/training/courses.json'), 'utf8'));
+  const counts = home.match(/<\/h1>\s*<ul class="home-counts"[^>]*>([\s\S]*?)<\/ul>\s*<p>/)?.[1] ?? '';
+  const number = new Intl.NumberFormat('en-SG');
+  assert.ok(counts.includes(`<strong>${number.format(directory.services.length)}</strong> Service listings`));
+  assert.ok(counts.includes(`<strong>${number.format(result.pages.length)}</strong> Presenting issues`));
+  assert.ok(counts.includes(`<strong>${number.format(training.courses.length)}</strong> Courses &amp; programmes`));
   assert.ok(home.includes(`<link rel="canonical" href="${SITE}/">`));
-  assert.ok(home.includes(`<meta property="og:image" content="${SITE}/og-image.png">`));
+  assert.ok(home.includes('href="/help/mental-health-counselling/"'));
+  assert.match(home, /href="https:\/\/buymeacoffee\.com\/sgsocialservices">Support us/);
+  assert.ok(!home.includes('<!-- build:'));
   assert.equal(jsonLdBlocks(home)[0]['@type'], 'WebSite');
+});
+
+test('all static pages share one branded header and theme control', async () => {
+  const { read, outDir } = await buildInto();
+  const files = (await readdir(outDir, { recursive: true })).filter(file => file.endsWith('.html'));
+  for (const file of files) {
+    const html = await read(file);
+    assert.equal(html.match(/<header class="platform-header">/g)?.length, 1, file);
+    assert.equal(html.match(/aria-label="Main navigation"/g)?.length, 1, file);
+    assert.ok(html.includes('href="/service-directory"'), file);
+    assert.match(html, /aria-label="SG Social Services home"/);
+    assert.match(html, /src="\/brand\/sgss-logo-light\.webp"/);
+    assert.match(html, /src="\/brand\/sgss-logo-dark\.webp"/);
+    assert.equal(html.match(/class="theme-toggle"/g)?.length, 1, file);
+    assert.match(html, /<link rel="stylesheet" href="\/theme\.css">/);
+    assert.match(html, /<script src="\/theme\.js"><\/script>/);
+    assert.doesNotMatch(html, /class="brand-link|class="mark"/);
+  }
+  assert.ok(existsSync(path.join(outDir, 'brand/sgss-logo-light.webp')));
+  assert.ok(existsSync(path.join(outDir, 'brand/sgss-logo-dark.webp')));
+});
+
+test('course suggestions use the Netlify review form', async () => {
+  const { read } = await buildInto();
+  assert.ok((await read('training/index.html')).includes('href="/training/submit-course/">List a training course'));
+  const form = await read('training/submit-course/index.html');
+  assert.match(form, /<form name="training-course" method="post" action="\/training\/course-submitted\/" data-netlify="true" netlify-honeypot="bot-field">/);
+  assert.match(form, /type="email" name="email"[^>]*required/);
+  assert.ok((await read('training/course-submitted/index.html')).includes('name="robots" content="noindex"'));
 });
 
 test('each presenting issue gets its own page with only its listings', async () => {
@@ -67,7 +112,7 @@ test('the visitor sitemap links to the main pages and every generated issue page
   assert.ok(sitemap.includes(`<link rel="canonical" href="${SITE}/sitemap">`));
   assert.ok(!sitemap.includes('<!-- build:'));
   assert.ok(!sitemap.includes('href="/admin'));
-  for (const route of ['/', '/jobs/', '/recommend', '/report', '/privacy.html']) {
+  for (const route of ['/', '/service-directory', '/jobs/', '/training/', '/training/submit-course/', '/recommend', '/report', '/privacy.html']) {
     assert.ok(sitemap.includes(`href="${route}"`), route);
   }
   for (const page of result.pages) {
@@ -82,6 +127,9 @@ test('sitemap lists every page and robots.txt points to it', async () => {
   const { read, result } = await buildInto();
   const sitemap = await read('sitemap.xml');
   assert.ok(sitemap.includes(`<loc>${SITE}/</loc>`));
+  assert.ok(sitemap.includes(`<loc>${SITE}/service-directory</loc>`));
+  assert.ok(sitemap.includes(`<loc>${SITE}/training/submit-course/</loc>`));
+  assert.ok(!sitemap.includes('/training/course-submitted/'));
   for (const page of result.pages) assert.ok(sitemap.includes(`<loc>${SITE}/help/${page.slug}/</loc>`));
   const robots = await read('robots.txt');
   assert.ok(robots.includes('Disallow: /admin'));
@@ -95,7 +143,7 @@ test('listing text cannot inject HTML or break out of structured data', async ()
   const evil = { ...directory, services: [{ id: 'x', name: '</script><script>alert(1)</script>', org: '<img src=x onerror=alert(1)>', cats: ['legal'], desc: '"><b>hi', tags: ['<i>'], web: 'https://example.org/?a=1&b="2"' }] };
   await writeFile(path.join(root, 'public/services.json'), JSON.stringify(evil));
   const { read } = await buildInto(root);
-  for (const file of ['index.html', 'help/legal-help/index.html']) {
+  for (const file of ['service-directory.html', 'help/legal-help/index.html']) {
     const html = await read(file);
     assert.ok(!html.includes('<script>alert(1)'), file);
     assert.ok(!html.includes('<img src=x'), file);

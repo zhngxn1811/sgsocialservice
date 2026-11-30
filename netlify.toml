@@ -8,6 +8,18 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+[[redirects]]
+  from = "/"
+  to = "/service-directory?report=:report"
+  query = {report = ":report"}
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/service-directory"
+  to = "/service-directory.html"
+  status = 200
+
 # The page asks for /api/services; serve the static directory file
 [[redirects]]
   from = "/api/services"
