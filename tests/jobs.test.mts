@@ -205,6 +205,18 @@ test('the board paginates sorted matches in sets of ten', () => {
   assert.deepEqual([empty.page, empty.pageCount, empty.listings.length], [1, 1, 0]);
 });
 
+test('the board page includes the controls required by the jobs script', () => {
+  const html = readFileSync(new URL('../public/jobs/index.html', import.meta.url), 'utf8');
+  for (const id of [
+    'jobQ', 'jobSort', 'filters', 'filterCount', 'fSalary', 'fSeniority', 'fQual', 'fYears',
+    'fFresh', 'fInternship', 'fNature', 'fOrg', 'fSkill', 'clearFilters', 'boardMeta',
+    'jobList', 'jobPages', 'prevJobPage', 'nextJobPage', 'jobPageStatus',
+  ]) {
+    assert.match(html, new RegExp(`\\sid="${id}"`), `Missing jobs board control: ${id}`);
+  }
+  assert.match(html, /name="jobType"/);
+});
+
 test('employer and programme cards appear in the main results and use the board filters', () => {
   const html = readFileSync(new URL('../public/jobs/index.html', import.meta.url), 'utf8');
   const [, template] = html.match(/<template id="programmeListings">([\s\S]*?)<\/template>/) ?? [];
