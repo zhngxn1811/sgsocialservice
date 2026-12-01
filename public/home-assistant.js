@@ -2,11 +2,17 @@
   const form = document.querySelector('#homeAssistant');
   const prompt = document.querySelector('#homePrompt');
   const submit = document.querySelector('#homeAsk');
+  const reset = document.querySelector('#homeChatReset');
   const status = document.querySelector('#homeAssistantStatus');
-  const results = document.querySelector('#homeResults');
-  const heading = document.querySelector('#homeResultsTitle');
-  const matches = document.querySelector('#homeMatches');
-  const paths = document.querySelector('#homePaths');
+  const chat = document.querySelector('#homeChat');
+  const welcome = chat.firstElementChild;
+  const examples = form.querySelector('.home-example-prompts');
+  const fallbackLinks = [
+    { href: '/service-directory', label: 'Service directory' },
+    { href: '/jobs/', label: 'Jobs board' },
+    { href: '/training/', label: 'Training course directory' },
+  ];
+  let history = [];
   let busy = false;
 
   function addLink(parent, href, label) {
@@ -20,17 +26,33 @@
     return true;
   }
 
-  function render(data) {
-    document.querySelector('#homeAnswer').textContent = data.answer;
-    matches.replaceChildren();
-    for (const match of data.matches) {
+  function message(role, content) {
+    const item = document.createElement('article');
+    item.className = `home-message home-message-${role}`;
+    const heading = document.createElement('h3');
+    heading.textContent = role === 'user' ? 'You' : 'Directory assistant';
+    const text = document.createElement('p');
+    text.textContent = content;
+    item.append(heading, text);
+    return item;
+  }
+
+  function appendMessage(item, follow = true) {
+    chat.append(item);
+    if (follow) chat.scrollTop += item.getBoundingClientRect().top - chat.getBoundingClientRect().top - 12;
+  }
+
+  function render(content, resources = [], links = [], reference) {
+    const reply = message('assistant', content);
+    const matches = document.createElement('ul');
+    matches.className = 'home-matches';
+    for (const match of resources) {
       const item = document.createElement('li');
-      const title = document.createElement('h3');
-      if (!addLink(title, match.href, match.title)) continue;
       const detail = document.createElement('p');
       detail.className = 'note';
       detail.textContent = [match.type, match.detail].filter(Boolean).join(' · ');
-      item.append(detail, title);
+      item.append(detail);
+      if (!addLink(item, match.href, match.title)) continue;
       if (match.reason) {
         const reason = document.createElement('p');
         reason.textContent = match.reason;
@@ -38,20 +60,43 @@
       }
       matches.append(item);
     }
-    paths.replaceChildren();
-    for (const route of data.links) {
+    const paths = document.createElement('ul');
+    paths.className = 'home-paths';
+    paths.setAttribute('aria-label', 'Next steps');
+    for (const route of links) {
       const item = document.createElement('li');
       if (addLink(item, route.href, route.label)) paths.append(item);
     }
-    matches.hidden = !matches.children.length;
-    paths.hidden = !paths.children.length;
-    results.hidden = false;
+    if (matches.children.length) reply.append(matches);
+    if (paths.children.length) reply.append(paths);
+    if (reference || matches.children.length) {
+      const note = document.createElement('p');
+      note.className = 'note';
+      note.textContent = reference ? `Support reference: ${reference}` : 'Verify details with the listing or provider.';
+      reply.append(note);
+    }
+    const follow = !chat.contains(document.activeElement) && chat.scrollHeight - chat.scrollTop - chat.clientHeight < 48;
+    appendMessage(reply, follow);
   }
 
-  form.querySelectorAll('[data-prompt]').forEach(button => {
+  function setStatus(text) {
+    status.hidden = !text;
+    status.textContent = text;
+  }
+
+  reset.addEventListener('click', () => {
+    history = [];
+    chat.replaceChildren(welcome);
+    examples.hidden = false;
+    reset.hidden = true;
+    prompt.value = '';
+    setStatus('');
+    prompt.focus();
+  });
+
+  examples.querySelectorAll('[data-prompt]').forEach(button => {
     button.hidden = false;
     button.addEventListener('click', () => {
-      if (busy) return;
       prompt.value = button.dataset.prompt;
       prompt.focus();
     });
@@ -63,36 +108,46 @@
     if (busy) return;
     const question = prompt.value.trim();
     if (question.length < 3) {
-      status.hidden = false;
-      status.textContent = 'Add a little more about what you’re looking for.';
+      setStatus('Add a little more about what you’re looking for.');
       prompt.focus();
       return;
     }
     busy = true;
+    reset.hidden = false;
+    reset.disabled = true;
+    prompt.value = '';
+    prompt.focus({ preventScroll: true });
     submit.disabled = true;
-    submit.textContent = 'Looking for matches…';
-    results.hidden = true;
-    status.hidden = false;
-    status.textContent = 'Checking the directories for relevant resources.';
+    examples.hidden = true;
+    appendMessage(message('user', question));
+    chat.scrollTop = chat.scrollHeight;
+    setStatus('Checking the directories…');
     try {
       const response = await fetch('/api/home-assistant', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: question }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: question, history }),
+        signal: AbortSignal.timeout(40_000),
       });
       const data = await response.json().catch(() => null);
-      if (!response.ok || !data) {
-        status.textContent = data?.error || 'The assistant is unavailable. Try again or browse the directories below.';
+      if (!response.ok || typeof data?.answer !== 'string') {
+        const fallback = response.status === 404 ? 'The assistant isn’t available on this version of the site.'
+          : response.status === 429 ? 'Too many requests right now. Wait a moment and try again.'
+          : 'The assistant couldn’t reply just now. Try again in a moment.';
+        render(typeof data?.error === 'string' ? data.error : fallback, [], fallbackLinks, data?.reference);
+        if (!prompt.value) prompt.value = question;
         return;
       }
-      render(data);
-      status.textContent = '';
-      status.hidden = true;
-      if (document.activeElement === submit || document.activeElement === prompt || document.activeElement === document.body) heading.focus();
+      render(data.answer, data.matches, data.links);
+      const titles = data.matches.map(match => match.title).join('\n');
+      const answer = (titles ? `${data.answer}\nListings shown, in order:\n${titles}` : data.answer).slice(0, 3000);
+      history = [...history, { question, answer }].slice(-2);
     } catch {
-      status.textContent = 'Couldn’t load suggestions. Try again or browse the directories below.';
+      render('Couldn’t get a reply. Check your connection or try again in a moment.', [], fallbackLinks);
+      if (!prompt.value) prompt.value = question;
     } finally {
+      setStatus('');
       busy = false;
+      reset.disabled = false;
       submit.disabled = false;
-      submit.textContent = 'Find resources';
     }
   });
 })();

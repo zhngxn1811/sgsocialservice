@@ -3,7 +3,7 @@ import type { Config } from "@netlify/functions";
 import { lt, sql } from "drizzle-orm";
 import { getDb } from "../../db/index.js";
 import { usageDaily } from "../../db/schema.js";
-import { contextForJobs, DIRECTORY_CONTEXT, INSTRUCTIONS, resolveAnswer, validatePrompt } from "../lib/home-assistant.mjs";
+import { contextForJobs, DIRECTORY_CONTEXT, INSTRUCTIONS, resolveAnswer, validateHistory, validatePrompt } from "../lib/home-assistant.mjs";
 import type { PublicJob } from "../lib/jobs.mjs";
 import { loadOpenJobs } from "../lib/open-jobs.mjs";
 import { assistantDailyCap, sgDay } from "../lib/usage.mjs";
@@ -24,17 +24,20 @@ async function reserve(today: string) {
   return rows.length > 0;
 }
 
-async function recommend(prompt: string, jobsContext: string, signal: AbortSignal): Promise<unknown> {
+type Message = { role: "user" | "assistant"; content: string };
+const model = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
+
+async function recommend(prompt: string, jobsContext: string, signal: AbortSignal, history: Message[]): Promise<unknown> {
   const client = new Anthropic({ maxRetries: 0, timeout: 25_000 });
   const result = await client.messages.create({
-    model: "claude-sonnet-5-5",
+    model,
     max_tokens: 1300,
     system: [
       { type: "text", text: INSTRUCTIONS },
       { type: "text", text: DIRECTORY_CONTEXT, cache_control: { type: "ephemeral" } },
       { type: "text", text: jobsContext },
     ],
-    messages: [{ role: "user", content: prompt }],
+    messages: [...history, { role: "user", content: prompt }],
     tools: [{
       name: "recommend",
       description: "Return a short answer, matching catalogue references and relevant site routes.",
@@ -59,8 +62,16 @@ async function recommend(prompt: string, jobsContext: string, signal: AbortSigna
 type Dependencies = {
   reserve: (day: string) => Promise<boolean>;
   loadJobs: (day: string) => Promise<PublicJob[]>;
-  recommend: (prompt: string, jobsContext: string, signal: AbortSignal) => Promise<unknown>;
+  recommend: (prompt: string, jobsContext: string, signal: AbortSignal, history: Message[]) => Promise<unknown>;
 };
+
+function recordFailure(reference: string, stage: string, error?: unknown) {
+  const httpStatus = error instanceof Anthropic.APIError ? error.status : undefined;
+  const kind = error instanceof Anthropic.APIConnectionTimeoutError ? "timeout"
+    : error instanceof Anthropic.APIConnectionError ? "connection"
+    : httpStatus ? "provider_response" : error ? "runtime" : "empty_answer";
+  console.error("Homepage assistant failure", { reference, stage, kind, ...(httpStatus ? { httpStatus } : {}) });
+}
 
 export function makeHandler(deps: Dependencies = { reserve, loadJobs: loadOpenJobs, recommend }) {
   return async (request: Request) => {
@@ -73,16 +84,36 @@ export function makeHandler(deps: Dependencies = { reserve, loadJobs: loadOpenJo
     } catch { return json(400, { error: "Send a question as JSON." }); }
     const checked = validatePrompt(input);
     if ("error" in checked) return json(400, { error: checked.error });
+    const conversation = validateHistory(input);
+    if ("error" in conversation) return json(400, { error: conversation.error });
+    const history = conversation.history.flatMap<Message>(({ question, answer }) => [
+      { role: "user", content: question }, { role: "assistant", content: answer },
+    ]);
     const today = sgDay();
+    const reference = crypto.randomUUID();
     try {
       if (!await deps.reserve(today)) return json(429, { error: "The assistant has reached its daily limit. Try again after midnight Singapore time, or browse the directories below." });
-      const open = await deps.loadJobs(today).catch(() => null);
-      const { context, resources } = contextForJobs(open, checked.prompt, today);
-      const answer = resolveAnswer(await deps.recommend(checked.prompt, context, request.signal), resources);
-      if (!answer.answer) return json(502, { error: "The assistant couldn’t put together an answer. Try again or browse the directories below." });
+    } catch (error) {
+      recordFailure(reference, "usage_database", error);
+      return json(503, { error: "The assistant couldn’t check availability just now. Try again in a moment.", reference });
+    }
+    const open = await deps.loadJobs(today).catch(error => {
+      recordFailure(reference, "jobs_database", error);
+      return null;
+    });
+    try {
+      const search = [checked.prompt, ...conversation.history.map(turn => turn.question)].join("\n");
+      const { context, resources } = contextForJobs(open, search, today);
+      const result = await deps.recommend(checked.prompt, context, request.signal, history);
+      const answer = resolveAnswer(result, resources);
+      if (!answer.answer) {
+        recordFailure(reference, "model_output");
+        return json(502, { error: "The assistant couldn’t put together an answer. Try asking again or browse a directory.", reference });
+      }
       return json(200, answer);
-    } catch {
-      return json(503, { error: "The assistant is temporarily unavailable. Try again or browse the directories below." });
+    } catch (error) {
+      recordFailure(reference, "generation", error);
+      return json(503, { error: "The assistant couldn’t generate a reply just now. Try again in a moment.", reference });
     }
   };
 }
