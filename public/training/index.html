@@ -64,11 +64,6 @@
     </div>
   </section>
 
-  <section class="wrap" aria-labelledby="approachTitle">
-    <h2 id="approachTitle" class="sr-only">Browse by approach</h2>
-    <div class="approach-chips" id="approachChips" role="list"></div>
-  </section>
-
   <section class="wrap jobs-board" id="training-courses" aria-labelledby="boardTitle">
     <div class="board-head">
       <div>
@@ -83,16 +78,21 @@
           <option value="title">A to Z</option>
           <option value="provider">By provider</option>
           <option value="level">By level</option>
-          <option value="fee">Lowest published fee</option>
+          <option value="fee">Lowest published fee (SGD)</option>
         </select>
       </div>
     </div>
+    <fieldset class="therapy-filters" id="fTherapy" aria-describedby="therapyHint" hidden>
+      <legend>Therapy approaches</legend>
+      <p id="therapyHint">Select one or more to show courses that match any selected approach.</p>
+      <div class="therapy-options"></div>
+    </fieldset>
     <div class="board-layout">
       <details class="panel filters" id="filters" open>
         <summary>Filters <span class="note" id="filterCount"></span></summary>
         <fieldset><legend>Dates</legend><label class="check"><input type="checkbox" id="fUpcoming"> Confirmed upcoming run only</label></fieldset>
         <fieldset><legend>Accreditation and recognition</legend><label class="check"><input type="checkbox" id="fAccredited"> Recognised, accredited or counts towards CPD or registration</label></fieldset>
-        <fieldset id="fApproach"><legend>Approach or topic</legend></fieldset>
+        <fieldset id="fApproach"><legend>Other approaches or topics</legend></fieldset>
         <fieldset id="fProfession"><legend>Who it's for</legend></fieldset>
         <fieldset id="fLevel"><legend>Level</legend></fieldset>
         <fieldset id="fFormat"><legend>Format</legend></fieldset>

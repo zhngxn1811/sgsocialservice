@@ -4,12 +4,68 @@
   "taxonomy": {
     "approaches": [
       {
+        "id": "narrative-therapy",
+        "label": "Narrative therapy",
+        "therapy": true
+      },
+      {
+        "id": "solution-focused",
+        "label": "Solution-focused brief therapy (SFBT)",
+        "therapy": true
+      },
+      {
+        "id": "choice-reality",
+        "label": "Choice theory / reality therapy",
+        "therapy": true
+      },
+      {
+        "id": "schema-therapy",
+        "label": "Schema therapy",
+        "therapy": true
+      },
+      {
+        "id": "dbt",
+        "label": "Dialectical behaviour therapy (DBT)",
+        "therapy": true
+      },
+      {
+        "id": "ifs",
+        "label": "Internal Family Systems (IFS)",
+        "therapy": true
+      },
+      {
+        "id": "emotion-focused",
+        "label": "Emotion-focused therapy (EFT)",
+        "therapy": true
+      },
+      {
+        "id": "emotionally-focused",
+        "label": "Emotionally focused couple therapy",
+        "therapy": true
+      },
+      {
+        "id": "attachment",
+        "label": "Attachment-based work",
+        "therapy": true
+      },
+      {
+        "id": "couples-work",
+        "label": "Couples work",
+        "therapy": true
+      },
+      {
+        "id": "existential-therapy",
+        "label": "Existential therapy",
+        "therapy": true
+      },
+      {
         "id": "counselling-skills",
         "label": "Counselling skills"
       },
       {
         "id": "cbt",
-        "label": "CBT"
+        "label": "CBT",
+        "therapy": true
       },
       {
         "id": "mi",
@@ -17,11 +73,13 @@
       },
       {
         "id": "play-therapy",
-        "label": "Play therapy"
+        "label": "Play therapy",
+        "therapy": true
       },
       {
         "id": "gestalt",
-        "label": "Gestalt therapy"
+        "label": "Gestalt therapy",
+        "therapy": true
       },
       {
         "id": "trauma",
@@ -57,7 +115,8 @@
       },
       {
         "id": "family",
-        "label": "Family work"
+        "label": "Family work",
+        "therapy": true
       },
       {
         "id": "child-protection",
@@ -65,7 +124,8 @@
       },
       {
         "id": "grief",
-        "label": "Grief and loss"
+        "label": "Grief and loss",
+        "therapy": true
       },
       {
         "id": "supervision",
@@ -223,6 +283,748 @@
     }
   ],
   "courses": [
+    {
+      "id": "suss-narrative-family",
+      "title": "Narrative Therapy in Family Counselling",
+      "provider": "Singapore University of Social Sciences (SUSS)",
+      "provider_type": "university",
+      "summary": "Practise narrative work with individuals and couples in family counselling, including externalising, re-authoring, re-membering, outsider-witness conversations and scaffolding unique outcomes. Taught by a Dulwich Centre International Faculty member. You must attend at least 75% of the course and pass the assessments.",
+      "approaches": [
+        "narrative-therapy",
+        "family",
+        "counselling-skills"
+      ],
+      "professions": [
+        "counsellors",
+        "psychologists",
+        "social-workers"
+      ],
+      "level": "advanced",
+      "format": "blended",
+      "duration": "4 days at SUSS and on Zoom",
+      "next_run": "SUSS has not published the next run.",
+      "next_date": null,
+      "funding": [
+        "mces",
+        "etss"
+      ],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.suss.edu.sg/courses/short-course/detail/narrative-therapy-in-family-counselling",
+      "checked": "2026-12-01",
+      "fees": [],
+      "fees_note": "The course page does not list a fee. SUSS reviews fees annually.",
+      "accreditation": [],
+      "grants": [
+        {
+          "name": "Mid-Career Enhanced Subsidy",
+          "detail": "Up to 90% for Singapore Citizens aged 40 and above."
+        },
+        {
+          "name": "Enhanced Training Support for SMEs",
+          "detail": "Up to 90% for SME-sponsored Singapore Citizens and Permanent Residents aged 21 and above."
+        }
+      ]
+    },
+    {
+      "id": "suss-cou570",
+      "title": "Narrative Therapy (COU570)",
+      "provider": "Singapore University of Social Sciences (SUSS)",
+      "provider_type": "university",
+      "summary": "A graduate module on narrative work with individuals and couples. Topics include externalising and re-authoring conversations, outsider-witness practices, listening for alternative storylines and documenting change.",
+      "approaches": [
+        "narrative-therapy"
+      ],
+      "professions": [
+        "counsellors",
+        "social-workers"
+      ],
+      "level": "advanced",
+      "format": "in-person",
+      "duration": "One semester (5 credit units)",
+      "next_run": "Typically runs in January. Check SUSS for the next intake.",
+      "next_date": null,
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.suss.edu.sg/courses/detail/cou570",
+      "checked": "2026-12-01",
+      "fees": [
+        {
+          "label": "January 2025 intake",
+          "amount": "$2,640"
+        }
+      ],
+      "fees_note": "Historical fee; confirm the current amount with SUSS.",
+      "accreditation": [],
+      "grants": []
+    },
+    {
+      "id": "suss-cou204",
+      "title": "Theories and Techniques of Counselling 2 (COU204)",
+      "provider": "Singapore University of Social Sciences (SUSS)",
+      "provider_type": "university",
+      "summary": "Introduces choice theory and reality therapy, solution-focused therapy and narrative therapy, with the most time spent on solution-focused work. Learn to formulate cases and start developing an integrative approach.",
+      "approaches": [
+        "choice-reality",
+        "solution-focused",
+        "narrative-therapy",
+        "case-formulation"
+      ],
+      "professions": [
+        "counsellors"
+      ],
+      "level": "foundation",
+      "format": "in-person",
+      "duration": "One semester (5 credit units)",
+      "next_run": "Usually offered every regular semester. Next intake to be confirmed.",
+      "next_date": null,
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.suss.edu.sg/courses/detail/cou204",
+      "checked": "2026-12-01",
+      "fees": [],
+      "fees_note": "Fee to be confirmed by SUSS.",
+      "accreditation": [],
+      "grants": []
+    },
+    {
+      "id": "sgh-sfbt-part-1",
+      "title": "Introduction to Solution Focused Brief Therapy (Part 1)",
+      "provider": "Singapore General Hospital (PGAHI)",
+      "provider_type": "healthcare",
+      "summary": "Learn the principles of SFBT and how to conduct a first session, with demonstrations, videos, case studies and practice. Designed for healthcare professionals. A follow-up workshop on subsequent sessions has run in past years.",
+      "approaches": [
+        "solution-focused",
+        "counselling-skills"
+      ],
+      "professions": [
+        "healthcare",
+        "counsellors",
+        "social-workers"
+      ],
+      "level": "foundation",
+      "format": "online",
+      "duration": "4 half days on Zoom",
+      "next_run": "Usually runs around September. 2027 dates are not published; the previous run was 7–10 September 2026.",
+      "next_date": null,
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.sgh.com.sg/pgahi/programmes/courses/multid-courses/Introduction-to-Solution-Focused-Brief-Therapy-2026",
+      "checked": "2026-12-01",
+      "fees": [
+        {
+          "label": "Regular",
+          "amount": "$980"
+        },
+        {
+          "label": "SingHealth staff",
+          "amount": "$880"
+        }
+      ],
+      "fees_note": "September 2026 rates, including 9% GST. Confirm fees for the next run.",
+      "accreditation": [],
+      "grants": []
+    },
+    {
+      "id": "annabelle-schema-level-1",
+      "title": "Level 1 Schema Therapy: Practitioner Training",
+      "provider": "Annabelle Psychology",
+      "provider_type": "specialist",
+      "summary": "Learn the schema therapy model, mode work and core techniques for more complex cases. Led by a trainer from the International Society of Schema Therapy (ISST).",
+      "approaches": [
+        "schema-therapy",
+        "cbt",
+        "case-formulation"
+      ],
+      "professions": [
+        "psychologists",
+        "counsellors"
+      ],
+      "level": "intermediate",
+      "format": "in-person",
+      "duration": "3 days",
+      "next_run": "19–21 May 2027, Lifelong Learning Institute.",
+      "next_date": "2027-05-19",
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.annabellepsychology.com/training/may-2027-schema-therapy-level-1-practitioner-training-singapore",
+      "checked": "2026-12-01",
+      "fees": [
+        {
+          "label": "Early bird (register by 29 January 2027)",
+          "amount": "$1,415.91"
+        },
+        {
+          "label": "Standard",
+          "amount": "$1,524.91"
+        }
+      ],
+      "fees_note": "Fees include 9% GST.",
+      "accreditation": [
+        "Accredited by the International Society of Schema Therapy (ISST)."
+      ],
+      "grants": []
+    },
+    {
+      "id": "annabelle-schema-level-2",
+      "title": "Level 2 Schema Therapy: Advanced Schema Therapy",
+      "provider": "Annabelle Psychology",
+      "provider_type": "specialist",
+      "summary": "Builds on Level 1 with therapist schemas, empathic confrontation and limit-setting for punitive and demanding parent modes and maladaptive coping modes. Confirm Level 1 prerequisites with the provider.",
+      "approaches": [
+        "schema-therapy",
+        "cbt"
+      ],
+      "professions": [
+        "psychologists",
+        "counsellors"
+      ],
+      "level": "advanced",
+      "format": "in-person",
+      "duration": "3 days",
+      "next_run": "25–27 August 2027, Lifelong Learning Institute.",
+      "next_date": "2027-08-25",
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.annabellepsychology.com/training/aug-2027-advanced-schema-therapy-level-2-training-singapore",
+      "checked": "2026-12-01",
+      "fees": [
+        {
+          "label": "Early bird (register by 26 February 2027)",
+          "amount": "$1,415.91"
+        },
+        {
+          "label": "Standard",
+          "amount": "$1,524.91"
+        }
+      ],
+      "fees_note": "Fees include 9% GST.",
+      "accreditation": [],
+      "grants": []
+    },
+    {
+      "id": "annabelle-schema-children-level-1",
+      "title": "Schema Therapy for Children and Adolescents (Level 1)",
+      "provider": "Annabelle Psychology",
+      "provider_type": "specialist",
+      "summary": "Adapts schema therapy for children and adolescents. Led by an ISST advanced-level certified trainer and supervisor in this area. Level 2 follows from May to July 2027.",
+      "approaches": [
+        "schema-therapy",
+        "family"
+      ],
+      "professions": [
+        "psychologists",
+        "counsellors"
+      ],
+      "level": "intermediate",
+      "format": "in-person",
+      "duration": "3 days",
+      "next_run": "31 March–2 April 2027, Lifelong Learning Institute.",
+      "next_date": "2027-03-31",
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.annabellepsychology.com/training/2027-schema-therapy-children-adolescents-level1-christof-loose",
+      "checked": "2026-12-01",
+      "fees": [
+        {
+          "label": "Early bird (register by 7 December 2026)",
+          "amount": "$1,415.91"
+        },
+        {
+          "label": "Standard",
+          "amount": "$1,524.91"
+        }
+      ],
+      "fees_note": "Fees include 9% GST. Cancel in writing by 28 December 2026 for a refund less 10%.",
+      "accreditation": [],
+      "grants": []
+    },
+    {
+      "id": "elephant-schema-workshop-1",
+      "title": "Schema Therapy Workshop 1: Chronic Mood and Anxiety Disorders",
+      "provider": "Elephant Training",
+      "provider_type": "specialist",
+      "summary": "Introduces formulation and treatment for chronic depression and anxiety through case studies, demonstrations and skills practice. It is the first workshop in the provider’s own schema therapy certification series.",
+      "approaches": [
+        "schema-therapy",
+        "mental-health"
+      ],
+      "professions": [
+        "psychologists",
+        "counsellors"
+      ],
+      "level": "foundation",
+      "format": "online",
+      "duration": "3 mornings on Zoom",
+      "next_run": "Starts 11 March 2027, live online. Workshop 2, on BPD and complex trauma, starts 15 April 2027.",
+      "next_date": "2027-03-11",
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.tickettailor.com/events/elephanttraining/2146037",
+      "checked": "2026-12-01",
+      "fees": [],
+      "fees_note": "See the booking page at checkout for fees.",
+      "accreditation": [
+        "13 hours (8 didactic and 5 dyadic) towards Elephant Training’s own schema therapy certification series."
+      ],
+      "grants": []
+    },
+    {
+      "id": "nus-cbt-foundations-adults",
+      "title": "Professional Certificate in Clinical Practice and CBT Foundations for Adults",
+      "provider": "NUS Department of Psychology",
+      "provider_type": "university",
+      "summary": "Clinical practice and CBT for adults with mild to moderate mental health difficulties, followed by group supervision. For community healthcare, social service and education staff new to CBT. Applicants need a background in psychology, social work, counselling or a related field, and an employer letter confirming supervised work with this client group. Applications close two weeks before the start.",
+      "approaches": [
+        "cbt",
+        "mental-health",
+        "case-formulation"
+      ],
+      "professions": [
+        "counsellors",
+        "social-workers",
+        "practitioners",
+        "healthcare"
+      ],
+      "level": "qualification",
+      "format": "in-person",
+      "duration": "6 days plus 4 group supervision sessions",
+      "next_run": "2027 intakes are not listed. The 2026 intakes started in August and October.",
+      "next_date": null,
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://fass.nus.edu.sg/psy/clinicalpractice-cbtfoundations/",
+      "checked": "2026-12-01",
+      "fees": [
+        {
+          "label": "Programme fee before GST",
+          "amount": "$5,940"
+        }
+      ],
+      "fees_note": "GST is added to the listed fee.",
+      "accreditation": [],
+      "grants": []
+    },
+    {
+      "id": "nus-cbt-foundations-youth",
+      "title": "Professional Certificate in Clinical Practice and CBT Foundations for Youth",
+      "provider": "NUS Department of Psychology",
+      "provider_type": "university",
+      "summary": "Two workshops on clinical practice and CBT for young people with mild to moderate mood and anxiety difficulties, followed by supervised group practice. Complete both workshops within 36 months.",
+      "approaches": [
+        "cbt",
+        "mental-health"
+      ],
+      "professions": [
+        "counsellors",
+        "social-workers",
+        "practitioners"
+      ],
+      "level": "qualification",
+      "format": "in-person",
+      "duration": "7 days plus 4 group supervision sessions",
+      "next_run": "2027 dates to be confirmed.",
+      "next_date": null,
+      "funding": [
+        "swda",
+        "mces",
+        "etss"
+      ],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://fass.nus.edu.sg/psy/clinicalpractice-cbtfoundationsyouth/",
+      "checked": "2026-12-01",
+      "fees": [
+        {
+          "label": "International participants (incl. GST)",
+          "amount": "$6,474.60"
+        }
+      ],
+      "fees_note": "Funded fees for Singapore Citizens, Permanent Residents and eligible SME-sponsored staff are not confirmed.",
+      "accreditation": [],
+      "grants": [
+        {
+          "name": "SkillsFuture course fee funding",
+          "detail": "For eligible Singapore Citizens and Permanent Residents. Participants must pass all assessments or pay the full fee."
+        },
+        {
+          "name": "Mid-Career Enhanced Subsidy",
+          "detail": "Up to 90% for Singapore Citizens aged 40 and above."
+        },
+        {
+          "name": "Enhanced Training Support for SMEs",
+          "detail": "Up to 90% for SME-sponsored Singapore Citizens and Permanent Residents aged 21 and above."
+        }
+      ]
+    },
+    {
+      "id": "elephant-dbt",
+      "title": "Dialectical Behavior Therapy (Foundation and Advanced, plus intro to RO DBT)",
+      "provider": "Elephant Training",
+      "provider_type": "specialist",
+      "summary": "Day 1 covers the biosocial model and structuring treatment for high-risk clients. Day 2 introduces the four DBT skills modules. Day 3 covers chain analysis, case formulation and managing life-threatening behaviour; bring a prepared case formulation. Also introduces Radically Open DBT.",
+      "approaches": [
+        "dbt",
+        "suicide-crisis",
+        "mental-health"
+      ],
+      "professions": [
+        "counsellors",
+        "psychologists",
+        "social-workers"
+      ],
+      "level": "intermediate",
+      "format": "in-person",
+      "duration": "3 days",
+      "next_run": "7–9 April 2027, Copthorne Kings Hotel.",
+      "next_date": "2027-04-07",
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.tickettailor.com/events/elephanttraining/2476379",
+      "checked": "2026-12-01",
+      "fees": [],
+      "fees_note": "See the booking page at checkout for fees.",
+      "accreditation": [],
+      "grants": []
+    },
+    {
+      "id": "elephant-ifs",
+      "title": "Internal Family Systems: Introduction and Deepening Workshops",
+      "provider": "Elephant Training",
+      "provider_type": "specialist",
+      "summary": "Two introductory days on parts and Self, with live demonstrations and coached practice in groups of three, followed by two deepening days. The deepening workshop requires a prior IFS introduction. The provider does not identify the workshops as official IFS Institute training.",
+      "approaches": [
+        "ifs",
+        "trauma"
+      ],
+      "professions": [
+        "counsellors",
+        "psychologists",
+        "social-workers"
+      ],
+      "level": "foundation",
+      "format": "in-person",
+      "duration": "4 days (2 introductory + 2 deepening)",
+      "next_run": "13–16 April 2027, Copthorne Kings Hotel.",
+      "next_date": "2027-04-13",
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.tickettailor.com/events/elephanttraining/2489101",
+      "checked": "2026-12-01",
+      "fees": [],
+      "fees_note": "See the booking page at checkout for fees.",
+      "accreditation": [],
+      "grants": []
+    },
+    {
+      "id": "caper-eft-level-1",
+      "title": "Level 1: Fundamentals of Emotion-Focused Therapy",
+      "provider": "Caper Institute",
+      "provider_type": "specialist",
+      "summary": "The first certified module in Emotion-Focused Therapy, an experiential approach to working with emotion in individual therapy.",
+      "approaches": [
+        "emotion-focused",
+        "attachment"
+      ],
+      "professions": [
+        "counsellors",
+        "psychologists",
+        "social-workers"
+      ],
+      "level": "foundation",
+      "format": "in-person",
+      "duration": "3 days",
+      "next_run": "First 2027 run: 16–18 March, NTU@one-north. Further runs: 1–3 June and 30 November–2 December 2027.",
+      "next_date": "2027-03-16",
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://caperspring.com/workshop-events-calendar/category/eft-module/",
+      "checked": "2026-12-01",
+      "fees": [
+        {
+          "label": "Early bird (pay before 16 January 2027)",
+          "amount": "$1,250"
+        },
+        {
+          "label": "Standard",
+          "amount": "$1,350"
+        }
+      ],
+      "fees_note": "March run rates. The provider’s listed early-bird and standard-rate windows overlap; confirm the rate before paying. Ask Caper about group discounts.",
+      "accreditation": [
+        "EFT certified module. The International Society for Emotion-Focused Therapy (ISEFT) appointed Caper to run certification training in Singapore."
+      ],
+      "grants": []
+    },
+    {
+      "id": "suss-cet339",
+      "title": "Couple Counselling: Emotionally-Focused Couple Therapy (CET339)",
+      "provider": "Singapore University of Social Sciences (SUSS)",
+      "provider_type": "university",
+      "summary": "Learn the attachment basis, stages and interventions of Emotionally Focused Therapy for couples, including working through impasses and special issues. Includes case discussion and is taught by an ICEEFT-certified therapist.",
+      "approaches": [
+        "emotionally-focused",
+        "attachment",
+        "couples-work"
+      ],
+      "professions": [
+        "counsellors",
+        "social-workers"
+      ],
+      "level": "advanced",
+      "format": "blended",
+      "duration": "4 days",
+      "next_run": "No new run published. The previous run was October–November 2024.",
+      "next_date": null,
+      "funding": [
+        "sfc",
+        "mces",
+        "etss"
+      ],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.suss.edu.sg/courses/short-course/detail/couple-counselling-emotionally-focused-couple-therapy",
+      "checked": "2026-12-01",
+      "fees": [
+        {
+          "label": "2024 run",
+          "amount": "$2,400"
+        }
+      ],
+      "fees_note": "Historical fee. SUSS reviews fees annually.",
+      "accreditation": [],
+      "grants": [
+        {
+          "name": "SkillsFuture Credit",
+          "detail": "Listed by SUSS. Check whether the next run is eligible."
+        },
+        {
+          "name": "Mid-Career Enhanced Subsidy",
+          "detail": "Up to 90% for Singapore Citizens aged 40 and above."
+        },
+        {
+          "name": "Enhanced Training Support for SMEs",
+          "detail": "Up to 90% for SME-sponsored Singapore Citizens and Permanent Residents aged 21 and above."
+        }
+      ]
+    },
+    {
+      "id": "emcc-gottman-level-1",
+      "title": "Gottman Method Couples Therapy: Level 1 Clinical Training",
+      "provider": "Eagles Mediation and Counselling Centre (EMCC)",
+      "provider_type": "specialist",
+      "summary": "An introduction to Gottman Method Couples Therapy, with research-based assessment and interventions for couples experiencing difficulties.",
+      "approaches": [
+        "couples-work",
+        "family"
+      ],
+      "professions": [
+        "counsellors",
+        "psychologists",
+        "social-workers"
+      ],
+      "level": "foundation",
+      "format": "online",
+      "duration": "2 days",
+      "next_run": "29–30 April 2027, live online, as listed by the Gottman Institute. Confirm with EMCC.",
+      "next_date": "2027-04-29",
+      "funding": [
+        "pcg"
+      ],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.gottman.com/event/level-1-training-378/",
+      "checked": "2026-12-01",
+      "fees": [
+        {
+          "label": "2026 standard rate",
+          "amount": "$1,050"
+        },
+        {
+          "label": "2026 PCG rate (Singapore Citizens and PRs)",
+          "amount": "$690"
+        },
+        {
+          "label": "2026 student rate",
+          "amount": "$790"
+        }
+      ],
+      "fees_note": "Historical fees. Confirm 2027 pricing and any grant eligibility with EMCC.",
+      "accreditation": [
+        "For the 2026 run: Gottman Institute certificate of completion, CPD hours and eligibility for Level 2. Confirm for 2027."
+      ],
+      "grants": [
+        {
+          "name": "Professional Capability Grant (PCG)",
+          "detail": "EMCC offered a PCG rate in 2026. Check whether it applies to the 2027 run."
+        }
+      ]
+    },
+    {
+      "id": "portland-grief-self-reconstruction",
+      "title": "Who Am I Now Without You? A Toolkit for Self-Reconstruction in Bereavement",
+      "provider": "Portland Institute for Loss and Transition",
+      "provider_type": "specialist",
+      "summary": "Meaning-focused grief therapy techniques to help bereaved clients rebuild a sense of self, using dialogue, reflection and creative methods.",
+      "approaches": [
+        "grief"
+      ],
+      "professions": [
+        "counsellors",
+        "psychologists",
+        "social-workers"
+      ],
+      "level": "intermediate",
+      "format": "in-person",
+      "duration": "2 days",
+      "next_run": "14–15 January 2027, Lifelong Learning Institute.",
+      "next_date": "2027-01-14",
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://portlandinstitute.org/trainings/who-am-i-without-you-toolkit-for-self-reconstruction/",
+      "checked": "2026-12-01",
+      "fees": [
+        {
+          "label": "Early bird",
+          "amount": "$900"
+        },
+        {
+          "label": "Regular",
+          "amount": "$975"
+        }
+      ],
+      "fees_note": "Lunch and two tea breaks included. The provider page gives conflicting early-bird dates (3 December 2026 and 3 December 2027); confirm with AHD. Ask the Singapore organiser, Academy of Human Development (AHD), whether this run is PCG-approved.",
+      "accreditation": [
+        "2 lessons towards the Portland Institute’s Level 1 Certification in Grief Therapy.",
+        "2 Techniques lessons towards its Meaning-Focused, Family-Focused or Traumatic Loss certifications."
+      ],
+      "grants": []
+    },
+    {
+      "id": "portland-mourning-to-meaning",
+      "title": "Mourning to Meaning: Advanced Dialogic Practices in Grief Therapy",
+      "provider": "Portland Institute for Loss and Transition",
+      "provider_type": "specialist",
+      "summary": "Advanced dialogue-based grief therapy rooted in meaning reconstruction, taught by two Portland Institute faculty members.",
+      "approaches": [
+        "grief"
+      ],
+      "professions": [
+        "counsellors",
+        "psychologists",
+        "social-workers"
+      ],
+      "level": "advanced",
+      "format": "in-person",
+      "duration": "2 days",
+      "next_run": "18–19 January 2027, Lifelong Learning Institute.",
+      "next_date": "2027-01-18",
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://portlandinstitute.org/trainings/mourning-to-meaning-dialogic-prac-in-grief-therapy/",
+      "checked": "2026-12-01",
+      "fees": [
+        {
+          "label": "Early bird (until 7 December 2026)",
+          "amount": "$900"
+        },
+        {
+          "label": "Regular",
+          "amount": "$975"
+        }
+      ],
+      "fees_note": "Lunch and two tea breaks included. Ask the Singapore organiser, Academy of Human Development (AHD), whether this run is PCG-approved.",
+      "accreditation": [
+        "2 Case Studies lessons and 2 Practicum lessons towards the Portland Institute’s Meaning-Focused Grief Therapy or Grief Therapy for Traumatic Loss certifications."
+      ],
+      "grants": []
+    },
+    {
+      "id": "sgh-grief-sensitivity",
+      "title": "Grief Sensitivity Training",
+      "provider": "Singapore General Hospital (PGAHI)",
+      "provider_type": "healthcare",
+      "summary": "Challenges common misconceptions about grief and gives healthcare professionals language and tools to support grieving patients and caregivers, including those experiencing anticipatory grief.",
+      "approaches": [
+        "grief"
+      ],
+      "professions": [
+        "healthcare",
+        "practitioners"
+      ],
+      "level": "foundation",
+      "format": "in-person",
+      "duration": "2 days",
+      "next_run": "Usually runs around June or July. 2027 dates are not published; the previous run was 1–2 July 2026.",
+      "next_date": null,
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.sgh.com.sg/pgahi/programmes/courses/multid-courses/grief-sensitvity-training-1-2-jul-2026",
+      "checked": "2026-12-01",
+      "fees": [
+        {
+          "label": "Regular",
+          "amount": "$1,180"
+        },
+        {
+          "label": "SingHealth staff",
+          "amount": "$1,060"
+        }
+      ],
+      "fees_note": "July 2026 rates. Confirm fees for the next run.",
+      "accreditation": [],
+      "grants": []
+    },
+    {
+      "id": "oxford-existential-therapies",
+      "title": "Existential Therapies: An Introduction",
+      "provider": "University of Oxford, Department for Continuing Education",
+      "provider_type": "university",
+      "summary": "An introductory course from the UK on existential therapy, including meaning-centred, existential-humanistic and existential-phenomenological approaches. Open to all, with no prior knowledge required.",
+      "approaches": [
+        "existential-therapy"
+      ],
+      "professions": [
+        "counsellors",
+        "psychologists",
+        "social-workers"
+      ],
+      "level": "foundation",
+      "format": "online",
+      "duration": "10 weeks, about 10 hours a week",
+      "next_run": "13 April–22 June 2027. The first live webinar is on 20 April at 11am UK time (6pm Singapore time).",
+      "next_date": "2027-04-13",
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://lifelong-learning.ox.ac.uk/courses/introduction-to-existential-therapy-o26p796pcz/",
+      "checked": "2026-12-01",
+      "fees": [
+        {
+          "label": "Course fee",
+          "amount": "£430"
+        }
+      ],
+      "fees_note": "Charged in British pounds. Singapore funding does not apply.",
+      "accreditation": [
+        "University of Oxford Certificate of Completion on passing the final assignment. CATS credit at FHEQ Level 4 for work completed to the required standard."
+      ],
+      "grants": []
+    },
     {
       "id": "ssi-counselling-skills-intro",
       "title": "Counselling Skills and Practice: Introduction",
