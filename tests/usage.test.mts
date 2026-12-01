@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test, mock } from 'node:test';
+import { runInNewContext } from 'node:vm';
 
 // A stand-in database that records what would be written and serves rows for reads.
 let writes: { values: any; conflict: any }[] = [];
@@ -68,12 +70,70 @@ test('the tracker stores counts only, and folds repeats into one +n', async () =
   writes = [];
   const res = await send({ events: [{ metric: 'pageview', key: 'help:legal-help' }, { metric: 'search' }, { metric: 'search' }] });
   assert.equal(res.status, 204);
-  assert.equal(writes.length, 2);
+  assert.equal(writes.length, 3);
+  const hourly = writes.find(w => w.values.metric === 'pageview_hour')!;
+  assert.match(hourly.values.key, /^service-directory:(?:[01]\d|2[0-3])$/);
   const search = writes.find(w => w.values.metric === 'search')!;
   assert.equal(search.values.count, 2);
   assert.deepEqual(Object.keys(search.values).sort(), ['count', 'day', 'key', 'metric', 'source']);
   assert.equal(search.values.source, 'web');
   assert.ok(search.conflict.target && search.conflict.set.count, 'adds to the existing daily counter');
+});
+
+test('tracks directory visits and derives Singapore hour server-side from directory page views', () => {
+  const events = usage.cleanEvents({ events: [
+    { metric: 'pageview', key: 'job' }, { metric: 'pageview', key: 'landing' },
+    { metric: 'directory_visit', key: 'training' }, { metric: 'directory_visit', key: 'landing' },
+    { metric: 'pageview_hour', key: 'jobs:18' },
+  ] });
+  assert.deepEqual(events.map(event => event.key), ['job', 'landing', 'training']);
+  const time = usage.sgTimestamp(new Date('2026-11-30T16:59:59Z'));
+  assert.ok(time.startsWith('2026-12-01T00'));
+  assert.deepEqual(usage.hourlyPageviews(events, time), [{ metric: 'pageview_hour', key: 'jobs:00' }]);
+});
+
+test('directory totals preserve historical page views and exclude the landing and old ungrouped hours', () => {
+  const period = usage.periodFor(7, '2026-12-04');
+  const row = (metric: string, key: string, count: number, day = period.to) => ({ day, source: 'web', metric, key, count });
+  const result = usage.summarise([
+    row('pageview', 'home', 8), row('pageview', 'help:legal-help', 2), row('pageview', 'service-directory', 1),
+    row('pageview', 'landing', 4), row('pageview', 'job', 3), row('pageview', 'training', 5),
+    row('directory_visit', 'training', 2), row('directory_visit', 'training', 19, period.prevFrom),
+    row('pageview_hour', 'training:09', 4), row('pageview_hour', 'training:09', 10, period.prevFrom),
+    row('pageview_hour', 'training:24', 40), row('pageview_hour', '09', 30),
+  ], [], period);
+  assert.deepEqual(result.directories.map(({ key, visits, pageviews }) => [key, visits, pageviews]), [
+    ['service-directory', 0, 11], ['jobs', 0, 3], ['training', 2, 5],
+  ]);
+  assert.equal(result.directories[2].hourly[9], 4);
+  assert.equal(result.directories[2].hourly.reduce((sum, count) => sum + count, 0), 4);
+  assert.equal(result.totals.visits, 0);
+  assert.equal(result.totals.pageviews, 23);
+});
+
+test('the browser counts each directory once per session, including entry via a detail page', () => {
+  const tracker = readFileSync(new URL('../public/track.js', import.meta.url), 'utf8');
+  const storage = () => {
+    const values = new Map<string, string>();
+    return { getItem: (key: string) => values.get(key), setItem: (key: string, value: string) => values.set(key, value) };
+  };
+  const sessionStorage = storage(), localStorage = storage();
+  const sent: { metric: string; key: string }[] = [];
+  const view = (pathname: string, globalPrivacyControl = false) => {
+    let flush = () => {};
+    runInNewContext(tracker, {
+      window: {}, navigator: { globalPrivacyControl }, location: { pathname }, sessionStorage, localStorage,
+      addEventListener: (name: string, handler: () => void) => { if (name === 'pagehide') flush = handler; },
+      setTimeout: () => 1, clearTimeout: () => {},
+      fetch: (_url: string, { body }: { body: string }) => { sent.push(...JSON.parse(body).events); return Promise.resolve(); },
+    });
+    flush();
+  };
+  for (const route of ['/', '/help/legal-help/', '/service-directory', '/jobs/role-id', '/jobs/', '/training/', '/training/index.html', '/training/submit-course/']) view(route);
+  view('/training/', true);
+  assert.deepEqual(sent.filter(event => event.metric === 'directory_visit').map(event => event.key), ['service-directory', 'jobs', 'training']);
+  assert.deepEqual(sent.filter(event => event.metric === 'pageview').map(event => event.key), ['landing', 'help:legal-help', 'service-directory', 'job', 'jobs', 'training', 'training', 'training-submit-course']);
+  assert.equal(sent.filter(event => event.metric === 'visit').length, 1);
 });
 
 test('search engines and link previews are not counted', async () => {

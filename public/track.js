@@ -30,14 +30,26 @@
     try { if (!sessionStorage.getItem("sgss.visit")) { sessionStorage.setItem("sgss.visit", "1"); firstPage = true; } } catch (e) {}
 
     var path = location.pathname;
-    var page = path === "/" || path === "/index.html" ? "home"
+    var page = path === "/" || path === "/index.html" ? "landing"
+      : /^\/service-directory(?:\.html|\/)?$/.test(path) ? "service-directory"
       : path.indexOf("/help/") === 0 ? "help:" + (path.split("/")[2] || "")
       : /^\/jobs\/?(index\.html)?$/.test(path) ? "jobs"
       : path.indexOf("/jobs/") === 0 ? "job" // every job page counts as one "job" page, not one counter each
-      : path.replace(/\.html$/, "").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "home";
+      : /^\/training\/?(index\.html)?$/.test(path) ? "training"
+      : path.replace(/\.html$/, "").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "landing";
 
     if (firstPage) window.sgssTrack("visit");
     window.sgssTrack("pageview", page);
+    var directory = page.indexOf("help:") === 0 ? "service-directory" : page === "job" ? "jobs" : page;
+    if (["service-directory", "jobs", "training"].includes(directory)) {
+      try {
+        var directoryVisit = "sgss.visit." + directory;
+        if (!sessionStorage.getItem(directoryVisit)) {
+          sessionStorage.setItem(directoryVisit, "1");
+          window.sgssTrack("directory_visit", directory);
+        }
+      } catch (e) {}
+    }
 
     // Unique visitors without cookies: the browser remembers only the last day and month it was counted
     // (e.g. {"d":"2026-11-19","m":"2026-11"}). That date stays on the device; just "+1 visitor" is sent.

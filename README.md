@@ -2,7 +2,9 @@
 
 ```
 public/                    the website
-  index.html               main page
+  index.html               landing page (/)
+  service-directory.html   referral directory and case assistant (/service-directory)
+  training/submit-course/  course suggestion form
   admin.html               your submissions inbox (yoursite/admin)
   privacy.html             privacy page (add your contact email)
   services.json            THE DIRECTORY: edit this to add or update listings
@@ -12,7 +14,7 @@ netlify/functions/
 netlify/lib/cors.mjs       lets the mobile apps call the API
 scripts/build.mjs          builds dist/: listings in the HTML, issue pages, sitemap
 content/categories.json    search and preview text for each issue page
-content/site.json          search and preview text for the home and privacy pages
+content/site.json          search and preview text for the home, service directory and privacy pages
 scripts/seo.mjs            SEO rules and checks, plus the services.json safety check
 scripts/seo-preview.mjs    builds the private /admin/seo preview page
 .pages.yml                 Pages CMS editing forms
@@ -132,7 +134,7 @@ Category ids are `crisis`, `mental`, `addictions`, `substance`, `trauma`, `viole
 
 On every deploy, Netlify runs `scripts/build.mjs`, which copies `public/` into `dist/` and adds the parts search engines need:
 
-- **Listings written into the HTML.** All of `services.json` is in the home page before any JavaScript runs. The page then filters and searches live as before. Built and live cards come from the same file (`public/render.js`), so they always match.
+- **Listings written into the HTML.** All of `services.json` is in `/service-directory` before any JavaScript runs. The page then filters and searches live as before. The landing page links to all three directories and uses counts from the service and training data.
 - **A page per presenting issue** at `/help/<slug>/`, e.g. `/help/domestic-family-violence/`. Each has its own title, Google description and intro, all in `content/categories.json`. Edit the wording there. Avoid changing a `slug` once Google has indexed the page, because it changes the address. A new category in `services.json` gets a page automatically, and categories with no listings are skipped.
 - **`sitemap.xml`**, linked from `robots.txt`.
 - **Share previews**: `public/og-image.png` shows when the site is posted on LinkedIn, WhatsApp or X.
@@ -169,10 +171,13 @@ Open **`/admin/stats`** and sign in with your `ADMIN_KEY` (the same key as the s
 - **Visits** (counted once per browser session), **searches**, **assistant uses** and **submissions**
 - page views, and **searches with no results**, a hint at gaps in the directory
 - a **visits per day** chart (hover or tap for that day's details)
-- **interest by presenting issue**: issue page views plus filter uses
+- a **visits by directory** table with session visits and page views, plus **hourly page-view charts** in Singapore time
+- an **interest by presenting issue** pie chart showing each issue’s share of issue-page views plus filter uses
 - a daily table, a **CSV download**, and **Copy summary for a report**, a ready-made sentence for funding applications
 
 **How it's counted (privacy-friendly):** `public/track.js` sends anonymous counts to `/api/track`, which adds 1 to a daily counter in the `usage_daily` table. No cookies, IP addresses, device details, search words or case text are stored. Browsers with Do Not Track or Global Privacy Control switched on aren't counted, and search engines and link previewers are filtered out. Assistant uses are counted on the server in `assistant.mjs`, so they can't be inflated from a browser. Submissions come straight from the submissions table.
+
+Directory visits count once per directory per browser session. Historical page views retain the original home page as part of the service directory; directory visits and hourly breakdowns are collected only from this release onward.
 
 ### The optional "who's using this" pop-up
 
@@ -216,9 +221,17 @@ The jobs board lives at **`/jobs/`**. It lists open roles in Singapore's social 
 
 **Privacy.** The jobs assistant doesn't save conversations; they stay in the visitor's browser tab. It refuses messages containing an NRIC, phone number or email address. Only daily usage counts are kept, shown as "Jobs assistant" on `/admin/stats`.
 
+## Homepage assistant
+
+The homepage assistant matches questions and follow-ups against the published service and training catalogues and the open jobs board. It links to individual resources and to the specialist assistants for deeper help. The chat stays in the open page and sends only the two most recent successful exchanges with each new question. `HOME_ASSISTANT_DAILY_CAP` defaults to 150 requests per Singapore day; use `0` to disable the daily cap. The separate per-client rate limit still applies.
+
+The deploy must include the `home-assistant` function at `POST /api/home-assistant`, the homepage-assistant database migration for its daily counter, and Netlify AI Gateway for the selected Claude model. The assistant respects the shared `CLAUDE_MODEL` setting when configured. If the route returns 404, check the specific deploy for the function. If the chat shows a support reference, search for it in that deploy’s `home-assistant` function logs. `usage_database` points to the daily counter or database access; `jobs_database` means the function continued without live jobs; `generation` or `model_output` points to generating or interpreting a reply. Logs record the category and provider HTTP status where available, never prompt text, replies, or raw provider errors.
+
 ## Training directory and training assistant
 
 The training page lives at **`/training/`**. It lists courses for social workers, counsellors and psychologists from SSI, SASW, SPS, SAC, universities, hospitals and specialist centres, with fees, accreditation and funding or grant eligibility as each provider publishes them. The course list is the file `public/training/courses.json`. Edit it and redeploy to add or update courses; `npm test` checks every entry.
+
+Course suggestions from `/training/submit-course/` are separate from service submissions. Review the `training-course` submissions in Netlify Forms, then add approved listings to `public/training/courses.json`. Submitting the form does not publish a listing.
 
 The page has its own AI assistant, separate from the directory and jobs assistants. It acts as a senior clinical supervisor and professional development adviser, asks what the person wants to learn, and suggests courses from the list in a sensible order, with links, fees, funding and accreditation.
 

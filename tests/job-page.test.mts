@@ -23,6 +23,14 @@ test('job page shows the description, requirements, facts and an apply button to
   assert.ok(!html.includes('<script>alert'));
 });
 
+test('job detail and not-found pages share the branded theme header', () => {
+  for (const html of [renderJobPage(job(), BASE, '2026-11-24').html, renderNotFound(BASE)]) {
+    assert.equal(html.match(/class="theme-toggle"/g)?.length, 1);
+    assert.match(html, /<header class="platform-header">.*src="\/brand\/sgss-logo-light\.webp".*src="\/brand\/sgss-logo-dark\.webp"/s);
+    assert.match(html, /<script src="\/theme\.js"><\/script>/);
+  }
+});
+
 test('a refreshed job shows its listed level and links to the current source', () => {
   const { html } = renderJobPage(job({
     seniority: 'senior', min_years: null, source_name: 'Indeed (posted via RecruiterPal)',

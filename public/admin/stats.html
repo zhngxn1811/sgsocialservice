@@ -59,6 +59,21 @@ th{color:var(--muted);font-weight:600}
 .tile a{font-size:13px}
 .note{font-size:13px;color:var(--muted);max-width:75ch;margin:0}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:999px;font-weight:600;font-size:14px}
+.issue-pie{display:grid;grid-template-columns:minmax(160px,280px) 1fr;gap:24px;align-items:start}
+.pie-disc{aspect-ratio:1;width:100%;max-width:280px;justify-self:center;border:1px solid var(--line);border-radius:50%}
+.pie-key{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+.pie-key li{display:grid;grid-template-columns:12px 1fr auto;gap:9px;align-items:baseline}
+.pie-swatch{width:12px;height:12px;border-radius:2px}
+.pie-key small{color:var(--muted)}
+.hours-panels{display:grid;gap:18px;margin:16px 0}
+.hours-plot{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:clamp(1px,.4vw,5px);align-items:end;height:84px;border-bottom:1px solid var(--line)}
+.hours-plot span{background:var(--teal);border-radius:2px 2px 0 0}
+.hours-plot .peak{background:var(--accent)}
+.hours-axis{position:relative;height:17px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.hours-axis span{position:absolute;transform:translateX(-50%)}
+.hours-axis span:first-child{left:0;transform:none}.hours-axis span:nth-child(2){left:27%}.hours-axis span:nth-child(3){left:52%}.hours-axis span:nth-child(4){left:77%}.hours-axis span:last-child{right:0;transform:none}
+.stats .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:650px){.issue-pie{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -103,8 +118,20 @@ th{color:var(--muted);font-weight:600}
       </div>
 
       <div class="card">
+        <h2>Visits by directory</h2>
+        <p class="sub">Each directory is counted once per browser session, so one session can visit more than one directory. Page views count every opening, including individual help and job pages. Session counts start with this update; older page views are still included.</p>
+        <div class="tablewrap"><table id="directoryTable"></table></div>
+      </div>
+
+      <div class="card">
+        <h2>Busiest hours by directory</h2>
+        <p class="sub">Page views by hour of day, Singapore time (SGT). The bars share the same scale and the busiest hours in each directory are highlighted. Hourly data starts with this update.</p>
+        <div id="hoursChart"></div>
+      </div>
+
+      <div class="card">
         <h2>Interest by presenting issue</h2>
-        <p class="sub">Views of each issue page plus uses of its filter on the home page. Useful for showing where demand is.</p>
+        <p class="sub">Each slice is an issue’s share of all issue-page views and filter uses on the service directory, not a share of unique visitors.</p>
         <div class="chart" id="issuesChart"></div>
       </div>
 
@@ -197,7 +224,7 @@ function render(){
   $("#capLine").innerHTML=cap?(cap.limit?`<span>Assistant daily limit: <b>${fmt(cap.usedToday)}</b> of <b>${fmt(cap.limit)}</b> used today${cap.usedToday>=cap.limit?' <span class="capwarn">(limit reached)</span>':""}</span>`:'<span>Assistant daily limit: <b>off</b></span>')+
     `<span>Turned away by the limit in this period <b>${fmt(t.assistantCapped)}</b></span>`+(t.jobsAssistantCapped?`<span>Jobs assistant turned away by its limit <b>${fmt(t.jobsAssistantCapped)}</b></span>`:"")+(t.trainingAssistantCapped?`<span>Training assistant turned away by its limit <b>${fmt(t.trainingAssistantCapped)}</b></span>`:""):"";
   $("#minor").innerHTML=`<span>Page views <b>${fmt(t.pageviews)}</b></span><span>Searches with no results <b>${fmt(t.noResults)}</b> (possible gaps in the directory)</span>`;
-  drawVisits(); drawCountries(); drawIssues(); drawAudience(); drawSubmissions(); drawTable();
+  drawVisits(); drawCountries(); drawDirectories(); drawIssues(); drawAudience(); drawSubmissions(); drawTable();
 }
 
 /* ---------- Visits per day: one series, 2px line, light wash, end dot + label, crosshair tooltip ---------- */
@@ -252,7 +279,22 @@ function drawCountries(){
   drawBars($("#countriesChart"),rows,"No country counts yet. They start once this update is live.");
 }
 
-/* ---------- Interest by presenting issue: horizontal bars, value at the tip ---------- */
+function drawDirectories(){
+  const directories=data.directories||[];
+  $("#directoryTable").innerHTML=`<caption class="sr-only">Visits and page views by directory</caption><thead><tr><th scope="col">Directory</th><th scope="col">Visits</th><th scope="col">Page views</th></tr></thead><tbody>${directories.map(d=>`<tr><th scope="row">${esc(d.label)}</th><td>${fmt(d.visits)}</td><td>${fmt(d.pageviews)}</td></tr>`).join("")}</tbody>`;
+  const max=Math.max(0,...directories.flatMap(d=>d.hourly));
+  const box=$("#hoursChart");
+  if(!max){box.innerHTML='<p class="empty">No hourly page views recorded in this period.</p>';return;}
+  const hourLabel=hour=>`${String(hour).padStart(2,"0")}:00`;
+  box.innerHTML=`<div class="hours-panels">${directories.map(d=>{
+    const peak=Math.max(...d.hourly);
+    const peaks=d.hourly.flatMap((count,hour)=>count===peak?[hourLabel(hour)]:[]);
+    const summary=peak?`Busiest ${peaks.length===1?"hour":"hours"}: ${peaks.join(", ")} (${fmt(peak)} ${peak===1?"view":"views"} each)` : "No hourly page views in this period.";
+    return `<section><h3 class="h3">${esc(d.label)}</h3><div class="hours-plot" aria-hidden="true">${d.hourly.map((count,hour)=>`<span${count&&count===peak?' class="peak"':""} style="height:${count?Math.max(2,100*count/max):0}%" title="${hourLabel(hour)}: ${fmt(count)} page views"></span>`).join("")}</div><div class="hours-axis" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div><p class="note">${summary}</p></section>`;
+  }).join("")}</div><details><summary>View exact hourly counts</summary><div class="tablewrap"><table><thead><tr><th scope="col">Hour (SGT)</th>${directories.map(d=>`<th scope="col">${esc(d.label)}</th>`).join("")}</tr></thead><tbody>${Array.from({length:24},(_,hour)=>`<tr><th scope="row">${hourLabel(hour)}</th>${directories.map(d=>`<td>${fmt(d.hourly[hour])}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
+}
+
+/* ---------- Interest by presenting issue ---------- */
 function issueRows(){
   const views=new Map(data.pages.filter(p=>p.key.startsWith("help:")).map(p=>[p.key.slice(5),p.count]));
   const filters=new Map(data.filters.map(f=>[f.key,f.count]));
@@ -260,7 +302,20 @@ function issueRows(){
     .map(r=>({...r,total:r.views+r.filters})).filter(r=>r.total>0).sort((a,b)=>b.total-a.total);
 }
 function drawIssues(){
-  drawBars($("#issuesChart"),issueRows().map(r=>({label:r.label,value:r.total,tip:`${fmt(r.views)} page views · ${fmt(r.filters)} filter uses`})),"No issue pages viewed or filters used in this period yet.");
+  const box=$("#issuesChart"), rows=issueRows();
+  if(!rows.length){box.innerHTML='<p class="empty">No issue pages viewed or filters used in this period yet.</p>';return;}
+  const total=rows.reduce((sum,row)=>sum+row.total,0);
+  const percentage=new Intl.NumberFormat("en-SG",{style:"percent",maximumFractionDigits:1});
+  let cursor=0;
+  const slices=rows.map((row,index)=>{
+    const start=100*cursor/total;
+    cursor+=row.total;
+    const end=100*cursor/total;
+    const color=`hsl(${(176+index*137.508)%360} 56% ${index%2?47:37}%)`;
+    return {...row,color,stop:`${color} ${start}% ${end}%`};
+  });
+  const fill=slices.length===1?slices[0].color:`conic-gradient(${slices.map(s=>s.stop).join(", ")})`;
+  box.innerHTML=`<div class="issue-pie"><div class="pie-disc" aria-hidden="true" style="background:${fill}"></div><ul class="pie-key" aria-label="Presenting issue breakdown">${slices.map(s=>`<li><span class="pie-swatch" aria-hidden="true" style="background:${s.color}"></span><span>${esc(s.label)} <small>· ${fmt(s.views)} views + ${fmt(s.filters)} filters</small></span><strong>${percentage.format(s.total/total)}</strong></li>`).join("")}</ul></div>`;
 }
 // Horizontal bars, value at the tip, sorted largest first. Used by every bar chart on this page.
 function drawBars(box,rows,emptyText){
@@ -343,7 +398,7 @@ function audienceSentence(){
   if(!top.length)return"";
   return ` Of the ${fmt(a.responses)} people who answered our optional question, the most common ${top.length===1?"role was":"roles were"} ${top.map(r=>`${r.label.toLowerCase()} (${pct(r.count,a.responses)}%)`).join(" and ")}.`;
 }
-let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(data){drawVisits();drawCountries();drawIssues();drawAudience();}},150);});
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(data){drawVisits();drawCountries();drawAudience();}},150);});
 </script>
 </body>
 </html>

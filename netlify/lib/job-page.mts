@@ -1,6 +1,7 @@
 // The page for one job: /jobs/<id>. Built on request from the database by netlify/functions/job-page.mts.
 // Every piece of job text is escaped. Descriptions are plain text (see htmlToText), never portal HTML.
 import { experienceLabel, isVacancy, labelFor, salaryLabel, type JobRecord } from "./jobs.mjs";
+import { navigation, navigationStyles } from "./site-navigation.mjs";
 
 export const esc = (t: unknown) => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const jsonLd = (data: unknown) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
@@ -38,6 +39,7 @@ const HEAD = (title: string, description: string, url: string, extra = "") => `<
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="/site.css">
+${navigationStyles}
 <link rel="stylesheet" href="/jobs/jobs.css">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
@@ -59,21 +61,7 @@ ${extra}
 <script src="/track.js" defer></script>
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <a class="brand brand-link" href="/jobs/">
-      <div class="mark" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-4.4-7-10.2A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7 2.8C19 16.6 12 21 12 21Z" fill="var(--accent-ink)"/></svg>
-      </div>
-      <div>
-        <span class="name">SG Social Services Jobs</span>
-        <p>Jobs in Singapore's social and health services</p>
-      </div>
-    </a>
-    <div class="header-actions"><button class="theme-toggle" type="button" aria-pressed="false" aria-label="Dark mode" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg><span>Dark mode</span></button>
-    <a class="btn" href="/">Service directory</a></div>
-  </div>
-</header>
+${navigation("/jobs/detail")}
 `;
 
 const FOOT = `<footer><div class="wrap">SG Social Services is an independent, volunteer-run directory and jobs board, not affiliated with any employer or job portal. Job details are copied from the source listing. Always check the original before applying. <a href="/privacy.html">Privacy</a> · <a href="/sitemap">Sitemap</a></div></footer>

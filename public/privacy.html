@@ -10,6 +10,7 @@
 
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Source Sans 3",system-ui,sans-serif}
 main{max-width:680px;margin:0 auto;padding:32px 16px 48px}
+footer{max-width:680px;margin:0 auto;padding:0 16px 24px}
 h1{font-size:28px;margin:0 0 6px}h2{font-size:19px;margin:28px 0 6px}
 a{color:var(--teal)}p.meta{color:var(--muted);margin:0 0 20px}
 </style>
@@ -18,7 +19,6 @@ a{color:var(--teal)}p.meta{color:var(--muted);margin:0 0 20px}
 </head>
 <body>
 <main>
-<div class="page-top"><a href="/">← Back to directory</a><button class="theme-toggle" type="button" aria-pressed="false" aria-label="Dark mode" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg><span>Dark mode</span></button></div>
 <h1>Privacy</h1>
 <p class="meta">Last updated November 2026</p>
 
@@ -28,6 +28,9 @@ a{color:var(--teal)}p.meta{color:var(--muted);margin:0 0 20px}
 <h2>Case summaries you type into the assistant</h2>
 <p>Only enter de-identified information. Don't include names, NRIC or FIN numbers, addresses, phone numbers, school names or anything else that could identify a person. The site blocks some obvious identifiers, but it can't catch everything, so the responsibility stays with you and your agency's data protection policies.</p>
 <p>When you press "Find relevant services", your case summary is sent to Anthropic, the company that makes the Claude AI model, to generate suggestions. This site does not save case summaries in any database or log. Anthropic's handling of that data is set out in its own <a href="https://www.anthropic.com/legal/commercial-terms" target="_blank" rel="noopener">commercial terms</a> and <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">privacy policy</a>.</p>
+
+<h2 id="home-assistant">The homepage assistant</h2>
+<p>Your question and up to two previous exchanges are sent to Anthropic’s Claude model to match your request with service, job and training listings. The chat stays in the open page and clears when you start a new chat or reload. SG Social Services does not save or log questions or replies. We record daily usage counts and log technical error categories without chat content. Please leave out names, contact details and anything that could identify a client.</p>
 
 <h2>Recommendations and update reports</h2>
 <p>When you use the form, we store what you type (service details, your description and your role if you give it), along with the date. We use it only to review and update the directory. We don't collect your name or email through the form.</p>
@@ -40,10 +43,11 @@ a{color:var(--teal)}p.meta{color:var(--muted);margin:0 0 20px}
 <p>What you type into the jobs assistant is sent to Anthropic's Claude model to pick out suitable jobs and write your recommendations. It isn't saved on our side: the conversation lives in your browser tab and is gone when you press "Start over" or close the page. Anthropic doesn't use it to train its models. Please leave out your NRIC, phone number, email and address; the assistant refuses messages that contain them. We only count how many times the jobs assistant was used each day.</p>
 
 <h2 id="training">The training directory and training assistant</h2>
+<p>When you suggest a course, Netlify Forms stores the course details and your email so we can review the listing and follow up. Your email is not published. Please share only public course details and do not include client information.</p>
 <p>Course details on the training page are summarised from each provider's own website. What you type into the training assistant is sent to Anthropic's Claude model to suggest courses. It isn't saved on our side: the conversation stays in your browser tab and is gone when you press "Start over" or close the page. Please leave out your NRIC, phone number, email and address. We only count how many times the training assistant was used each day.</p>
 
 <h2>Visit counts</h2>
-<p>To show funders and partners that the directory is used, the site keeps simple daily counts: how many visits and page views there were, how many searches were made, which presenting-issue pages and filters were used, and how many times the assistant was used. That's all. We don't use cookies for this, and we don't store your IP address, device details, the words you search for or anything you type into the assistant. If your browser has Do Not Track or Global Privacy Control switched on, you aren't counted at all.</p>
+<p>To show funders and partners how the site is used, we keep aggregate counts of visits and page views (including which directory was visited and the hour in Singapore time), searches, presenting-issue page views and filter use, and assistant use. We don't use cookies for this, and we don't store your IP address, device details, the words you search for or anything you type into the assistant. If your browser has Do Not Track or Global Privacy Control switched on, you aren't counted at all.</p>
 <p>We also count roughly how many different people visit, and which country visits come from. For the first, your browser remembers the last date it was counted (for example "19 November 2026") so it isn't counted twice in a day or month; that date stays on your device and only "+1 visitor" is sent to us. For the second, our host, Netlify, works out the country from your connection and we add 1 to that country's count. We never see or store your IP address or anything more precise than the country.</p>
 
 <h2 id="about-you">The optional question about you</h2>
@@ -60,5 +64,6 @@ a{color:var(--teal)}p.meta{color:var(--muted);margin:0 0 20px}
 <h2>Not professional advice</h2>
 <p>The assistant suggests services from this directory. It isn't clinical, legal or financial advice. Always confirm details with the service and use your professional judgement and your agency's protocols, especially where there is risk.</p>
 </main>
+<footer><a href="/sitemap">Sitemap</a></footer>
 </body>
 </html>

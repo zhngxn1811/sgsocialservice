@@ -27,13 +27,4 @@
   const footer = document.querySelector('body > footer');
   if (footer) footer.before(panel);
   else document.body.append(panel);
-
-  const actions = document.querySelector('header.top .header-actions');
-  if (actions) {
-    const shortcut = document.createElement('a');
-    shortcut.className = 'donation-shortcut';
-    shortcut.href = `#${panel.id}`;
-    shortcut.textContent = 'Support us';
-    actions.append(shortcut);
-  }
 })();
