@@ -1,7 +1,7 @@
 // The page for one job: /jobs/<id>. Built on request from the database by netlify/functions/job-page.mts.
 // Every piece of job text is escaped. Descriptions are plain text (see htmlToText), never portal HTML.
 import { experienceLabel, isVacancy, labelFor, salaryLabel, type JobRecord } from "./jobs.mjs";
-import { navigation, navigationStyles } from "./site-navigation.mjs";
+import { navigation, navigationAssets } from "./site-navigation.mjs";
 
 export const esc = (t: unknown) => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const jsonLd = (data: unknown) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
@@ -39,7 +39,7 @@ const HEAD = (title: string, description: string, url: string, extra = "") => `<
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="/site.css">
-${navigationStyles}
+${navigationAssets}
 <link rel="stylesheet" href="/jobs/jobs.css">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">

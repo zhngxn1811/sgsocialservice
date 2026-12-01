@@ -19,7 +19,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { RULES, SITE_NAME, checkSeo, resolveMeta, validateDirectory } from "./seo.mjs";
 import { seoPreviewHtml } from "./seo-preview.mjs";
-import { navigation, navigationStyles } from "../netlify/lib/site-navigation.mjs";
+import { navigation, navigationAssets } from "../netlify/lib/site-navigation.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -212,7 +212,7 @@ async function addNavigation(outDir) {
     if (!relative.endsWith(".html")) continue;
     const file = path.join(outDir, relative);
     const html = await readFile(file, "utf8");
-    await writeFile(file, html.replace("</head>", `${navigationStyles}\n</head>`)
+    await writeFile(file, html.replace("</head>", `${navigationAssets}\n</head>`)
       .replace(/<body\b[^>]*>/i, tag => `${tag}\n${navigation(`/${relative.split(path.sep).join("/")}`)}`));
   }
 }
