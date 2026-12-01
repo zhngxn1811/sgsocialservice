@@ -35,7 +35,7 @@
   <section class="wrap jobs-hero" aria-labelledby="pageTitle">
     <p class="eyebrow">Training directory</p>
     <h1 id="pageTitle">Find training for the way you want to practise</h1>
-    <p>Courses for social workers, counsellors and psychologists in Singapore, from foundation skills to specialist approaches like CBT, motivational interviewing, play therapy, trauma-informed care and supervision. Filter them yourself, or tell the training assistant what you'd like to learn and get a learning plan picked for you. Every course links to the provider's own page, where you register.</p>
+    <p>Courses for social workers, counsellors and psychologists in Singapore, from foundation skills to specialist approaches like CBT, motivational interviewing, play therapy, trauma-informed care and supervision. Filter them yourself, or tell the training assistant what you'd like to learn and get a learning plan picked for you. Every course links to the provider's own page, where you register. The list includes every course NCSS Social Service Institute publishes on its Training Management System (TMS).</p>
     <p class="note">Fees, accreditation and grants are shown as each provider publishes them. They change often, and what you pay depends on your age, citizenship and employer, so always confirm on the provider's page before you register.</p>
     <p class="qualification-pathway"><a href="/training/?level=postgraduate#training-courses">Browse postgraduate programmes <span aria-hidden="true">→</span></a><span>Find counselling, social work and applied psychology pathways. A qualification does not grant professional registration on its own.</span></p>
     <div class="row"><a class="btn teal" href="/training/submit-course/">List a training course</a></div>
@@ -102,6 +102,7 @@
       </details>
       <div>
         <div class="job-list" id="courseList" aria-live="polite"></div>
+        <button class="btn course-more" type="button" id="courseMore" hidden>Show more courses</button>
         <section class="calendars" id="training-calendars" aria-labelledby="calTitle" hidden>
           <header class="calendars-header">
             <span class="calendars-icon" aria-hidden="true">
@@ -118,24 +119,6 @@
     </div>
   </section>
 
-  <section class="wrap tms-more" id="ssi-tms" aria-labelledby="tmsTitle" hidden>
-    <div class="board-head">
-      <div>
-        <p class="eyebrow">NCSS Social Service Institute</p>
-        <h2 id="tmsTitle">More SSI courses on the TMS</h2>
-        <p class="meta" id="tmsMeta">Courses SSI publishes on its Training Management System that aren't in the directory above yet. Each one opens on the TMS, where you'll find the details, fees, funding and registration.</p>
-      </div>
-      <div class="board-tools training-tools">
-        <input id="tmsQ" type="search" placeholder="Search SSI courses" autocomplete="off" aria-label="Search SSI courses on the TMS">
-        <label for="tmsCat" style="margin:0" class="sr-only">Area</label>
-        <select id="tmsCat"><option value="">All areas</option></select>
-        <label class="check tms-open"><input type="checkbox" id="tmsOpen"> Open for application</label>
-      </div>
-    </div>
-    <p class="note" id="tmsCount" aria-live="polite"></p>
-    <ul class="tms-list" id="tmsList" role="list"></ul>
-    <button class="btn" type="button" id="tmsMore" hidden>Show more SSI courses</button>
-  </section>
 </main>
 
 <footer><div class="wrap">SG Social Services is an independent, volunteer-run directory. It is not affiliated with any listed provider. Course details are summarised from each provider's own page and checked by hand; confirm dates, fees and funding with the provider. <a href="/training/submit-course/">List a training course</a> · <a href="/privacy.html">Privacy</a> · <a href="/sitemap">Sitemap</a></div></footer>
