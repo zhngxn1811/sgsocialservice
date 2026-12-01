@@ -84,7 +84,42 @@
 
   const fmtDate = d => { const [y, m, day] = d.split("-"); return `${+day} ${MONTHS[+m - 1]} ${y}`; };
 
-  root.SGSSTraining = { filterCourses, sortCourses, card, esc, isUpcoming, lowestFee, FILTER_KEYS };
+  // ---------- more SSI courses on the TMS (from /api/training/tms-courses) ----------
+  // f: { q, category, open }
+  function filterTms(list, f) {
+    const words = String(f.q || "").toLowerCase().split(/\s+/).filter(Boolean);
+    return list.filter(c => {
+      if (f.category && c.category !== f.category) return false;
+      if (f.open && !c.open) return false;
+      const hay = `${c.title} ${c.code} ${c.category} ${c.type}`.toLowerCase();
+      return words.every(w => hay.includes(w));
+    });
+  }
+
+  // Open for application first, then the soonest published intake, then A to Z.
+  function sortTms(list) {
+    return list.slice().sort((a, b) => (b.open - a.open)
+      || (a.next_intake ? (b.next_intake ? a.next_intake.localeCompare(b.next_intake) : -1) : b.next_intake ? 1 : 0)
+      || a.title.localeCompare(b.title));
+  }
+
+  const isTmsUrl = u => /^https:\/\/tms\.ssi\.gov\.sg\/[^\s"'<>]*$/.test(String(u || ""));
+  function tmsItem(c) {
+    if (!isTmsUrl(c.url)) return "";
+    const facts = [
+      c.open ? '<span class="open">Open for application</span>' : "",
+      c.next_intake ? `<span>Next intake ${esc(fmtDate(c.next_intake))}</span>` : "",
+      c.category ? `<span>${esc(c.category)}</span>` : "",
+      c.type ? `<span>${esc(c.type)}</span>` : "",
+      c.code ? `<span class="code">${esc(c.code)}</span>` : "",
+    ].filter(Boolean).join("");
+    return `<li><a class="tms-item" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">
+      <span><span class="tms-title">${esc(c.title)}</span><span class="tms-facts">${facts}</span></span>
+      <span class="tms-action">View on TMS<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></span>
+    </a></li>`;
+  }
+
+  root.SGSSTraining = { filterCourses, sortCourses, card, esc, isUpcoming, lowestFee, FILTER_KEYS, filterTms, sortTms, tmsItem };
   if (typeof document === "undefined") return;
 
   // ---------- page ----------
@@ -166,7 +201,7 @@
     $("#boardMeta").textContent = `${list.length} of ${ALL.length} courses · ${upcoming} with a confirmed upcoming run · ${priced} with published fees · checked ${fmtDate(ALL.reduce((d, c) => c.checked > d ? c.checked : d, "0000-00-00"))}`;
     $("#courseList").innerHTML = list.length
       ? list.map(c => card(c, TAX, TODAY)).join("")
-      : `<div class="panel empty"><p><strong>No courses match those filters.</strong> Try removing one, or check the training calendars below for new runs.</p></div>`;
+      : `<div class="panel empty"><p><strong>No courses match those filters.</strong> Try removing one, check <a href="#ssi-tms">more SSI courses on the TMS</a>, or see the training calendars below for new runs.</p></div>`;
   }
 
   function renderCalendars(cals) {
@@ -279,6 +314,42 @@
     });
   }
 
+  // Lists SSI's other TMS courses below the directory. Hidden if the TMS list can't be loaded.
+  async function startTms() {
+    const section = $("#ssi-tms");
+    if (!section) return;
+    const PAGE = 30;
+    let TMS = [], shown = PAGE;
+    try {
+      const r = await fetch("/api/training/tms-courses", { headers: { Accept: "application/json" } });
+      if (!r.ok) return;
+      const d = await r.json();
+      TMS = sortTms(Array.isArray(d.courses) ? d.courses : []);
+    } catch (e) { return; }
+    if (!TMS.length) return;
+    const cats = [...new Set(TMS.map(c => c.category).filter(Boolean))].sort();
+    $("#tmsCat").insertAdjacentHTML("beforeend", cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(""));
+    function draw() {
+      const list = filterTms(TMS, { q: $("#tmsQ").value, category: $("#tmsCat").value, open: $("#tmsOpen").checked });
+      $("#tmsList").innerHTML = list.slice(0, shown).map(tmsItem).join("");
+      $("#tmsCount").textContent = list.length === TMS.length
+        ? `${TMS.length} more SSI courses · ${TMS.filter(c => c.open).length} open for application`
+        : `${list.length} of ${TMS.length} SSI courses match`;
+      $("#tmsList").hidden = !list.length;
+      $("#tmsMore").hidden = list.length <= shown;
+      $("#tmsMore").textContent = `Show ${Math.min(PAGE, list.length - shown)} more SSI courses`;
+    }
+    const reset = () => { shown = PAGE; draw(); };
+    let t; $("#tmsQ").addEventListener("input", () => { clearTimeout(t); t = setTimeout(reset, 150); });
+    $("#tmsCat").addEventListener("change", reset);
+    $("#tmsOpen").addEventListener("change", reset);
+    $("#tmsMore").addEventListener("click", () => { shown += PAGE; draw(); });
+    section.hidden = false;
+    draw();
+    if (location.hash === "#ssi-tms") section.scrollIntoView();
+  }
+
   start();
+  startTms();
   startAssistant();
 })(typeof window !== "undefined" ? window : globalThis);

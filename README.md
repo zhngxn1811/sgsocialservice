@@ -231,6 +231,10 @@ The deploy must include the `home-assistant` function at `POST /api/home-assista
 
 The training page lives at **`/training/`**. It lists courses for social workers, counsellors and psychologists from SSI, SASW, SPS, SAC, universities, hospitals and specialist centres, with fees, accreditation and funding or grant eligibility as each provider publishes them. The course list is the file `public/training/courses.json`. Edit it and redeploy to add or update courses; `npm test` checks every entry.
 
+**SSI courses and the TMS.** SSI listings link to their course pages on SSI's Training Management System (`https://tms.ssi.gov.sg/student/course/detail/<id>`). Below the directory, "More SSI courses on the TMS" lists every other course SSI publishes there, linking out to the TMS. That list comes from `/api/training/tms-courses`, which reads the TMS's public course list and caches it in Netlify Blobs for up to 12 hours. Courses already in `courses.json` (matched by their TMS link) are left out, so adding one to the directory takes it off the extra list.
+
+**Link checks.** `/admin/training` (admin key) shows which course page and calendar links on `/training/` no longer work. Checks run every morning at 6:30am Singapore time, or on demand from the page. TMS course pages always load, so for those the checker asks the TMS whether the course is still published. Sites that block automated checks are listed separately to confirm by hand. The page also lists SSI listings that don't have a TMS course page yet.
+
 Course suggestions from `/training/submit-course/` are separate from service submissions. Review the `training-course` submissions in Netlify Forms, then add approved listings to `public/training/courses.json`. Submitting the form does not publish a listing.
 
 The page has its own AI assistant, separate from the directory and jobs assistants. It acts as a senior clinical supervisor and professional development adviser, asks what the person wants to learn, and suggests courses from the list in a sensible order, with links, fees, funding and accreditation.

@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
+import { checkTmsCourse, fetchTmsCatalogue, tmsCourseId, toTmsCourse } from '../netlify/lib/ssi-tms.mts';
+import { classifyStatus, linkTargets, listedTmsIds, runLinkCheck, ssiWithoutTms, unlisted } from '../netlify/lib/training-links.mts';
+
+const data = JSON.parse(readFileSync(new URL('../public/training/courses.json', import.meta.url), 'utf8'));
+const ctx: any = {};
+runInNewContext(readFileSync(new URL('../public/training/training.js', import.meta.url), 'utf8'), { globalThis: ctx, window: undefined });
+const T = ctx.SGSSTraining;
+const ID = '58105470-773a-454c-b6cc-5d3a07e4e810';
+const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+test('TMS course page links are recognised', () => {
+  assert.equal(tmsCourseId(`https://tms.ssi.gov.sg/student/course/detail/${ID}`), ID);
+  assert.equal(tmsCourseId(`https://tms.ssi.gov.sg/course/detail/${ID.toUpperCase()}/00000000-0000-0000-0000-000000000000`), ID);
+  assert.equal(tmsCourseId(`http://tms.ssi.gov.sg/student/course/detail/${ID}`), null);
+  assert.equal(tmsCourseId(`https://tms.ssi.gov.sg.evil.test/student/course/detail/${ID}`), null);
+  assert.equal(tmsCourseId('https://www.ncss.gov.sg/programmes/training-development/'), null);
+});
+
+test('SSI listings link to their TMS course pages', () => {
+  const ssi = data.courses.filter((c: any) => c.provider_type === 'ssi');
+  const linked = ssi.filter((c: any) => tmsCourseId(c.url));
+  assert.ok(linked.length >= 7, 'most SSI listings point at the TMS');
+  assert.equal(new Set(linked.map((c: any) => tmsCourseId(c.url))).size, linked.length, 'no two listings share a TMS course');
+  assert.deepEqual(ssiWithoutTms(data).map(c => c.key).sort(), ssi.filter((c: any) => !tmsCourseId(c.url)).map((c: any) => c.id).sort());
+  assert.ok(listedTmsIds(data).has(ID));
+});
+
+test('TMS courses are read page by page, with intakes in Singapore time', async () => {
+  const item = (n: number) => ({ id: `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`, courseName: `Course ${n}`, courseCode: `SST${n}`, courseCategory: 'Family', courseType: 'Asynch E-learning', intakeStatus: n === 1 ? 22 : 21, studentCourseIntakeTimes: n === 1 ? [{ courseIntakeStartTime: '2027-02-17T16:00:00+00:00' }, { courseIntakeStartTime: '2026-01-01T00:00:00+00:00' }] : [] });
+  const pages: number[] = [];
+  const courses = await fetchTmsCatalogue('2026-12-01', (async (_url: any, init: any) => {
+    const { pageIndex } = JSON.parse(init.body);
+    pages.push(pageIndex);
+    const all = Array.from({ length: 60 }, (_, i) => item(i + 1));
+    return reply({ data: { items: all.slice((pageIndex - 1) * 50, pageIndex * 50), totalItemsCount: 60 } });
+  }) as any);
+  assert.deepEqual(pages, [1, 2]);
+  assert.equal(courses.length, 60);
+  const first = courses.find(c => c.code === 'SST1')!;
+  assert.equal(first.next_intake, '2027-02-18');
+  assert.equal(first.open, true);
+  assert.equal(first.url, 'https://tms.ssi.gov.sg/student/course/detail/00000000-0000-0000-0000-000000000001');
+  assert.equal(toTmsCourse({ id: 'not-a-guid', courseName: 'x' }, '2026-12-01'), null);
+  await assert.rejects(fetchTmsCatalogue('2026-12-01', (async () => reply({}, 500)) as any));
+});
+
+test('unpublished TMS courses are reported as missing', async () => {
+  assert.deepEqual(await checkTmsCourse(ID, (async () => reply({ data: { id: ID, courseName: 'MI' } })) as any), { state: 'ok', title: 'MI' });
+  assert.deepEqual(await checkTmsCourse(ID, (async () => reply({ validateKey: 'publish-validation', code: 200, status: 1800, message: 'CourseCatalogue', errorCode: 1004 })) as any), { state: 'missing' });
+  assert.deepEqual(await checkTmsCourse(ID, (async () => reply({}, 503)) as any), { state: null });
+  assert.deepEqual(await checkTmsCourse(ID, (async () => { throw new Error('offline'); }) as any), { state: null });
+});
+
+test('link checks sort links into working, not working and unverified', async () => {
+  assert.equal(classifyStatus(200).state, 'ok');
+  assert.equal(classifyStatus(404).state, 'broken');
+  assert.equal(classifyStatus(410).state, 'broken');
+  assert.equal(classifyStatus(503).state, 'broken');
+  assert.equal(classifyStatus(403).state, 'unverified');
+  assert.equal(classifyStatus(null).state, 'unverified');
+
+  const targets = linkTargets({
+    courses: [
+      { id: 'a', title: 'A', provider: 'SSI', provider_type: 'ssi', url: `https://tms.ssi.gov.sg/student/course/detail/${ID}` },
+      { id: 'b', title: 'B', provider: 'SASW', provider_type: 'association', url: 'https://example.test/b' },
+      { id: 'c', title: 'C', provider: 'NUS', provider_type: 'university', url: 'https://example.test/c' },
+    ],
+    calendars: [{ name: 'Cal', url: 'https://example.test/cal' }],
+  });
+  assert.equal(targets.length, 4);
+  const pages: string[] = [];
+  const deps = {
+    checkTms: async () => ({ state: 'missing' as const }),
+    checkPage: async (url: string) => { pages.push(url); return url.endsWith('/b') ? 404 : url.endsWith('/c') ? 403 : 200; },
+    now: () => new Date('2026-12-01T00:00:00Z'),
+  };
+  const first = await runLinkCheck(targets, null, deps);
+  assert.ok(!pages.some(u => u.includes('tms.ssi.gov.sg')), 'TMS pages are checked through the TMS, not fetched');
+  assert.deepEqual(first.map(r => r.state), ['broken', 'broken', 'unverified', 'ok']);
+  assert.equal(first[0].detail, "No longer published on SSI's TMS");
+  const later = await runLinkCheck(targets, { checked_at: '', results: first, ssi_without_tms: [], tms_courses: 1 }, { ...deps, now: () => new Date('2026-12-02T00:00:00Z') });
+  assert.equal(later[1].failing_since, '2026-12-01T00:00:00.000Z', 'keeps the date a link first failed');
+  assert.equal(later[3].failing_since, null);
+});
+
+test('only courses not already in the directory are offered', () => {
+  const c = (id: string, next: string | null) => ({ id, code: '', title: id, category: '', type: '', next_intake: next, open: false, url: `https://tms.ssi.gov.sg/student/course/detail/${id}` });
+  const list = unlisted({ updated: '', courses: [c(ID, null), c('x', '2026-11-01'), c('y', '2027-01-05')] }, '2026-12-01', listedTmsIds(data));
+  assert.deepEqual(list.map(x => x.id), ['x', 'y']);
+  assert.equal(list[0].next_intake, null, 'past intakes are dropped');
+});
+
+test('the page lists, filters and escapes TMS courses', () => {
+  const list = [
+    { id: '1', title: 'Family Violence <b>', code: 'SST1', category: 'Family', type: 'Classroom', next_intake: null, open: false, url: 'https://tms.ssi.gov.sg/student/course/detail/1' },
+    { id: '2', title: 'Youth Vaping', code: 'SST2', category: 'Children & Youth', type: 'Asynch E-learning', next_intake: '2027-01-02', open: true, url: 'https://tms.ssi.gov.sg/student/course/detail/2' },
+    { id: '3', title: 'Autism', code: 'SST3', category: 'Disability', type: 'Classroom', next_intake: '2026-12-20', open: false, url: 'https://tms.ssi.gov.sg/student/course/detail/3' },
+  ];
+  assert.deepEqual(T.sortTms(list).map((c: any) => c.id), ['2', '3', '1']);
+  assert.deepEqual(T.filterTms(list, { q: 'vaping' }).map((c: any) => c.id), ['2']);
+  assert.deepEqual(T.filterTms(list, { category: 'Family' }).map((c: any) => c.id), ['1']);
+  assert.deepEqual(T.filterTms(list, { open: true }).map((c: any) => c.id), ['2']);
+  const html = T.tmsItem(list[0]);
+  assert.match(html, /href="https:\/\/tms\.ssi\.gov\.sg\/student\/course\/detail\/1"/);
+  assert.doesNotMatch(html, /<b>/);
+  assert.equal(T.tmsItem({ ...list[0], url: 'https://evil.test/' }), '');
+  assert.match(T.tmsItem(list[1]), /Open for application/);
+  assert.match(T.tmsItem(list[1]), /2 Jan 2027/);
+});
