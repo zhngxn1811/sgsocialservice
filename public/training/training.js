@@ -73,7 +73,7 @@
     return `<article class="job-card course-card" id="c-${esc(c.id)}">
       <h3>${esc(c.title)}</h3>
       <p class="provider">${esc(c.provider)}</p>
-      <div class="tags">${c.approaches.slice(0, 3).map(a => `<span class="tag">${esc(lab(tax.approaches, a))}</span>`).join("")}</div>
+      <div class="tags">${c.approaches.map(a => `<span class="tag">${esc(lab(tax.approaches, a))}</span>`).join("")}</div>
       <p>${esc(c.summary)}</p>
       ${accred}${recognition}
       <p class="next${soon ? " soon" : ""}"><strong>Next run:</strong> ${esc(c.next_run)}</p>
@@ -158,19 +158,13 @@
 
   function buildChecks(key) {
     const n = counts(key);
-    const el = $(fieldsets[key]);
     TAX[taxKey[key]].filter(o => n[o.id]).forEach(o => {
+      const el = key === "approach" && o.therapy ? $("#fTherapy .therapy-options") : $(fieldsets[key]);
       const label = document.createElement("label");
       label.className = "check";
       label.innerHTML = `<input type="checkbox" name="${key}" value="${esc(o.id)}"> <span>${esc(o.label)}</span><span class="n">${n[o.id]}</span>`;
       el.appendChild(label);
     });
-  }
-
-  function buildChips() {
-    const n = counts("approach");
-    const top = TAX.approaches.filter(o => n[o.id]).sort((a, b) => n[b.id] - n[a.id]).slice(0, 10);
-    $("#approachChips").innerHTML = top.map(o => `<button type="button" role="listitem" data-approach="${esc(o.id)}" aria-pressed="false">${esc(o.label)}<span class="n">${n[o.id]}</span></button>`).join("");
   }
 
   function readFilters() {
@@ -210,7 +204,6 @@
     const list = sortCourses(filterCourses(ALL, f, TODAY), sort, TODAY);
     const active = FILTER_KEYS.reduce((n, k) => n + f[k].length, 0) + (f.upcoming ? 1 : 0) + (f.accredited ? 1 : 0);
     $("#filterCount").textContent = active ? `(${active} on)` : "";
-    document.querySelectorAll("#approachChips button").forEach(b => b.setAttribute("aria-pressed", String(f.approach.includes(b.dataset.approach))));
     const upcoming = list.filter(c => isUpcoming(c, TODAY)).length;
     const priced = list.filter(c => (c.fees || []).length).length;
     const fromTms = TMS_COUNT ? ` · ${TMS_COUNT} from SSI's Training Management System` : "";
@@ -223,10 +216,10 @@
     $("#courseMore").textContent = `Show ${Math.min(PAGE, left)} more courses (${left} left)`;
   }
 
-  // (Re)builds the filter checkboxes and topic chips with counts for the current course list, keeping what's ticked.
   function buildFilters(keep) {
+    $("#fTherapy .therapy-options").replaceChildren();
     FILTER_KEYS.forEach(k => { $(fieldsets[k]).querySelectorAll("label.check").forEach(l => l.remove()); buildChecks(k); });
-    buildChips();
+    $("#fTherapy").hidden = !$("#fTherapy input");
     if (!keep) return readUrl();
     FILTER_KEYS.forEach(k => keep[k].forEach(v => {
       const box = document.querySelector(`input[name="${k}"][value="${CSS.escape(v)}"]`);
@@ -286,15 +279,10 @@
       document.querySelector("#filters").addEventListener("change", () => render());
       $("#courseSort").addEventListener("change", () => render());
       $("#courseMore").addEventListener("click", () => render(true));
-      $("#approachChips").addEventListener("click", e => {
-        const b = e.target.closest("button[data-approach]");
-        if (!b) return;
-        const box = document.querySelector(`input[name="approach"][value="${CSS.escape(b.dataset.approach)}"]`);
-        if (box) { box.checked = !box.checked; render(); }
-      });
+      $("#fTherapy").addEventListener("change", () => render());
       let t; $("#courseQ").addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => render(), 150); });
       $("#clearFilters").addEventListener("click", () => {
-        document.querySelectorAll("#filters input[type=checkbox]").forEach(i => { i.checked = false; });
+        document.querySelectorAll("#filters input[type=checkbox], #fTherapy input[type=checkbox]").forEach(i => { i.checked = false; });
         $("#courseQ").value = "";
         render();
       });

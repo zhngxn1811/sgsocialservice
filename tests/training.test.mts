@@ -42,11 +42,23 @@ test('filters combine the way people expect', () => {
   const ids = (f: object) => Array.from(T.filterCourses(all, f, TODAY), (c: any) => c.id);
   assert.ok(ids({ approach: ['supervision'] }).includes('sasw-supervision-basic'));
   assert.ok(ids({ approach: ['play-therapy'], profession: ['psychologists'] }).every((id: string) => /play|gestalt/.test(id)));
-  assert.deepEqual(ids({ provider: ['healthcare'] }), ['sgh-essential-counselling']);
+  assert.deepEqual(ids({ provider: ['healthcare'] }).sort(), ['sgh-essential-counselling', 'sgh-grief-sensitivity', 'sgh-sfbt-part-1']);
   assert.ok(ids({ upcoming: true }).every((id: string) => all.find((c: any) => c.id === id).next_date >= TODAY));
   assert.ok(ids({ q: 'TGS-2020500646' }).includes('ssi-mi-intro'));
   assert.ok(ids({ q: 'motivational' }).includes('ssi-mi-intro'), 'searches the summary and title');
   assert.equal(ids({ approach: ['cbt'], level: ['qualification'], funding: ['pcg'] }).length, 0);
+});
+
+test('therapy approaches include the new modalities and can be combined with other filters', () => {
+  const therapyIds = new Set(data.taxonomy.approaches.filter((option: any) => option.therapy).map((option: any) => option.id));
+  for (const approach of ['narrative-therapy', 'solution-focused', 'choice-reality', 'schema-therapy', 'cbt', 'dbt', 'ifs', 'emotion-focused', 'emotionally-focused', 'attachment', 'couples-work', 'grief', 'existential-therapy']) {
+    assert.ok(therapyIds.has(approach), `${approach} is a therapy checkbox`);
+    assert.ok(data.courses.some((course: any) => course.approaches.includes(approach)), `${approach} is used`);
+  }
+  const ids = Array.from(T.filterCourses(data.courses, { approach: ['narrative-therapy', 'solution-focused'], level: ['foundation'] }, TODAY), (course: any) => course.id);
+  assert.deepEqual(ids.sort(), ['sgh-sfbt-part-1', 'suss-cou204']);
+  const module = data.courses.find((course: any) => course.id === 'suss-cou204');
+  assert.match(T.card(module, data.taxonomy, TODAY), /<span class="tag">Assessment and case formulation<\/span>/);
 });
 
 test('next run first puts confirmed dates at the top, soonest first', () => {
@@ -73,7 +85,12 @@ test('fees, accreditation and grants show on the card, with a fee sort and accre
   assert.equal(byFee[0], 0, 'free courses come first');
   const acc = Array.from(T.filterCourses(data.courses, { accredited: true }, TODAY), (c: any) => c.id);
   assert.ok(acc.includes('ccc-gdip-counselling') && acc.includes('nie-group-supervision-cp') && !acc.includes('sasw-ethics'));
-  assert.ok(Array.from(T.filterCourses(data.courses, { funding: ['mces'] }, TODAY), (c: any) => c.provider).every((p: string) => /SUSS/.test(p)));
+  const subsidised = Array.from(T.filterCourses(data.courses, { funding: ['mces'] }, TODAY), (c: any) => c.id);
+  assert.ok(subsidised.includes('nus-cbt-foundations-youth') && subsidised.includes('suss-narrative-family'));
+  assert.ok(!subsidised.includes('nus-cbt-foundations-adults'));
+  const oxford = data.courses.find((course: any) => course.id === 'oxford-existential-therapies');
+  assert.match(T.card(oxford, data.taxonomy, TODAY), /£430/);
+  assert.equal(T.lowestFee(oxford), Infinity, 'a GBP fee is not sorted alongside unconverted SGD fees');
 });
 
 test('cards escape text and only link to https pages', () => {
