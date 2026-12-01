@@ -324,11 +324,14 @@ test('a listed seniority overrides the experience fallback without changing expe
     pub({ id: 'senior-role', seniority: 'senior', min_years: null }),
     pub({ id: 'mid-role', seniority: 'mid', min_years: null }),
     pub({ id: 'inferred-mid', min_years: 3 }),
+    pub({ id: 'leadership-role', seniority: 'leadership', min_years: 4 }),
   ];
   assert.equal(toPublic(listings[0]).seniority, 'senior');
+  assert.equal(toPublic(listings[3]).seniority, 'leadership');
   for (const filter of [filterJobs, browserJobs().filterJobs]) {
     assert.deepEqual(Array.from(filter(listings, { seniority: 'senior' }), job => job.id), ['senior-role']);
     assert.deepEqual(Array.from(filter(listings, { seniority: 'mid' }), job => job.id), ['mid-role', 'inferred-mid']);
+    assert.deepEqual(Array.from(filter(listings, { seniority: 'leadership' }), job => job.id), ['leadership-role']);
     assert.deepEqual(Array.from(filter(listings, { experienceRange: '0-3' }), job => job.id), ['inferred-mid']);
   }
 });

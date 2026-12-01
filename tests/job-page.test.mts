@@ -33,10 +33,10 @@ test('job detail and not-found pages share the branded theme header', () => {
 
 test('a refreshed job shows its listed level and links to the current source', () => {
   const { html } = renderJobPage(job({
-    seniority: 'senior', min_years: null, source_name: 'Indeed (posted via RecruiterPal)',
+    seniority: 'leadership', min_years: null, source_name: 'Indeed (posted via RecruiterPal)',
     apply_url: 'https://to.indeed.com/example',
   }), BASE, '2026-11-24');
-  assert.match(html, /<dt>Level<\/dt><dd>Senior<\/dd>/);
+  assert.match(html, /<dt>Level<\/dt><dd>Leadership<\/dd>/);
   assert.match(html, /href="https:\/\/to\.indeed\.com\/example"[^>]*>Apply on Indeed<\/a>/);
   assert.match(html, /From Indeed \(posted via RecruiterPal\)/);
   assert.doesNotMatch(html, /Apply on MyCareersFuture|monthsOfExperience/);

@@ -1,0 +1,1 @@
+ALTER TABLE "jobs" DROP CONSTRAINT "jobs_seniority", ADD CONSTRAINT "jobs_seniority" CHECK ("seniority" in ('entry', 'mid', 'senior', 'leadership'));

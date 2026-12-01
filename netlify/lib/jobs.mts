@@ -254,7 +254,7 @@ export type JobRecord = {
   qualification: Qualification; min_years: number | null; fresh_grad: boolean; nature: Nature[]; skills: string[];
   apply_url: string; source_url: string; posted_at: string | null; closes_at: string | null; status: "open" | "closed" | "pending";
   application_action?: "apply" | "register" | "check-window";
-  seniority?: "entry" | "mid" | "senior" | null;
+  seniority?: "entry" | "mid" | "senior" | "leadership" | null;
   closing_date_estimated: boolean;
 };
 

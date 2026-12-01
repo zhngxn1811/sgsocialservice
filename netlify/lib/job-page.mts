@@ -92,7 +92,7 @@ export function renderJobPage(job: JobRecord, base: string, today: string): { st
   const facts: [string, string][] = [
     ["Qualification", labelFor.qualification(job.qualification)],
     ["Experience", experienceLabel(job.min_years, job.fresh_grad)],
-    ...(job.seniority ? [["Level", { entry: "Entry", mid: "Mid", senior: "Senior" }[job.seniority]] as [string, string]] : []),
+    ...(job.seniority ? [["Level", { entry: "Entry", mid: "Mid", senior: "Senior", leadership: "Leadership" }[job.seniority]] as [string, string]] : []),
     ["Fresh grads", job.fresh_grad ? "Welcome to apply" : "Not stated"],
     ["Nature of work", job.nature.map(labelFor.nature).join(", ") || "Not stated"],
     ["Organisation type", labelFor.orgType(job.org_type)],
