@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="/home.css">
 <script src="/theme.js"></script>
 <script src="/track.js" defer></script>
+<script src="/home-assistant.js" defer></script>
 </head>
 <body>
 <main>
@@ -39,19 +40,33 @@
         <p>Look up support for yourself or someone you work with, explore jobs in the social service sector, or find training to build your practice.</p>
         <div class="home-hero-links"><a class="btn teal" href="/service-directory">Find social services <span aria-hidden="true">→</span></a><a href="/help/suicide-prevention-crisis/">Urgent support and helplines</a></div>
       </div>
-      <div class="home-map" aria-hidden="true">
-        <svg viewBox="0 0 400 325" fill="none" focusable="false">
-          <defs><pattern id="mapDots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#90aea1" fill-opacity=".42"/></pattern></defs>
-          <rect width="400" height="325" fill="url(#mapDots)"/>
-          <circle cx="205" cy="162" r="101" stroke="#b6cfb9" stroke-opacity=".32"/>
-          <circle cx="205" cy="162" r="120" stroke="#b6cfb9" stroke-opacity=".23" stroke-dasharray="3 7"/>
-          <path d="M71 231h69l65-69h109M205 162l56-80h68" stroke="#e1be78" stroke-width="2"/>
-          <circle cx="71" cy="231" r="7" fill="#f3da9e"/><circle cx="314" cy="162" r="7" fill="#f3da9e"/><circle cx="329" cy="82" r="7" fill="#f3da9e"/>
-          <circle cx="205" cy="162" r="29" fill="#f3da9e"/>
-          <path d="M205 175s-13-8.2-13-18.9a8 8 0 0 1 13-5.2 8 8 0 0 1 13 5.2c0 10.7-13 18.9-13 18.9Z" fill="#17352f"/>
-        </svg>
-        <span class="home-map-caption">ONE HUB / THREE DIRECTORIES</span>
-      </div>
+      <section class="panel home-assistant" aria-labelledby="homeAssistantTitle">
+        <p class="eyebrow">One assistant · Three directories</p>
+        <h2 id="homeAssistantTitle">Ask the AI assistant</h2>
+        <p>Find services to refer to, open jobs, or courses to build your skills.</p>
+        <form id="homeAssistant" method="post" aria-describedby="homeAssistantPrivacy">
+          <label for="homePrompt">What are you looking for?</label>
+          <textarea id="homePrompt" required minlength="3" maxlength="4000" rows="4" placeholder="e.g. I’m looking for caregiver support in Bedok and a course on supporting people with dementia."></textarea>
+          <div class="home-example-prompts" aria-label="Example questions">
+            <button type="button" data-prompt="What caregiver support and respite services are available in Bedok?" hidden>Caregiver support</button>
+            <button type="button" data-prompt="What entry-level social work jobs are open to fresh graduates?" hidden>Entry-level jobs</button>
+            <button type="button" data-prompt="Are there introductory trauma-informed care courses for social service practitioners?" hidden>Trauma-informed training</button>
+          </div>
+          <p class="note" id="homeAssistantPrivacy">Don’t include names, contact details or anything that identifies a client. <a href="/privacy.html#home-assistant">How your question is used</a>.</p>
+          <div class="row"><button class="btn teal" id="homeAsk" type="submit" disabled>Find resources</button></div>
+          <p class="note" id="homeAssistantStatus" role="status" hidden></p>
+          <noscript><p class="note">The assistant requires JavaScript. You can still browse the directories below.</p></noscript>
+        </form>
+      </section>
+    </div>
+    <div id="homeResults" class="wrap home-results" hidden>
+      <section class="panel" aria-labelledby="homeResultsTitle">
+        <h2 id="homeResultsTitle" tabindex="-1">Suggested resources</h2>
+        <p id="homeAnswer"></p>
+        <ul id="homeMatches" class="home-matches" role="list" hidden></ul>
+        <ul id="homePaths" class="home-paths" role="list" aria-label="Next steps" hidden></ul>
+        <p class="note">Verify details with the listing or provider before referring, applying or enrolling.</p>
+      </section>
     </div>
   </section>
 

@@ -43,6 +43,8 @@ test('landing page has crawlable counts, help links, and a donation call to acti
   assert.ok(counts.includes(`<strong>${number.format(training.courses.length)}</strong> Courses &amp; programmes`));
   assert.ok(home.includes(`<link rel="canonical" href="${SITE}/">`));
   assert.ok(home.includes('href="/help/mental-health-counselling/"'));
+  assert.match(home, /<section class="home-hero"[\s\S]*?<form id="homeAssistant"[\s\S]*?<textarea id="homePrompt"/);
+  assert.ok(home.includes('<script src="/home-assistant.js" defer></script>'));
   assert.match(home, /href="https:\/\/buymeacoffee\.com\/sgsocialservices">Support us/);
   assert.ok(!home.includes('<!-- build:'));
   assert.equal(jsonLdBlocks(home)[0]['@type'], 'WebSite');
@@ -56,6 +58,7 @@ test('all static pages share one branded header and theme control', async () => 
     assert.equal(html.match(/<header class="platform-header">/g)?.length, 1, file);
     assert.equal(html.match(/aria-label="Main navigation"/g)?.length, 1, file);
     assert.ok(html.includes('href="/service-directory"'), file);
+    assert.match(html, /<a href="\/training\/"[^>]*>Training course directory<\/a>/);
     assert.match(html, /aria-label="SG Social Services home"/);
     assert.match(html, /src="\/brand\/sgss-logo-light\.webp"/);
     assert.match(html, /src="\/brand\/sgss-logo-dark\.webp"/);

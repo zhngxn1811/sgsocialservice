@@ -17,7 +17,7 @@
 .platform-nav ul{list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:0 clamp(12px,2.4vw,28px);margin:0;padding:0}
 .platform-nav .platform-support{color:var(--teal,#1d6a66);font-weight:700}
 .platform-header .theme-toggle{flex:none;white-space:nowrap}
-@media(max-width:860px){
+@media(max-width:940px){
   .platform-nav-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
   .platform-brand{grid-column:1/-1}
   .platform-nav{margin-left:0}

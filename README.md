@@ -221,6 +221,10 @@ The jobs board lives at **`/jobs/`**. It lists open roles in Singapore's social 
 
 **Privacy.** The jobs assistant doesn't save conversations; they stay in the visitor's browser tab. It refuses messages containing an NRIC, phone number or email address. Only daily usage counts are kept, shown as "Jobs assistant" on `/admin/stats`.
 
+## Homepage assistant
+
+The homepage assistant matches one question against the published service and training catalogues and the open jobs board. It links to individual resources and to the specialist assistants for deeper help. It uses the Netlify AI Gateway and does not store prompts or replies. `HOME_ASSISTANT_DAILY_CAP` defaults to 150 requests per Singapore day; use `0` to disable the daily cap. The separate per-client rate limit still applies.
+
 ## Training directory and training assistant
 
 The training page lives at **`/training/`**. It lists courses for social workers, counsellors and psychologists from SSI, SASW, SPS, SAC, universities, hospitals and specialist centres, with fees, accreditation and funding or grant eligibility as each provider publishes them. The course list is the file `public/training/courses.json`. Edit it and redeploy to add or update courses; `npm test` checks every entry.

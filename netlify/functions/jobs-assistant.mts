@@ -4,12 +4,10 @@
 // The conversation lives in the person's browser. Nothing they type is stored or logged here.
 import Anthropic from "@anthropic-ai/sdk";
 import type { Config, Context } from "@netlify/functions";
-import { eq } from "drizzle-orm";
-import { getDb } from "../../db/index.js";
-import { jobs } from "../../db/schema.js";
 import { withCors } from "../lib/cors.mjs";
 import { buildSystem, pickJobs, validateMessages } from "../lib/jobs-assistant.mjs";
-import { isLive, isVacancy, toPublic, type JobRecord, type PublicJob } from "../lib/jobs.mjs";
+import type { PublicJob } from "../lib/jobs.mjs";
+import { loadOpenJobs } from "../lib/open-jobs.mjs";
 import { assistantCapReached, countServerUse, jobsAssistantDailyCap, sgDay } from "../lib/usage.mjs";
 
 const MODEL = process.env.JOBS_CLAUDE_MODEL || process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
@@ -17,12 +15,6 @@ const MODEL = process.env.JOBS_CLAUDE_MODEL || process.env.CLAUDE_MODEL || "clau
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), {
   status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
 });
-
-// Loads today's open jobs. Swappable in tests.
-export async function loadOpenJobs(today: string): Promise<PublicJob[]> {
-  const rows = await getDb().select().from(jobs).where(eq(jobs.status, "open")) as JobRecord[];
-  return rows.filter(j => isLive(j, today) && isVacancy(j)).map(toPublic);
-}
 
 export function makeHandler(load: (today: string) => Promise<PublicJob[]> = loadOpenJobs) {
   return withCors(async (req: Request, context: Context) => {

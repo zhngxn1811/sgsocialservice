@@ -203,6 +203,7 @@
       if (window.matchMedia("(max-width: 800px)").matches) $("#filters").open = false;
       if (location.hash === "#training-calendars") $("#training-calendars:not([hidden])")?.scrollIntoView();
       if (location.hash === "#training-courses") $("#training-courses").scrollIntoView();
+      if (location.hash.startsWith("#c-")) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     } catch (e) {
       $("#boardMeta").textContent = "Courses couldn't load. Please refresh the page.";
     }

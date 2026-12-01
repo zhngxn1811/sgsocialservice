@@ -62,7 +62,7 @@
     </div>
   </section>
 
-  <section class="wrap" aria-labelledby="dirTitle">
+  <section class="wrap" id="service-results" aria-labelledby="dirTitle">
     <div class="dir-head">
       <div>
         <h2 id="dirTitle">Directory</h2>
@@ -70,6 +70,7 @@
       </div>
       <input id="q" type="search" placeholder="Search services, e.g. gambling, Mandarin, debt" aria-label="Search services">
     </div>
+    <p id="linkedService" class="note" hidden>Showing the linked listing. <a href="/service-directory#service-results">Show all services</a>.</p>
     <div class="cats" id="cats" role="group" aria-label="Filter by presenting issue"><!-- build:cats --></div>
     <div class="grid" id="grid"><!-- build:grid --></div>
     <nav class="directory-pages" id="directoryPages" aria-label="Directory pages" hidden>
@@ -153,6 +154,7 @@ let directoryLoaded=false, matchingCount=0;
 const $=s=>document.querySelector(s);
 const {esc,card}=SGSSRender;
 let active="all", page=1;
+let linkedService="";
 const PAGE_SIZE=6;
 
 function renderCats(){
@@ -160,7 +162,7 @@ function renderCats(){
 }
 function renderGrid(){
   const q=$("#q").value.trim().toLowerCase();
-  const list=S.filter(s=>(active==="all"||s.cats.includes(active))&&(!q||[s.name,s.org,s.desc,s.address,s.other,...(s.tags||[])].join(" ").toLowerCase().includes(q)));
+  const list=S.filter(s=>(!linkedService||s.id===linkedService)&&(active==="all"||s.cats.includes(active))&&(!q||[s.name,s.org,s.desc,s.address,s.other,...(s.tags||[])].join(" ").toLowerCase().includes(q)));
   matchingCount=list.length;
   const pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
   page=Math.min(page,pages);
@@ -172,7 +174,15 @@ function renderGrid(){
   $("#prevPage").disabled=page===1;
   $("#nextPage").disabled=page===pages;
 }
-$("#cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;active=b.dataset.cat;page=1;renderCats();renderGrid();if(active!=="all")window.sgssTrack?.("filter",active);});
+function clearLinkedService(){
+  if(!linkedService)return;
+  linkedService="";
+  $("#linkedService").hidden=true;
+  const url=new URL(location.href);
+  url.searchParams.delete("service");
+  history.replaceState(null,"",url);
+}
+$("#cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;clearLinkedService();active=b.dataset.cat;page=1;renderCats();renderGrid();if(active!=="all")window.sgssTrack?.("filter",active);});
 function changePage(offset){
   page+=offset;
   renderGrid();
@@ -182,6 +192,7 @@ $("#prevPage").addEventListener("click",()=>changePage(-1));
 $("#nextPage").addEventListener("click",()=>changePage(1));
 let searchTimer,lastCounted="";
 $("#q").addEventListener("input",()=>{
+  clearLinkedService();
   page=1;
   renderGrid();
   clearTimeout(searchTimer);
@@ -195,7 +206,18 @@ $("#q").addEventListener("input",()=>{
     if(!matchingCount)window.sgssTrack?.("search_no_results",topic);
   },1200);
 });
-fetch("/api/services").then(r=>r.json()).then(d=>{CATS=d.categories;S=d.services;renderCats();renderGrid();directoryLoaded=true;SGSSForm.init(d);})
+function openLinkedService(requested){
+  if(requested&&S.some(s=>s.id===requested)){
+    linkedService=requested;
+    $("#linkedService").hidden=false;
+  }
+}
+fetch("/api/services").then(r=>r.json()).then(d=>{
+  CATS=d.categories;S=d.services;
+  openLinkedService(new URLSearchParams(location.search).get("service"));
+  renderCats();renderGrid();directoryLoaded=true;SGSSForm.init(d);
+  if(linkedService&&location.hash==="#service-results")$("#service-results").scrollIntoView();
+})
   .catch(()=>{
     // The listings are already in the page from the build, so only say something if they're missing.
     if(!$("#grid .card"))$("#grid").innerHTML='<p class="empty">The directory didn\'t load. Refresh the page to try again.</p>';

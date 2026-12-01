@@ -8,7 +8,7 @@ const page = readFileSync(new URL('../public/service-directory.html', import.met
 const renderer = readFileSync(new URL('../public/render.js', import.meta.url), 'utf8');
 const directory = JSON.parse(readFileSync(new URL('../public/services.json', import.meta.url), 'utf8'));
 
-function setup(loaded = true) {
+function setup(loaded = true, service = '') {
   const elements = new Map<string, any>();
   const events: string[][] = [];
   let pending: (() => void) | undefined;
@@ -21,8 +21,9 @@ function setup(loaded = true) {
     return elements.get(selector);
   };
   const source = page.slice(page.indexOf('let CATS=[]'), page.indexOf('fetch("/api/services")'));
-  runInNewContext(`window=globalThis;\n${renderer}\n${source}\nS=data.services;CATS=data.categories;directoryLoaded=loaded;renderGrid();`, {
-    data: directory, loaded, classifySearchTopic, URL, document: { querySelector: get },
+  runInNewContext(`window=globalThis;\n${renderer}\n${source}\nS=data.services;CATS=data.categories;directoryLoaded=loaded;openLinkedService(service);renderGrid();`, {
+    data: directory, service, loaded, classifySearchTopic, URL, document: { querySelector: get },
+    location: { href: 'https://sgsocialservices.example/service-directory?service=test#service-results' }, history: { replaceState() {} },
     sgssTrack: (...event: string[]) => events.push(event),
     setTimeout: (callback: () => void) => { pending = callback; return 1; },
     clearTimeout: () => { pending = undefined; },
@@ -34,6 +35,17 @@ function setup(loaded = true) {
   const settle = () => { const callback = pending; pending = undefined; callback?.(); };
   return { get, search, events, settle };
 }
+
+test('the homepage service link opens the exact listing and allows a new search', () => {
+  const service = directory.services.at(-1);
+  const { get, search } = setup(true, service.id);
+  assert.ok(get('#grid').innerHTML.includes(`data-report="${service.id}"`));
+  assert.equal(get('#grid').innerHTML.match(/<article class="card/g)?.length, 1);
+  assert.equal(get('#linkedService').hidden, false);
+  search('');
+  assert.equal(get('#linkedService').hidden, true);
+  assert.equal(get('#grid').innerHTML.match(/<article class="card/g)?.length, 6);
+});
 
 test('search tracking sends only a broad topic after typing pauses', () => {
   const { search, events, settle } = setup();

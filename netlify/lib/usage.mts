@@ -5,9 +5,9 @@ import { getDb } from "../../db/index.js";
 import { usageDaily } from "../../db/schema.js";
 
 export const METRICS = ["visit", "directory_visit", "pageview", "pageview_hour", "search", "search_no_results", "filter", "assistant", "profile", "profile_shown", "profile_skip", "assistant_role",
-  "visitor_day", "visitor_new", "visitor_month", "country", "assistant_capped", "jobs_assistant", "jobs_assistant_capped", "training_assistant", "training_assistant_capped"] as const;
+  "visitor_day", "visitor_new", "visitor_month", "country", "assistant_capped", "jobs_assistant", "jobs_assistant_capped", "training_assistant", "training_assistant_capped", "home_assistant"] as const;
 // Counted on the server only. The browser can't send these.
-const SERVER_ONLY = new Set(["pageview_hour", "assistant", "country", "assistant_capped", "jobs_assistant", "jobs_assistant_capped", "training_assistant", "training_assistant_capped"]);
+const SERVER_ONLY = new Set(["pageview_hour", "assistant", "country", "assistant_capped", "jobs_assistant", "jobs_assistant_capped", "training_assistant", "training_assistant_capped", "home_assistant"]);
 // Sent once per browser (per day, ever, or per month). The browser only remembers the date it last sent them.
 const VISITOR = new Set(["visitor_day", "visitor_new", "visitor_month"]);
 
