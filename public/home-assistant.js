@@ -42,7 +42,7 @@
     if (follow) chat.scrollTop += item.getBoundingClientRect().top - chat.getBoundingClientRect().top - 12;
   }
 
-  function render(content, resources = [], links = [], reference) {
+  function render(content, resources = [], links = [], reference, nextSteps = []) {
     const reply = message('assistant', content);
     const matches = document.createElement('ul');
     matches.className = 'home-matches';
@@ -62,12 +62,24 @@
     }
     const paths = document.createElement('ul');
     paths.className = 'home-paths';
-    paths.setAttribute('aria-label', 'Next steps');
+    paths.setAttribute('aria-label', 'Related directories');
     for (const route of links) {
       const item = document.createElement('li');
       if (addLink(item, route.href, route.label)) paths.append(item);
     }
     if (matches.children.length) reply.append(matches);
+    if (nextSteps.length) {
+      const heading = document.createElement('h4');
+      heading.textContent = 'Next steps';
+      const steps = document.createElement('ol');
+      steps.className = 'home-next-steps';
+      for (const step of nextSteps) {
+        const item = document.createElement('li');
+        item.textContent = step;
+        steps.append(item);
+      }
+      reply.append(heading, steps);
+    }
     if (paths.children.length) reply.append(paths);
     if (reference || matches.children.length) {
       const note = document.createElement('p');
@@ -107,7 +119,7 @@
     event.preventDefault();
     if (busy) return;
     const question = prompt.value.trim();
-    if (question.length < 3) {
+    if (question.length < 2) {
       setStatus('Add a little more about what you’re looking for.');
       prompt.focus();
       return;
@@ -136,9 +148,12 @@
         if (!prompt.value) prompt.value = question;
         return;
       }
-      render(data.answer, data.matches, data.links);
+      const nextSteps = data.nextSteps ?? [];
+      render(data.answer, data.matches, data.links, undefined, nextSteps);
       const titles = data.matches.map(match => match.title).join('\n');
-      const answer = (titles ? `${data.answer}\nListings shown, in order:\n${titles}` : data.answer).slice(0, 3000);
+      const answer = [data.answer, titles && `Listings shown, in order:\n${titles}`,
+        nextSteps.length && `Next steps:\n${nextSteps.map((step, index) => `${index + 1}. ${step}`).join('\n')}`,
+      ].filter(Boolean).join('\n').slice(0, 3000);
       history = [...history, { question, answer }].slice(-2);
     } catch {
       render('Couldn’t get a reply. Check your connection or try again in a moment.', [], fallbackLinks);

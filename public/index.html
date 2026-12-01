@@ -43,7 +43,7 @@
       <section class="panel home-assistant" aria-labelledby="homeAssistantTitle">
         <p class="eyebrow">One assistant · Three directories</p>
         <h2 id="homeAssistantTitle">Ask the AI assistant</h2>
-        <p>Find services, open jobs and training courses, then ask a follow-up to narrow it down.</p>
+        <p>Plan a referral, explore open roles or find training. Ask about one area or combine them in the same chat.</p>
         <div class="home-chat" id="homeChat" role="log" aria-label="Conversation with the directory assistant" tabindex="0">
           <article class="home-message home-message-assistant">
             <h3>Directory assistant</h3>
@@ -56,14 +56,15 @@
             <button type="button" data-prompt="What caregiver support and respite services are available in Bedok?" hidden>Caregiver support</button>
             <button type="button" data-prompt="What entry-level social work jobs are open to fresh graduates?" hidden>Entry-level jobs</button>
             <button type="button" data-prompt="Are there introductory trauma-informed care courses for social service practitioners?" hidden>Trauma-informed training</button>
+            <button type="button" data-prompt="I’m switching into social services. What entry-level roles and foundation courses should I consider?" hidden>Career switch</button>
           </div>
           <label for="homePrompt">Your message</label>
-          <textarea id="homePrompt" required minlength="3" maxlength="4000" rows="2" placeholder="e.g. Find caregiver support in Bedok."></textarea>
+          <textarea id="homePrompt" required minlength="2" maxlength="4000" rows="2" placeholder="e.g. Find caregiver support in Bedok."></textarea>
           <div class="home-chat-actions">
             <button class="btn teal" id="homeAsk" type="submit" disabled>Send message</button>
             <button class="home-chat-reset" id="homeChatReset" type="button" hidden>New chat</button>
           </div>
-          <p class="note" id="homeAssistantPrivacy">Don’t include names, contact details or anything that identifies a client. <a href="/privacy.html#home-assistant">How your question is used</a>.</p>
+          <p class="note" id="homeAssistantPrivacy">Don’t include names, NRIC, contact details or anything that identifies someone. <a href="/privacy.html#home-assistant">How your question is used</a>.</p>
           <noscript><p class="note">The assistant requires JavaScript. You can still browse the directories below.</p></noscript>
         </form>
       </section>

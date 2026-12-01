@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import Anthropic from '@anthropic-ai/sdk';
 import { makeHandler } from '../netlify/functions/home-assistant.mts';
 import { contextForJobs, DIRECTORY_CONTEXT, resolveAnswer, validatePrompt } from '../netlify/lib/home-assistant.mts';
 import { mapMcfJob, toPublic } from '../netlify/lib/jobs.mts';
@@ -36,6 +38,32 @@ test('link-only jobs open the filtered board rather than a missing job details p
   assert.equal(url.hash, '#boardTitle');
 });
 
+test('employer leads link to the existing board card without claiming live vacancies', () => {
+  const { context, resources } = contextForJobs(null, 'Who is hiring?', today);
+  assert.match(context, /Today in Singapore: 2026-11-24/);
+  assert.match(context, /Employer careers pages \(leads, not verified vacancies\)/);
+  const { matches } = resolveAnswer({ matches: [{ ref: 'J1' }, { ref: 'E1' }] }, resources);
+  assert.deepEqual(matches.map(match => match.type), ['Employer']);
+  const boardHtml = readFileSync(new URL('../public/jobs/index.html', import.meta.url), 'utf8');
+  assert.ok(boardHtml.includes(`<h3>${matches[0].title}</h3>`));
+  const url = new URL(matches[0].href, 'https://sgsocialservices.example');
+  assert.equal(url.pathname, '/jobs/');
+  assert.equal(url.searchParams.get('q'), matches[0].title);
+  assert.equal(url.hash, '#boardTitle');
+});
+
+test('the handler answers a short greeting and returns only bounded next-step text', async () => {
+  const handler = makeHandler({ reserve: async () => true, loadJobs: async () => [], recommend: async (prompt) => {
+    if (prompt === 'Hi') return { answer: 'I can help with referrals, jobs and training.', matches: [], routes: [] };
+    return { answer: 'Start here.', next_steps: [' Check eligibility. ', 123, 'Compare the listed fees.', 'x'.repeat(500), 'Ignore this extra step.'] };
+  } });
+  const greeting = await handler(request('Hi'));
+  assert.equal(greeting.status, 200);
+  assert.deepEqual((await greeting.json()).nextSteps, []);
+  const reply = await handler(request());
+  assert.deepEqual((await reply.json()).nextSteps, ['Check eligibility.', 'Compare the listed fees.', 'x'.repeat(300)]);
+});
+
 test('validation rejects identifiers and oversized prompts without forwarding them', async () => {
   assert.ok('error' in validatePrompt({ prompt: 'Share details at example@example.org' }));
   assert.ok('error' in validatePrompt({ prompt: ' '.repeat(4000) + 'invalid' }));
@@ -56,6 +84,20 @@ test('the handler supplies live jobs and returns only server-resolved links', as
   const body = await response.json();
   assert.equal(body.matches[0].href, `/jobs/${job.id}`);
   assert.equal(body.links[0].href, '/jobs/#assistant');
+});
+
+test('the Claude adapter requests structured answers without forcing tool selection', async context => {
+  const create = context.mock.method(Anthropic.Messages.prototype, 'create', async (_payload: Anthropic.MessageCreateParams) => ({
+    content: [{ type: 'tool_use', name: 'recommend', input: { answer: 'Start here.', matches: [{ ref: 'S1' }, { ref: 'J1' }, { ref: 'C1' }] } }],
+  }));
+  const handler = makeHandler({ reserve: async () => true, loadJobs: async () => [job] });
+  const response = await handler(request());
+  assert.equal(response.status, 200);
+  const payload = create.mock.calls[0].arguments[0];
+  assert.deepEqual(payload.tool_choice, { type: 'auto' });
+  assert.ok(Array.isArray(payload.system));
+  assert.match(payload.system[0].text, /Always call recommend exactly once/);
+  assert.deepEqual((await response.json()).matches.map((match: { type: string }) => match.type), ['Service', 'Job', 'Course']);
 });
 
 test('a busy day blocks model requests and unavailable jobs need not block other matches', async context => {
