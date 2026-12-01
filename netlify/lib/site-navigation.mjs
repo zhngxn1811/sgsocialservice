@@ -6,7 +6,7 @@ const links = [
 ];
 
 export const supportUrl = "https://buymeacoffee.com/sgsocialservices";
-export const navigationStyles = '<link rel="stylesheet" href="/site-navigation.css">';
+export const navigationAssets = '<link rel="stylesheet" href="/site-navigation.css">\n<script src="/site-navigation.js" defer></script>';
 
 export function navigation(path) {
   const location = path.replace(/\/index\.html$/, "/").replace(/\.html$/, "").replace(/\/$/, "") || "/";
@@ -15,7 +15,14 @@ export function navigation(path) {
       <img class="logo-light" src="/brand/sgss-logo-light.webp" width="900" height="109" alt="SG Social Services">
       <img class="logo-dark" src="/brand/sgss-logo-dark.webp" width="900" height="145" alt="SG Social Services">
     </a>
-    <nav class="platform-nav" aria-label="Main navigation"><ul>${links.map(([href, label]) => {
+    <button class="platform-menu-toggle" type="button" aria-expanded="false" aria-controls="platform-nav" hidden>
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path class="platform-menu-open" d="M4 6h16M4 12h16M4 18h16"/>
+        <path class="platform-menu-close" d="m6 6 12 12M18 6 6 18"/>
+      </svg>
+      Menu
+    </button>
+    <nav class="platform-nav" id="platform-nav" aria-label="Main navigation"><ul>${links.map(([href, label]) => {
       const route = href.replace(/\/$/, "") || "/";
       const current = location === route;
       const section = (route !== "/" && location.startsWith(`${route}/`)) || (route === "/service-directory" && location.startsWith("/help/"));
