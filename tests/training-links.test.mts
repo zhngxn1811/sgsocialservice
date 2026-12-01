@@ -94,20 +94,31 @@ test('only courses not already in the directory are offered', () => {
   assert.equal(list[0].next_intake, null, 'past intakes are dropped');
 });
 
-test('the page lists, filters and escapes TMS courses', () => {
-  const list = [
-    { id: '1', title: 'Family Violence <b>', code: 'SST1', category: 'Family', type: 'Classroom', next_intake: null, open: false, url: 'https://tms.ssi.gov.sg/student/course/detail/1' },
+test('TMS courses join the main list, search, filters and sorts, with a simpler card', () => {
+  const tax = data.taxonomy, today = '2026-12-01';
+  const raw = [
+    { id: '1', title: 'Family Violence <b>', code: 'SST1', category: 'Family', type: 'Facilitated Classroom Training', next_intake: null, open: false, url: 'https://tms.ssi.gov.sg/student/course/detail/1' },
     { id: '2', title: 'Youth Vaping', code: 'SST2', category: 'Children & Youth', type: 'Asynch E-learning', next_intake: '2027-01-02', open: true, url: 'https://tms.ssi.gov.sg/student/course/detail/2' },
-    { id: '3', title: 'Autism', code: 'SST3', category: 'Disability', type: 'Classroom', next_intake: '2026-12-20', open: false, url: 'https://tms.ssi.gov.sg/student/course/detail/3' },
+    { id: '3', title: 'Trauma-Informed Care', code: 'SST3', category: 'Disability', type: 'Blended (Asynch E-learning and Classroom)', next_intake: '2026-11-20', open: false, url: 'https://tms.ssi.gov.sg/student/course/detail/3' },
   ];
-  assert.deepEqual(T.sortTms(list).map((c: any) => c.id), ['2', '3', '1']);
-  assert.deepEqual(T.filterTms(list, { q: 'vaping' }).map((c: any) => c.id), ['2']);
-  assert.deepEqual(T.filterTms(list, { category: 'Family' }).map((c: any) => c.id), ['1']);
-  assert.deepEqual(T.filterTms(list, { open: true }).map((c: any) => c.id), ['2']);
-  const html = T.tmsItem(list[0]);
+  const tms = raw.map(c => T.fromTms(c, today));
+  assert.deepEqual(tms.map((c: any) => c.format), ['in-person', 'online', 'blended']);
+  assert.ok(tms[0].approaches.includes('family') && tms[2].approaches.includes('trauma'));
+  assert.equal(tms[2].next_date, null, 'past intakes are dropped');
+  const all = [...data.courses, ...tms];
+  const ids = (f: any) => Array.from(T.filterCourses(all, f, today), (c: any) => c.id);
+  assert.deepEqual(ids({ q: 'vaping' }), ['tms-2']);
+  assert.deepEqual(ids({ q: 'SST3' }), ['tms-3']);
+  assert.ok(ids({ provider: ['ssi'] }).includes('tms-1'));
+  assert.ok(ids({ approach: ['trauma'] }).includes('tms-3'));
+  assert.ok(!ids({ profession: ['social-workers'] }).some((id: string) => id.startsWith('tms-')), 'the TMS does not say who a course is for');
+  assert.ok(ids({ upcoming: true }).includes('tms-2'));
+  for (const sort of ['upcoming', 'title', 'provider', 'level', 'fee']) assert.equal(T.sortCourses(all, sort, today).length, all.length);
+  const html = T.card(tms[0], tax, today);
   assert.match(html, /href="https:\/\/tms\.ssi\.gov\.sg\/student\/course\/detail\/1"/);
+  assert.match(html, /View on TMS/);
   assert.doesNotMatch(html, /<b>/);
-  assert.equal(T.tmsItem({ ...list[0], url: 'https://evil.test/' }), '');
-  assert.match(T.tmsItem(list[1]), /Open for application/);
-  assert.match(T.tmsItem(list[1]), /2 Jan 2027/);
+  assert.equal(T.card({ ...tms[0], url: 'https://evil.test/' }, tax, today), '');
+  assert.match(T.card(tms[1], tax, today), /Open for application/);
+  assert.match(T.card(tms[1], tax, today), /2 Jan 2027/);
 });
