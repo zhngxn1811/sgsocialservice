@@ -13,7 +13,7 @@ const json = (status: number, body: unknown) => new Response(JSON.stringify(body
 });
 
 async function reserve(today: string) {
-  const cap = assistantDailyCap(process.env.HOME_ASSISTANT_DAILY_CAP ?? "150");
+  const cap = assistantDailyCap(process.env.HOME_ASSISTANT_DAILY_CAP ?? process.env.HUB_ASSISTANT_DAILY_CAP ?? "150");
   const rows = await getDb().insert(usageDaily)
     .values({ day: today, source: "web", metric: "home_assistant", key: "", count: 1 })
     .onConflictDoUpdate({
@@ -25,13 +25,13 @@ async function reserve(today: string) {
 }
 
 type Message = { role: "user" | "assistant"; content: string };
-const model = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
+const model = process.env.HUB_CLAUDE_MODEL || process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
 
 async function recommend(prompt: string, jobsContext: string, signal: AbortSignal, history: Message[]): Promise<unknown> {
   const client = new Anthropic({ maxRetries: 0, timeout: 25_000 });
   const result = await client.messages.create({
     model,
-    max_tokens: 1300,
+    max_tokens: 2600,
     system: [
       { type: "text", text: INSTRUCTIONS },
       { type: "text", text: DIRECTORY_CONTEXT, cache_control: { type: "ephemeral" } },
@@ -40,7 +40,7 @@ async function recommend(prompt: string, jobsContext: string, signal: AbortSigna
     messages: [...history, { role: "user", content: prompt }],
     tools: [{
       name: "recommend",
-      description: "Return a short answer, matching catalogue references and relevant site routes.",
+      description: "Return a plain-text answer, matching catalogue references, next steps and relevant site routes.",
       input_schema: {
         type: "object", required: ["answer", "matches", "routes"], additionalProperties: false,
         properties: {
@@ -49,11 +49,12 @@ async function recommend(prompt: string, jobsContext: string, signal: AbortSigna
             type: "object", required: ["ref", "reason"], additionalProperties: false,
             properties: { ref: { type: "string" }, reason: { type: "string" } },
           } },
+          next_steps: { type: "array", maxItems: 4, items: { type: "string" } },
           routes: { type: "array", items: { type: "string", enum: ["service", "jobs", "training", "calendars", "postgraduate", "urgent"] } },
         },
       },
     }],
-    tool_choice: { type: "tool", name: "recommend" },
+    tool_choice: { type: "auto" },
   }, { signal });
   const output = result.content.find(block => block.type === "tool_use" && block.name === "recommend");
   return output?.type === "tool_use" ? output.input : null;
@@ -73,7 +74,8 @@ function recordFailure(reference: string, stage: string, error?: unknown) {
   console.error("Homepage assistant failure", { reference, stage, kind, ...(httpStatus ? { httpStatus } : {}) });
 }
 
-export function makeHandler(deps: Dependencies = { reserve, loadJobs: loadOpenJobs, recommend }) {
+export function makeHandler(overrides: Partial<Dependencies> = {}) {
+  const deps = { reserve, loadJobs: loadOpenJobs, recommend, ...overrides };
   return async (request: Request) => {
     if (request.method !== "POST") return json(405, { error: "Use POST." });
     let input: unknown;

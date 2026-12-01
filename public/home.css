@@ -17,6 +17,7 @@
 .home-message-assistant{align-self:flex-start;background:var(--surface);border-start-start-radius:3px}
 .home-message-user{align-self:flex-end;background:var(--teal-soft);border-start-end-radius:3px}
 .home-message>h3{margin:0 0 4px;font-family:var(--body);font-size:.82rem;color:var(--teal)}
+.home-message>h4{margin:12px 0 2px;font:700 .95rem var(--body)}
 .home-message>p{margin:0;white-space:pre-wrap}
 .home-message>.note{margin-top:8px}
 .home-chat-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-block:10px}
@@ -29,6 +30,7 @@
 .home-matches li{border-block-start:1px solid var(--line);padding:8px 0}
 .home-matches p{margin:0}
 .home-matches a{display:inline-block;margin:2px 0;font-weight:700}
+.home-next-steps{margin:0;padding-inline-start:1.25rem}
 .home-paths{display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:700;font-size:.9rem}
 .home-index{font-family:var(--mono);font-size:.72rem;letter-spacing:.085em}
 .home-directories,.home-issues,.home-giving{margin-block:clamp(32px,6vw,72px)}
