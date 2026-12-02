@@ -39,3 +39,35 @@ test('an empty metric does not hide the other presenting-issue chart', () => {
   assert.match(charts.filters, /Housing <small>· 1 use<\/small><\/span><strong>100%/);
   assert.doesNotMatch(charts.filters, /conic-gradient/);
 });
+
+test('daily table and CSV use the same directory and landing assistant columns', async () => {
+  const dailyRenderer = page.slice(page.indexOf('const COLS='), page.indexOf('$("#copySummary").addEventListener'));
+  const table = { innerHTML: '' };
+  const anchor = { href: '', download: '', click() {}, remove() {} };
+  let csv = new Blob();
+  const data = {
+    range: { from: '2026-12-01', to: '2026-12-02' },
+    directories: [{ key: 'jobs', label: 'Jobs board', visits: 7 }],
+    totals: { visits: 13, homeAssistant: 4 },
+    daily: [
+      { day: '2026-12-01', visits: 2, homeAssistant: 0, directoryVisits: { jobs: 0 } },
+      { day: '2026-12-02', visits: 11, homeAssistant: 4, directoryVisits: { jobs: 7 } },
+    ],
+  };
+  runInNewContext(`${helpers}\n${dailyRenderer}\ndrawTable();`, {
+    data, dayLabel: (day: string) => day, Blob, setTimeout() {},
+    URL: { createObjectURL(blob: Blob) { csv = blob; return 'blob:test'; } },
+    document: {
+      querySelector: (selector: string) => selector === '#table' ? table : { addEventListener: (_event: string, handler: () => void) => handler() },
+      createElement: () => anchor,
+      body: { appendChild() {} },
+    },
+  });
+  assert.match(table.innerHTML, /Jobs board visits.*Landing-page AI assistant uses/);
+  assert.match(table.innerHTML, /2026-12-02<\/th><td>11<\/td><td>7<\/td>/);
+  assert.match(table.innerHTML, /Total<\/th><td><b>13<\/b><\/td><td><b>7<\/b><\/td>/);
+  const [header, firstDay, secondDay] = (await csv.text()).trim().split('\n').map(line => line.split(','));
+  assert.equal(firstDay[header.indexOf('Jobs board visits')], '0');
+  assert.equal(secondDay[header.indexOf('Jobs board visits')], '7');
+  assert.equal(secondDay[header.indexOf('Landing-page AI assistant uses')], '4');
+});

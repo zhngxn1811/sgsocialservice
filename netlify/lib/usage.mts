@@ -169,7 +169,7 @@ export function countServerUse(metric: "assistant" | "assistant_capped" | "jobs_
 
 export type UsageRow = { day: string; source: string; metric: string; key: string; count: number };
 export type SubmissionRow = { created_at: string; kind: string; status?: string };
-const TOTAL_KEYS = ["visits", "pageviews", "searches", "noResults", "assistant", "submissions", "profiles", "profileShown", "profileSkips", "visitorDays", "newVisitors", "assistantCapped", "jobsAssistant", "jobsAssistantCapped", "trainingAssistant", "trainingAssistantCapped"] as const;
+const TOTAL_KEYS = ["visits", "pageviews", "searches", "noResults", "assistant", "submissions", "profiles", "profileShown", "profileSkips", "visitorDays", "newVisitors", "assistantCapped", "jobsAssistant", "jobsAssistantCapped", "trainingAssistant", "trainingAssistantCapped", "homeAssistant"] as const;
 type Totals = Record<(typeof TOTAL_KEYS)[number], number>;
 const METRIC_TO_TOTAL: Record<string, keyof Totals> = {
   visit: "visits", pageview: "pageviews", search: "searches", search_no_results: "noResults", assistant: "assistant",
@@ -177,6 +177,7 @@ const METRIC_TO_TOTAL: Record<string, keyof Totals> = {
   visitor_day: "visitorDays", visitor_new: "newVisitors", assistant_capped: "assistantCapped",
   jobs_assistant: "jobsAssistant", jobs_assistant_capped: "jobsAssistantCapped",
   training_assistant: "trainingAssistant", training_assistant_capped: "trainingAssistantCapped",
+  home_assistant: "homeAssistant",
 };
 
 const addDays = (day: string, n: number) => {
@@ -198,10 +199,11 @@ const labelled = (m: Map<string, number>, labels: Record<string, string>): Count
   [...m].map(([key, count]) => ({ key, label: labels[key] ?? key, count })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 
 export function summarise(rows: UsageRow[], subs: SubmissionRow[], period: ReturnType<typeof periodFor>) {
-  const zero = (): Totals => ({ visits: 0, pageviews: 0, searches: 0, noResults: 0, assistant: 0, submissions: 0, profiles: 0, profileShown: 0, profileSkips: 0, visitorDays: 0, newVisitors: 0, assistantCapped: 0, jobsAssistant: 0, jobsAssistantCapped: 0, trainingAssistant: 0, trainingAssistantCapped: 0 });
+  const zero = () => Object.fromEntries(TOTAL_KEYS.map(key => [key, 0])) as Totals;
   const totals = zero(), previous = zero();
-  const daily = new Map<string, Totals & { day: string }>();
-  for (let d = period.from; d <= period.to; d = addDays(d, 1)) daily.set(d, { day: d, ...zero() });
+  const daily = new Map<string, Totals & { day: string; directoryVisits: Record<Directory, number> }>();
+  const emptyDirectoryVisits = () => Object.fromEntries(Object.keys(DIRECTORIES).map(key => [key, 0])) as Record<Directory, number>;
+  for (let d = period.from; d <= period.to; d = addDays(d, 1)) daily.set(d, { day: d, ...zero(), directoryVisits: emptyDirectoryVisits() });
   const pages = new Map<string, number>(), filters = new Map<string, number>();
   const directories = Object.entries(DIRECTORIES).map(([key, label]) => ({ key, label, visits: 0, pageviews: 0, hourly: Array<number>(24).fill(0) }));
   const byDirectory = new Map(directories.map(directory => [directory.key, directory]));
@@ -216,8 +218,9 @@ export function summarise(rows: UsageRow[], subs: SubmissionRow[], period: Retur
     const n = Number(r.count) || 0;
     const field = METRIC_TO_TOTAL[r.metric];
     if (r.metric === "visitor_month" && r.day >= period.monthFrom && r.day <= period.to) uniqueThisMonth += n;
-    if (inCurrent(r.day)) {
-      if (field) { totals[field] += n; daily.get(r.day)![field] += n; }
+    const day = daily.get(r.day);
+    if (day) {
+      if (field) { totals[field] += n; day[field] += n; }
       if (r.metric === "pageview" && r.key) bump(pages, r.key, n);
       if (r.metric === "pageview") {
         const directory = byDirectory.get(pageDirectory(r.key) ?? "");
@@ -225,7 +228,10 @@ export function summarise(rows: UsageRow[], subs: SubmissionRow[], period: Retur
       }
       if (r.metric === "directory_visit") {
         const directory = byDirectory.get(r.key);
-        if (directory) directory.visits += n;
+        if (directory && isDirectory(r.key)) {
+          directory.visits += n;
+          day.directoryVisits[r.key] += n;
+        }
       }
       if (r.metric === "pageview_hour") {
         const match = /^([^:]+):([01]\d|2[0-3])$/.exec(r.key);
