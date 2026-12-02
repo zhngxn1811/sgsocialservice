@@ -59,7 +59,7 @@ th{color:var(--muted);font-weight:600}
 .tile a{font-size:13px}
 .note{font-size:13px;color:var(--muted);max-width:75ch;margin:0}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:999px;font-weight:600;font-size:14px}
-.issue-pie{display:grid;grid-template-columns:minmax(160px,280px) 1fr;gap:24px;align-items:start}
+.issue-pie{display:grid;gap:16px}
 .pie-disc{aspect-ratio:1;width:100%;max-width:280px;justify-self:center;border:1px solid var(--line);border-radius:50%}
 .pie-key{margin:0;padding:0;list-style:none;display:grid;gap:5px}
 .pie-key li{display:grid;grid-template-columns:12px 1fr auto;gap:9px;align-items:baseline}
@@ -73,7 +73,6 @@ th{color:var(--muted);font-weight:600}
 .hours-axis span{position:absolute;transform:translateX(-50%)}
 .hours-axis span:first-child{left:0;transform:none}.hours-axis span:nth-child(2){left:27%}.hours-axis span:nth-child(3){left:52%}.hours-axis span:nth-child(4){left:77%}.hours-axis span:last-child{right:0;transform:none}
 .stats .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (max-width:650px){.issue-pie{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -131,8 +130,17 @@ th{color:var(--muted);font-weight:600}
 
       <div class="card">
         <h2>Interest by presenting issue</h2>
-        <p class="sub">Each slice is an issue’s share of all issue-page views and filter uses on the service directory, not a share of unique visitors.</p>
-        <div class="chart" id="issuesChart"></div>
+        <p class="sub">Each slice shows an issue’s share of the activity in that chart for the selected period, not a share of unique visitors.</p>
+        <div class="pair2">
+          <section aria-labelledby="issueFilterHeading">
+            <h3 class="h3" id="issueFilterHeading">Service directory filter uses</h3>
+            <div class="chart" id="issueFiltersChart"></div>
+          </section>
+          <section aria-labelledby="issueViewHeading">
+            <h3 class="h3" id="issueViewHeading">Issue-page views</h3>
+            <div class="chart" id="issueViewsChart"></div>
+          </section>
+        </div>
       </div>
 
       <div class="card">
@@ -298,24 +306,33 @@ function drawDirectories(){
 function issueRows(){
   const views=new Map(data.pages.filter(p=>p.key.startsWith("help:")).map(p=>[p.key.slice(5),p.count]));
   const filters=new Map(data.filters.map(f=>[f.key,f.count]));
-  return issues.map(c=>({label:c.label,views:views.get(c.slug)||0,filters:filters.get(c.id)||0}))
-    .map(r=>({...r,total:r.views+r.filters})).filter(r=>r.total>0).sort((a,b)=>b.total-a.total);
+  return issues.map((issue,index)=>({
+    label:issue.label,views:views.get(issue.slug)||0,filters:filters.get(issue.id)||0,
+    color:`hsl(${(176+index*137.508)%360} 56% ${index%2?47:37}%)`
+  }));
 }
-function drawIssues(){
-  const box=$("#issuesChart"), rows=issueRows();
-  if(!rows.length){box.innerHTML='<p class="empty">No issue pages viewed or filters used in this period yet.</p>';return;}
-  const total=rows.reduce((sum,row)=>sum+row.total,0);
+function rankIssues(rows,metric){
+  return rows.filter(row=>row[metric]>0).sort((left,right)=>right[metric]-left[metric]);
+}
+function drawIssuePie(box,rows,metric,emptyText,headingId){
+  const ranked=rankIssues(rows,metric);
+  if(!ranked.length){box.innerHTML=`<p class="empty">${esc(emptyText)}</p>`;return;}
+  const total=ranked.reduce((sum,row)=>sum+row[metric],0);
   const percentage=new Intl.NumberFormat("en-SG",{style:"percent",maximumFractionDigits:1});
   let cursor=0;
-  const slices=rows.map((row,index)=>{
+  const slices=ranked.map(row=>{
     const start=100*cursor/total;
-    cursor+=row.total;
+    cursor+=row[metric];
     const end=100*cursor/total;
-    const color=`hsl(${(176+index*137.508)%360} 56% ${index%2?47:37}%)`;
-    return {...row,color,stop:`${color} ${start}% ${end}%`};
+    return {...row,stop:`${row.color} ${start}% ${end}%`};
   });
   const fill=slices.length===1?slices[0].color:`conic-gradient(${slices.map(s=>s.stop).join(", ")})`;
-  box.innerHTML=`<div class="issue-pie"><div class="pie-disc" aria-hidden="true" style="background:${fill}"></div><ul class="pie-key" aria-label="Presenting issue breakdown">${slices.map(s=>`<li><span class="pie-swatch" aria-hidden="true" style="background:${s.color}"></span><span>${esc(s.label)} <small>· ${fmt(s.views)} views + ${fmt(s.filters)} filters</small></span><strong>${percentage.format(s.total/total)}</strong></li>`).join("")}</ul></div>`;
+  box.innerHTML=`<div class="issue-pie"><div class="pie-disc" aria-hidden="true" style="background:${fill}"></div><ul class="pie-key" aria-labelledby="${headingId}">${slices.map(s=>`<li><span class="pie-swatch" aria-hidden="true" style="background:${s.color}"></span><span>${esc(s.label)} <small>· ${fmt(s[metric])} ${metric==="views"?(s.views===1?"view":"views"):(s.filters===1?"use":"uses")}</small></span><strong>${percentage.format(s[metric]/total)}</strong></li>`).join("")}</ul></div>`;
+}
+function drawIssues(){
+  const rows=issueRows();
+  drawIssuePie($("#issueFiltersChart"),rows,"filters","No issue filters used in this period.","issueFilterHeading");
+  drawIssuePie($("#issueViewsChart"),rows,"views","No issue pages viewed in this period.","issueViewHeading");
 }
 // Horizontal bars, value at the tip, sorted largest first. Used by every bar chart on this page.
 function drawBars(box,rows,emptyText){
@@ -384,7 +401,7 @@ $("#csv").addEventListener("click",()=>{
 });
 $("#copySummary").addEventListener("click",async()=>{
   if(!data)return;
-  const t=data.totals, top=issueRows().slice(0,3).map(r=>r.label);
+  const t=data.totals, top=rankIssues(issueRows(),"views").slice(0,3).map(r=>r.label);
   const text=`SG Social Services, ${dayLabel(data.range.from,{day:"numeric",month:"long",year:"numeric"})} to ${dayLabel(data.range.to,{day:"numeric",month:"long",year:"numeric"})}: `+
     `${fmt(t.visits)} visits (${fmt(t.newVisitors)} by first-time visitors), ${fmt(t.searches)} directory searches, ${fmt(t.assistant)} cases resourced with the AI assistant, and ${fmt(t.submissions)} service recommendations or updates from practitioners.`+
     (top.length?` Most-viewed presenting issues: ${top.join(", ")}.`:"")+
