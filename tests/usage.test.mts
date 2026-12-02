@@ -111,6 +111,27 @@ test('directory totals preserve historical page views and exclude the landing an
   assert.equal(result.totals.pageviews, 23);
 });
 
+test('daily stats separate landing assistant uses and directory visits across dates', () => {
+  const period = usage.periodFor(7, '2026-12-04');
+  const row = (day: string, metric: string, key: string, count: number) => ({ day, source: 'web', metric, key, count });
+  const result = usage.summarise([
+    row(period.from, 'directory_visit', 'jobs', 2), row(period.from, 'directory_visit', 'jobs', 1),
+    row(period.to, 'directory_visit', 'service-directory', 4), row(period.to, 'directory_visit', 'training', 3),
+    row(period.prevTo, 'directory_visit', 'jobs', 8), row(period.to, 'directory_visit', 'landing', 9),
+    row(period.to, 'pageview', 'jobs', 10),
+    row(period.from, 'home_assistant', '', 5), row(period.to, 'home_assistant', '', 2),
+    row(period.prevTo, 'home_assistant', '', 6), row(period.to, 'assistant', '', 1),
+  ], [], period);
+  assert.deepEqual(result.daily[0].directoryVisits, { 'service-directory': 0, jobs: 3, training: 0 });
+  assert.deepEqual(result.daily[1].directoryVisits, { 'service-directory': 0, jobs: 0, training: 0 });
+  assert.deepEqual(result.daily.at(-1)!.directoryVisits, { 'service-directory': 4, jobs: 0, training: 3 });
+  assert.deepEqual(result.directories.map(({ visits }) => visits), [4, 3, 3]);
+  assert.deepEqual(result.daily.map(({ homeAssistant }) => homeAssistant), [5, 0, 0, 0, 0, 0, 2]);
+  assert.equal(result.totals.homeAssistant, 7);
+  assert.equal(result.previous.homeAssistant, 6);
+  assert.equal(result.totals.assistant, 1);
+});
+
 test('the browser counts each directory once per session, including entry via a detail page', () => {
   const tracker = readFileSync(new URL('../public/track.js', import.meta.url), 'utf8');
   const storage = () => {
@@ -192,7 +213,7 @@ test('summary adds up totals, the previous period, daily rows, pages and filters
     { created_at: '2026-11-03T01:00:00Z', kind: 'update' }, // previous period
   ];
   const s = usage.summarise(rows, subs, p);
-  assert.deepEqual(s.totals, { visits: 8, pageviews: 9, searches: 0, noResults: 0, assistant: 6, submissions: 2, profiles: 0, profileShown: 0, profileSkips: 0, visitorDays: 0, newVisitors: 0, assistantCapped: 0, jobsAssistant: 0, jobsAssistantCapped: 0, trainingAssistant: 0, trainingAssistantCapped: 0 });
+  assert.deepEqual(s.totals, { visits: 8, pageviews: 9, searches: 0, noResults: 0, assistant: 6, submissions: 2, profiles: 0, profileShown: 0, profileSkips: 0, visitorDays: 0, newVisitors: 0, assistantCapped: 0, jobsAssistant: 0, jobsAssistantCapped: 0, trainingAssistant: 0, trainingAssistantCapped: 0, homeAssistant: 0 });
   assert.deepEqual(s.submissionsByKind, { recommend: 1, update: 1 });
   assert.equal(s.previous.visits, 10);
   assert.equal(s.previous.submissions, 1);
