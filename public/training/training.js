@@ -101,7 +101,6 @@
   ];
   const TMS_AREA_TOPICS = { "Family": "family", "Mental Health": "mental-health" };
   const tmsFormat = type => /classroom/i.test(type) ? (/e-learning/i.test(type) ? "blended" : "in-person") : "online";
-  const isTmsUrl = u => /^https:\/\/tms\.ssi\.gov\.sg\/[^\s"'<>]*$/.test(String(u || ""));
 
   // Turns a TMS course into a directory course, so it shares the main list, search, filters and sorts.
   function fromTms(c, today) {
@@ -121,7 +120,7 @@
 
   // A simpler card: the TMS doesn't publish fees, audience or accreditation, so those live on the TMS page.
   function tmsCard(c, tax, today) {
-    if (!isTmsUrl(c.url)) return "";
+    if (!root.SGSSTmsCourses.isTmsUrl(c.url)) return "";
     const lab = (list, id) => (list.find(x => x.id === id) || {}).label || id;
     const soon = isUpcoming(c, today) && daysUntil(c.next_date, today) <= 45;
     const tags = c.approaches.slice(0, 3).map(a => lab(tax.approaches, a));
@@ -229,16 +228,6 @@
 
   const withLabels = c => ({ ...c, approach_labels: c.approaches.map(a => (TAX.approaches.find(o => o.id === a) || {}).label || a) });
 
-  // SSI's TMS courses that aren't already in the directory. Resolves to [] if the TMS list can't be loaded.
-  async function loadTms() {
-    try {
-      const r = await fetch("/api/training/tms-courses", { headers: { Accept: "application/json" } });
-      if (!r.ok) return [];
-      const d = await r.json();
-      return (Array.isArray(d.courses) ? d.courses : []).filter(c => c && isTmsUrl(c.url) && c.title);
-    } catch (e) { return []; }
-  }
-
   function scrollToHash() {
     if (location.hash === "#training-calendars") $("#training-calendars:not([hidden])")?.scrollIntoView();
     if (location.hash === "#training-courses" || location.hash === "#ssi-tms") $("#training-courses").scrollIntoView();
@@ -262,7 +251,7 @@
   }
 
   async function start() {
-    const tmsLoad = loadTms();
+    const tmsLoad = root.SGSSTmsCourses.loadTms();
     try {
       const r = await fetch("/training/courses.json", { headers: { Accept: "application/json" } });
       if (!r.ok) throw new Error(String(r.status));

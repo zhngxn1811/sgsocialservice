@@ -266,6 +266,7 @@ export async function build({ root = ROOT, outDir = path.join(root, "dist"), sit
   const training = await readJson(path.join(pub, "training", "courses.json"));
   home = replaceMarker(home, "service-count", number.format(total));
   home = replaceMarker(home, "issue-count", number.format(pages.length));
+  home = replaceMarker(home, "training-count-raw", String(training.courses.length));
   home = replaceMarker(home, "training-count", number.format(training.courses.length));
   const featured = ["mental", "family", "financial", "youth", "disability", "crisis"];
   const featuredPages = featured.map(id => pages.find(page => page.id === id)).filter(Boolean);
