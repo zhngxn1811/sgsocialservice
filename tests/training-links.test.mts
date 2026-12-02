@@ -7,10 +7,33 @@ import { classifyStatus, linkTargets, listedTmsIds, runLinkCheck, ssiWithoutTms,
 
 const data = JSON.parse(readFileSync(new URL('../public/training/courses.json', import.meta.url), 'utf8'));
 const ctx: any = {};
+const tmsScript = readFileSync(new URL('../public/training/tms-courses.js', import.meta.url), 'utf8');
+runInNewContext(tmsScript, { globalThis: ctx });
 runInNewContext(readFileSync(new URL('../public/training/training.js', import.meta.url), 'utf8'), { globalThis: ctx, window: undefined });
 const T = ctx.SGSSTraining;
 const ID = '58105470-773a-454c-b6cc-5d3a07e4e810';
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+test('homepage adds only SSI courses accepted by the directory and keeps its curated fallback', async () => {
+  const course = { title: 'SSI course', url: `https://tms.ssi.gov.sg/student/course/detail/${ID}` };
+  const responses = [
+    { response: reply({ total: 4, courses: [course, null, { ...course, title: '' }, { ...course, url: 'https://example.test/' }] }), added: 1 },
+    { response: reply({}, 503), added: 0 },
+  ];
+  const curated = data.courses.length;
+  const number = new Intl.NumberFormat('en-SG');
+  for (const { response, added } of responses) {
+    const count = { dataset: { curatedCount: String(curated) }, textContent: number.format(curated) };
+    const requests: string[] = [];
+    runInNewContext(tmsScript, {
+      document: { getElementById: (id: string) => id === 'trainingCount' ? count : null },
+      fetch: async (url: string) => { requests.push(url); return response; },
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(requests, ['/api/training/tms-courses']);
+    assert.equal(count.textContent, number.format(curated + added));
+  }
+});
 
 test('TMS course page links are recognised', () => {
   assert.equal(tmsCourseId(`https://tms.ssi.gov.sg/student/course/detail/${ID}`), ID);

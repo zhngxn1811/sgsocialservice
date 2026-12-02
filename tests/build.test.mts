@@ -40,7 +40,7 @@ test('landing page has crawlable counts, help links, and a donation call to acti
   const number = new Intl.NumberFormat('en-SG');
   assert.ok(counts.includes(`<strong>${number.format(directory.services.length)}</strong> Service listings`));
   assert.ok(counts.includes(`<strong>${number.format(result.pages.length)}</strong> Presenting issues`));
-  assert.ok(counts.includes(`<strong>${number.format(training.courses.length)}</strong> Courses &amp; programmes`));
+  assert.ok(counts.includes(`<strong id="trainingCount" data-curated-count="${training.courses.length}">${number.format(training.courses.length)}</strong> Courses &amp; programmes`));
   assert.ok(home.includes(`<link rel="canonical" href="${SITE}/">`));
   assert.ok(home.includes('href="/help/mental-health-counselling/"'));
   assert.match(home, /<section class="home-hero"[\s\S]*?<form id="homeAssistant"[\s\S]*?<textarea id="homePrompt"/);
