@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-25",
+  "updated": "2026-12-03",
   "categories": [
     {
       "id": "crisis",
@@ -868,6 +868,21 @@
         "Eldercare"
       ],
       "other": "Hotline operating hours: Monday to Friday 8.30am to 8.30pm, Saturday 8.30am to 4pm."
+    },
+    {
+      "id": "silverconnect",
+      "name": "SilverConnect (Senior Care Navigator)",
+      "org": "SilverConnect",
+      "cats": [
+        "seniors"
+      ],
+      "desc": "“One trusted guide for every stage of ageing.” SilverConnect helps families in Singapore and Malaysia plan and arrange eldercare. Its care centre helps families talk through care needs, options and budget. CareHub lets families compare services, prices, opening hours and directions for day care centres and assisted living residences in Singapore. Home healthcare includes daily living support from patient care technicians, home nursing, doctor house calls, home physiotherapy and rehabilitation, and transport and medical escorts for appointments. Healthcare products are available through its e-shop. SilverConnect also offers caregiver training through Care Academy, a jobs platform connecting caregivers with families, accessible travel planning, companionship and help with daily routines. It serves families caring for seniors at home and caregivers looking for support or training.",
+      "phone": "8026 3755",
+      "other": "Email: enquiry@silverconnect.sg; Enquiry form available on the website. For emergencies in Singapore, call 995.",
+      "web": "https://www.silverconnect.sg",
+      "tags": [
+        "Eldercare – Home Care & Caregiver Support"
+      ]
     },
     {
       "id": "sage",
