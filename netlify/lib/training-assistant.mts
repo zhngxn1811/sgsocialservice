@@ -11,7 +11,7 @@ export type Course = {
   id: string; title: string; provider: string; provider_type: string; summary: string;
   approaches: string[]; professions: string[]; level: string; format: string; duration: string;
   next_run: string; next_date: string | null; funding: string[]; cpd: string; course_code: string;
-  url: string; checked: string; fees: Fee[]; fees_note: string; accreditation: string[]; grants: Grant[];
+  url: string; eligibility_url?: string; checked: string; fees: Fee[]; fees_note: string; accreditation: string[]; grants: Grant[];
 };
 type Option = { id: string; label: string };
 export type Catalogue = {
@@ -60,6 +60,10 @@ const APPROACH_WORDS: [string, RegExp][] = [
   ["play-therapy", /\bplay|sandplay|child(ren)? counsel/i],
   ["gestalt", /\bgestalt|oaklander/i],
   ["trauma", /\btrauma|ptsd|abuse|critical incident/i],
+  ["trauma-treatment", /\btrauma|ptsd/i],
+  ["emdr", /\bemdr\b|eye movement desensiti[sz]ation/i],
+  ["tf-cbt", /\btf[- ]?cbt\b|trauma[- ]focused (?:cbt|cognitive)/i],
+  ["hypnotherapy", /\bhypnotherapy\b|\bhypnosis\b/i],
   ["suicide-crisis", /\bsuicid|crisis|self-?harm|risk assessment|safety plan/i],
   ["mental-health", /\bmental health|mental illness|psychosis|depress|anxiety|ocd|personality disorder|hoarding/i],
   ["case-formulation", /\bformulation|assessment|diagnos/i],
@@ -139,6 +143,7 @@ export function courseLine(c: Course, i: number, cat: Catalogue = CATALOGUE): st
     ...(c.accreditation.length ? [`accreditation: ${c.accreditation.join("; ")}`] : []),
     ...(c.grants.length ? [`funding and grants: ${c.grants.map(g => `${g.name}: ${g.detail}`).join(" / ")}`] : []),
     ...(c.course_code ? [`course code: ${c.course_code}`] : []),
+    ...(c.eligibility_url ? [`eligibility requirements: ${c.eligibility_url}`] : []),
     `course page: ${c.url}`,
   ];
   return parts.join(" | ");
