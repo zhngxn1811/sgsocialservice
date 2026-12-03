@@ -42,7 +42,7 @@ test('filters combine the way people expect', () => {
   const ids = (f: object) => Array.from(T.filterCourses(all, f, TODAY), (c: any) => c.id);
   assert.ok(ids({ approach: ['supervision'] }).includes('sasw-supervision-basic'));
   assert.ok(ids({ approach: ['play-therapy'], profession: ['psychologists'] }).every((id: string) => /play|gestalt/.test(id)));
-  assert.deepEqual(ids({ provider: ['healthcare'] }).sort(), ['sgh-essential-counselling', 'sgh-grief-sensitivity', 'sgh-sfbt-part-1']);
+  assert.deepEqual(ids({ provider: ['healthcare'] }).sort(), ['kkh-tf-cbt', 'sgh-essential-counselling', 'sgh-grief-sensitivity', 'sgh-sfbt-part-1']);
   assert.ok(ids({ upcoming: true }).every((id: string) => all.find((c: any) => c.id === id).next_date >= TODAY));
   assert.ok(ids({ q: 'TGS-2020500646' }).includes('ssi-mi-intro'));
   assert.ok(ids({ q: 'motivational' }).includes('ssi-mi-intro'), 'searches the summary and title');
@@ -68,6 +68,21 @@ test('next run first puts confirmed dates at the top, soonest first', () => {
   assert.ok(sorted.slice(dated.length).every((d: any) => d === null));
   const past = { ...data.courses[0], next_date: '2026-01-01' };
   assert.equal(T.isUpcoming(past, TODAY), false, 'a past date is not upcoming');
+});
+
+test('trauma courses are discoverable without treating private hypnotherapy training as professional accreditation', () => {
+  const matches = (filters: object) => Array.from(T.filterCourses(data.courses, filters, TODAY), (course: any) => course.id);
+  assert.deepEqual(matches({ approach: ['emdr'] }), ['emdr-singapore-basic-training']);
+  assert.deepEqual(matches({ approach: ['tf-cbt'], profession: ['social-workers'] }), ['kkh-tf-cbt']);
+  assert.equal(matches({ approach: ['hypnotherapy'] }).length, 2);
+  assert.deepEqual(matches({ approach: ['hypnotherapy'], accredited: true }), []);
+  assert.deepEqual(matches({ approach: ['hypnotherapy'], upcoming: true }), ['redefine-wellness-hypnotherapy', 'sch-icchp-clinical-hypnotherapy']);
+  assert.ok(matches({ approach: ['trauma'], level: ['foundation'], funding: ['pcg'], upcoming: true }).includes('sasw-trauma-informed'));
+  const emdr = data.courses.find((course: any) => course.id === 'emdr-singapore-basic-training');
+  assert.match(T.card(emdr, data.taxonomy, TODAY), /href="https:\/\/emdr\.sg\/eligibility-requirements\/"[^>]*>Check eligibility requirements/);
+  assert.doesNotMatch(T.card({ ...emdr, eligibility_url: 'javascript:alert(1)' }, data.taxonomy, TODAY), /javascript:/);
+  const hypnotherapy = data.courses.find((course: any) => course.id === 'redefine-wellness-hypnotherapy');
+  assert.equal(T.lowestFee(hypnotherapy), Infinity, 'historical fees do not affect current fee sorting');
 });
 
 test('fees, accreditation and grants show on the card, with a fee sort and accreditation filter', () => {

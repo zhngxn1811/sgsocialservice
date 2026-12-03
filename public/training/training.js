@@ -65,6 +65,8 @@
       ? `<ul class="accred" aria-label="Accreditation and recognition">${c.accreditation.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : "";
     const recognition = isHttps(c.recognition_url)
       ? `<p class="recognition"><a href="${esc(c.recognition_url)}" target="_blank" rel="noopener noreferrer">Check ${accred ? "programme recognition" : "registration criteria"}</a></p>` : "";
+    const eligibility = isHttps(c.eligibility_url)
+      ? `<p class="recognition"><a href="${esc(c.eligibility_url)}" target="_blank" rel="noopener noreferrer">Check eligibility requirements</a></p>` : "";
     const fees = (c.fees || []).length
       ? `<dl class="fees">${c.fees.map(f => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.amount)}</dd></div>`).join("")}</dl>` : "";
     const feeNote = c.fees_note ? `<p class="fee-note">${esc(c.fees_note)}</p>` : "";
@@ -76,7 +78,7 @@
       <p class="provider">${esc(c.provider)}</p>
       <div class="tags">${c.approaches.map(a => `<span class="tag">${esc(lab(tax.approaches, a))}</span>`).join("")}</div>
       <p>${esc(c.summary)}</p>
-      ${accred}${recognition}
+      ${accred}${recognition}${eligibility}
       <p class="next${soon ? " soon" : ""}"><strong>Next run:</strong> ${esc(c.next_run)}</p>
       ${facts.length ? `<div class="facts">${facts.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
       <div class="money">${fees}${feeNote}${grants}</div>

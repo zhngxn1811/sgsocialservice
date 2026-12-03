@@ -1,6 +1,6 @@
 {
   "_how_to_use": "Training courses shown on /training/. One entry per course. Summaries are written in our own words from the provider's page. 'fees' lists amounts exactly as the provider publishes them (label + amount, GST as stated in 'fees_note'); leave it empty when the provider doesn't publish fees and say where to find them in 'fees_note'. 'accreditation' lists recognition stated by the provider (CPD hours, registration hours, WSQ, recognised programmes). 'grants' lists each funding scheme with who qualifies, as the provider states it. 'funding' holds the matching filter ids. 'next_date' is the start of the next confirmed run (YYYY-MM-DD) or null; 'next_run' is the text shown. 'checked' is when someone last opened the provider's page.",
-  "updated": "2026-12-01",
+  "updated": "2026-12-03",
   "taxonomy": {
     "approaches": [
       {
@@ -84,6 +84,28 @@
       {
         "id": "trauma",
         "label": "Trauma-informed care"
+      },
+      {
+        "id": "trauma-treatment",
+        "label": "Trauma treatment"
+      },
+      {
+        "id": "emdr",
+        "label": "EMDR",
+        "therapy": true
+      },
+      {
+        "id": "tf-cbt",
+        "label": "Trauma-focused CBT (TF-CBT)",
+        "therapy": true
+      },
+      {
+        "id": "children-youth",
+        "label": "Children and youth"
+      },
+      {
+        "id": "hypnotherapy",
+        "label": "Hypnotherapy (private certification)"
       },
       {
         "id": "suicide-crisis",
@@ -1564,11 +1586,107 @@
       ]
     },
     {
+      "id": "emdr-singapore-basic-training",
+      "title": "EMDR Therapy Basic Training (Weekend 1 and Weekend 2)",
+      "provider": "EMDR Singapore",
+      "provider_type": "specialist",
+      "summary": "Basic training in Eye Movement Desensitisation and Reprocessing through Singapore’s national EMDR association. Applicants need a four-year bachelor’s in psychology, counselling or social work, or a two-year master’s in psychiatry, psychology, counselling, psychotherapy or social work. They also need two years of supervised full-time clinical work after the relevant degree, or qualifying SPS, SASW or SAC membership or registration. Applicants must be in active clinical practice with access to cases. Submit a full transcript, a supervisor’s letter confirming supervised experience and an employer’s letter outlining clinical duties. For Weekend 2, complete Weekend 1 within the past three years and finish five hours of approved consultation at least one month before training. In November 2026, EMDR Singapore also offered two advanced workshops on dissociation.",
+      "approaches": ["emdr", "trauma-treatment"],
+      "professions": ["psychologists", "counsellors", "social-workers"],
+      "level": "intermediate",
+      "format": "in-person",
+      "duration": "Two 3-day parts, plus consultation",
+      "next_run": "No 2027 dates posted. In 2026, Weekend 1 started on 12 August, and Weekend 2 started on 16 March and 2 November. Check the events calendar for new dates.",
+      "next_date": null,
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://emdr.sg/trainings-and-events/",
+      "eligibility_url": "https://emdr.sg/eligibility-requirements/",
+      "checked": "2026-12-03",
+      "fees": [],
+      "fees_note": "No fee published for an upcoming intake. Check with EMDR Singapore.",
+      "accreditation": ["The programme follows the EMDR Institute curriculum and is recognised by EMDR Asia and the EMDR Institute. Basic training is not practitioner certification."],
+      "grants": []
+    },
+    {
+      "id": "kkh-tf-cbt",
+      "title": "TF-CBT Training and Consultation Programme",
+      "provider": "KK Women’s and Children’s Hospital (Psychosocial Trauma Support Service)",
+      "provider_type": "healthcare",
+      "summary": "Trauma-focused CBT is a structured, short-term treatment for children and adolescents who have experienced trauma. Treatment usually takes 8–25 sessions and involves a caregiver. Applicants need a degree in social work, counselling or psychology and at least three years of counselling experience, including one year providing therapy to children or youth. Complete the online TF-CBT Web course first, then attend one day of introduction and assessment training and three days of TF-CBT training. Attend at least 9 of 12 monthly consultations and complete three treatment cases with three children or youth, with active caregiver participation in at least two cases.",
+      "approaches": ["tf-cbt", "cbt", "trauma-treatment", "children-youth"],
+      "professions": ["social-workers", "counsellors", "psychologists"],
+      "level": "advanced",
+      "format": "blended",
+      "duration": "12 months; in-person training plus an online pre-course",
+      "next_run": "No date listed. Register your interest through the programme page.",
+      "next_date": null,
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.healthxchange.sg/child-trauma-network/current-programmes/tfcbt",
+      "checked": "2026-12-03",
+      "fees": [],
+      "fees_note": "Fees are not listed on the programme page.",
+      "accreditation": [],
+      "grants": []
+    },
+    {
+      "id": "redefine-wellness-hypnotherapy",
+      "title": "Integrated Clinical Hypnotherapy Certification (Levels 1 to 4)",
+      "provider": "Redefine Wellness",
+      "provider_type": "specialist",
+      "summary": "Foundation-to-advanced training for counsellors and wellness practitioners. Level 2 requires Level 1 and introduces several hypnotic methods, including Ericksonian hypnosis, alongside Emotional Freedom and Emotional Management techniques and neuro-linguistic programming (NLP). This is a private hypnotherapy certification, not a qualification awarded by SAC, SPS or SASW. Check with your professional body before counting it toward registration or CPD.",
+      "approaches": ["hypnotherapy"],
+      "professions": ["counsellors", "practitioners"],
+      "level": "qualification",
+      "format": "in-person",
+      "duration": "Level 1: 2 days; Levels 2–3: 5 days each; Level 4: 6 days for the listed run",
+      "next_run": "Level 3: 9–13 December 2026 and 11–15 October 2027. Level 4: 9–14 March 2027. Level 1: 6–7 May or 22–23 July 2027. Level 2: 26–30 July 2027.",
+      "next_date": "2026-12-09",
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://redefinewellness.asia/integrated-clinical-hypnotherapy/",
+      "checked": "2026-12-03",
+      "fees": [],
+      "fees_note": "Past fees: Level 2 S$1,250; Level 4 S$1,500. Confirm current pricing with the provider.",
+      "accreditation": [],
+      "grants": []
+    },
+    {
+      "id": "sch-icchp-clinical-hypnotherapy",
+      "title": "Practitioner Certificate / Diploma in Clinical Hypnosis and Hypnotherapy",
+      "provider": "School of Clinical Hypnosis, Singapore, with ICCHP (UK)",
+      "provider_type": "specialist",
+      "summary": "A part-time pathway from the foundational Practitioner Certificate to the advanced Practitioner Diploma, open to beginners and experienced practitioners. It combines online theory, in-person workshops in Singapore and supervised practice. The school lists ICIP/NCIP Level 6 accreditation for the diploma. This private accreditation does not establish SAC, SPS or SASW recognition. Check with your professional body before counting it toward registration or CPD.",
+      "approaches": ["hypnotherapy"],
+      "professions": ["practitioners"],
+      "level": "qualification",
+      "format": "blended",
+      "duration": "Part-time; 10 practical days or equivalent, plus online study and supervised practice",
+      "next_run": "Weekend Practitioner Certificate training starts 9 January 2027 in Singapore. Enquire about availability and diploma dates.",
+      "next_date": "2027-01-09",
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.learnhypnosis.sg/training-programmes",
+      "checked": "2026-12-03",
+      "fees": [
+        { "label": "Practitioner Certificate (Saturday workshops)", "amount": "S$3,750" },
+        { "label": "Certificate and Diploma pathway", "amount": "S$6,950" }
+      ],
+      "fees_note": "Confirm rates and payment options with the school.",
+      "accreditation": [],
+      "grants": []
+    },
+    {
       "id": "sasw-trauma-informed",
       "title": "Working Effectively with Traumatised Clients and Families: A Trauma-Informed Care Approach",
       "provider": "Singapore Association of Social Workers (SASW)",
       "provider_type": "professional-body",
-      "summary": "Trauma-informed care for frontline helpers, including counsellors, social workers, psychotherapists and students.",
+      "summary": "An experiential course for counsellors, social workers, psychotherapists, students and pastoral workers. Practise screening and assessment for trauma histories, adapting case management to clients’ needs, and mindfulness and body-based exercises. The course also covers vicarious trauma, compassion fatigue, secondary traumatic stress, burnout, and post-traumatic and vicarious growth.",
       "approaches": [
         "trauma",
         "family"
@@ -1578,10 +1696,10 @@
         "counsellors",
         "practitioners"
       ],
-      "level": "intermediate",
+      "level": "foundation",
       "format": "in-person",
       "duration": "2 days",
-      "next_run": "13 & 20 Jan 2027 (register by 1 Jan 2027)",
+      "next_run": "13 and 20 January 2027 in Clementi. Registration is first-come, first-served.",
       "next_date": "2027-01-13",
       "funding": [
         "pcg",
@@ -1589,10 +1707,14 @@
       ],
       "cpd": "",
       "course_code": "",
-      "url": "https://sasw.org.sg/training-programmes/",
-      "checked": "2026-11-28",
-      "fees": [],
-      "fees_note": "SASW lists fees on each course page. Check the page for this run.",
+      "url": "https://sasw.org.sg/programme/working-effectively-with-traumatised-clients-and-families-a-trauma-informed-care-approach-4/",
+      "checked": "2026-12-03",
+      "fees": [
+        { "label": "Employer / Self-Sponsored", "amount": "$990" },
+        { "label": "After approved PCG claim", "amount": "$693" },
+        { "label": "SASW Member", "amount": "$900" }
+      ],
+      "fees_note": "",
       "accreditation": [],
       "grants": [
         {
