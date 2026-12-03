@@ -1,4 +1,4 @@
-// Training directory: loads /training/courses.json and lets people search and filter it.
+// Training directory: loads the live catalogue and lets people search and filter it.
 // The pure functions (filterCourses, sortCourses, card) run in tests too, so keep them free of DOM access.
 (function (root) {
   "use strict";
@@ -59,7 +59,8 @@
     if (c.source === "tms") return tmsCard(c, tax, today);
     const lab = (list, id) => (list.find(x => x.id === id) || {}).label || id;
     const soon = isUpcoming(c, today) && daysUntil(c.next_date, today) <= 45;
-    const facts = [lab(tax.levels, c.level), lab(tax.formats, c.format), c.duration, c.cpd].filter(Boolean);
+    const audience = c.professions.map(p => lab(tax.professions, p).toLowerCase()).join(", ");
+    const facts = [lab(tax.levels, c.level), lab(tax.formats, c.format), c.duration, c.cpd, audience && `For ${audience}`].filter(Boolean);
     const accred = (c.accreditation || []).length
       ? `<ul class="accred" aria-label="Accreditation and recognition">${c.accreditation.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : "";
     const recognition = isHttps(c.recognition_url)
@@ -77,7 +78,7 @@
       <p>${esc(c.summary)}</p>
       ${accred}${recognition}
       <p class="next${soon ? " soon" : ""}"><strong>Next run:</strong> ${esc(c.next_run)}</p>
-      <div class="facts">${facts.map(x => `<span>${esc(x)}</span>`).join("")}<span>For ${esc(c.professions.map(p => lab(tax.professions, p).toLowerCase()).join(", "))}</span></div>
+      ${facts.length ? `<div class="facts">${facts.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
       <div class="money">${fees}${feeNote}${grants}</div>
       <div class="actions">${c.course_code ? `<span class="code">Course code ${esc(c.course_code)}</span>` : "<span></span>"}${link}</div>
     </article>`;
@@ -206,7 +207,8 @@
     const upcoming = list.filter(c => isUpcoming(c, TODAY)).length;
     const priced = list.filter(c => (c.fees || []).length).length;
     const fromTms = TMS_COUNT ? ` · ${TMS_COUNT} from SSI's Training Management System` : "";
-    $("#boardMeta").textContent = `${list.length} of ${ALL.length} courses · ${upcoming} with a confirmed upcoming run · ${priced} with published fees${fromTms} · checked ${fmtDate(CURATED.reduce((d, c) => c.checked > d ? c.checked : d, "0000-00-00"))}`;
+    const checked = CURATED.reduce((date, course) => course.checked > date ? course.checked : date, "");
+    $("#boardMeta").textContent = `${list.length} of ${ALL.length} courses · ${upcoming} with a confirmed upcoming run · ${priced} with published fees${fromTms}${checked ? ` · checked ${fmtDate(checked)}` : ""}`;
     $("#courseList").innerHTML = list.length
       ? list.slice(0, shown).map(c => card(c, TAX, TODAY)).join("")
       : `<div class="panel empty"><p><strong>No courses match those filters.</strong> Try removing one, or see the training calendars below for new runs.</p></div>`;
@@ -253,7 +255,7 @@
   async function start() {
     const tmsLoad = root.SGSSTmsCourses.loadTms();
     try {
-      const r = await fetch("/training/courses.json", { headers: { Accept: "application/json" } });
+      const r = await fetch("/api/training/courses", { headers: { Accept: "application/json" } });
       if (!r.ok) throw new Error(String(r.status));
       const d = await r.json();
       TAX = d.taxonomy;

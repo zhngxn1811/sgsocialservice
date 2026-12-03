@@ -76,7 +76,7 @@ const post = (body: unknown, load?: () => Promise<any>) => makeHandler(load)(new
 test('streams long answers and keeps going past each chunk limit', async () => {
   replies = [{ text: 'Start here. '.repeat(400), stop: 'max_tokens' }, { text: 'Next steps.', stop: 'end_turn' }];
   calls = [];
-  const res = await post(user('Counsellor wanting CBT, self-sponsored, 42'));
+  const res = await post(user('Counsellor wanting CBT, self-sponsored, 42'), async () => CATALOGUE.courses);
   assert.equal(res.headers.get('content-type'), 'text/plain; charset=utf-8');
   assert.equal(await res.text(), 'Start here. '.repeat(400) + 'Next steps.');
   assert.equal(calls.length, 2);
