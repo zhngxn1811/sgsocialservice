@@ -3,6 +3,7 @@
 // Checks run every morning (training-link-check-scheduled) or on demand from the admin page.
 import type { Config } from "@netlify/functions";
 import { REPORT_KEY, ssiWithoutTms, store, type LinkReport } from "../lib/training-links.mjs";
+import { directoryCourses } from "../lib/training-directory.mjs";
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), {
   status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
@@ -13,8 +14,14 @@ export default async (req: Request) => {
   if (!key || req.headers.get("x-admin-key") !== key) return json(401, { error: "Wrong admin key." });
   if (req.method !== "GET") return json(405, { error: "Method not allowed" });
   try {
-    const report = await store().get(REPORT_KEY, { type: "json" }) as LinkReport | null;
-    return json(200, { report, ssi_without_tms: ssiWithoutTms() });
+    const [report, { courses }] = await Promise.all([
+      store().get(REPORT_KEY, { type: "json" }) as Promise<LinkReport | null>, directoryCourses(),
+    ]);
+    const ids = new Set(courses.map(course => course.id));
+    return json(200, {
+      report: report && { ...report, results: report.results.filter(result => result.kind === "calendar" || ids.has(result.key)) },
+      ssi_without_tms: ssiWithoutTms({ courses }),
+    });
   } catch {
     return json(500, { error: "Couldn't load the link report. Try again in a moment." });
   }

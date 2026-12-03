@@ -1,6 +1,26 @@
 import { boolean, check, date, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
+export const trainingCourses = pgTable('training_courses', {
+  id: text('id').primaryKey(),
+  created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+  status: text('status').notNull().default('pending'),
+  title: text('title').notNull(),
+  provider: text('provider').notNull(),
+  url: text('url').notNull(),
+  description: text('description').notNull(),
+  dates: text('dates').notNull().default(''),
+  fees: text('fees').notNull().default(''),
+  email: text('email'),
+  published_on: date('published_on', { mode: 'string' }),
+}, table => [
+  check('training_courses_status', sql`${table.status} in ('pending', 'published', 'rejected')`),
+]);
+
+export const hiddenTrainingCourses = pgTable('hidden_training_courses', {
+  id: text('id').primaryKey(),
+});
+
 export const submissions = pgTable('submissions', {
   id: text('id').primaryKey(),
   created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().defaultNow(),

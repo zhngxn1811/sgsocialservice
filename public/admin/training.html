@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Training links · SG Social Services admin</title>
+<title>Training courses · SG Social Services admin</title>
 <style>
 :root{--bg:#F4F6F4;--surface:#fff;--ink:#18262B;--muted:#5A6A6E;--line:#D9E0DD;--accent:#B8322A;--teal:#1D6A66;--teal-soft:#E2EFED;--warn-soft:#FBEAE7;--amber:#8A5A00;--amber-soft:#FBF1DC}
 *{box-sizing:border-box}
@@ -12,7 +12,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans
 .wrap{max-width:1150px;margin:0 auto;padding:24px 16px}
 h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;margin:28px 0 8px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-input,select,button{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+input,select,button,textarea{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
 button{cursor:pointer;font-weight:600}
 button:disabled{opacity:.55;cursor:default}
 button.primary{background:var(--teal);border-color:var(--teal);color:var(--bg)}
@@ -33,13 +33,19 @@ td a{overflow-wrap:anywhere}
 summary{cursor:pointer;color:var(--teal);font-weight:600;margin:20px 0 8px}
 #msg,#checkMsg{font-weight:600}
 .err{color:var(--accent)}.ok{color:var(--teal)}
+.course-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;padding:14px;margin:0 0 16px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.course-form label{display:grid;gap:4px;font-weight:600}.course-form input,.course-form textarea{min-width:0;width:100%;font-weight:400}
+.course-form .wide{grid-column:1/-1}.course-form div.wide{display:flex;align-items:center;gap:8px}
+.course-detail{max-width:60ch;white-space:pre-wrap;overflow-wrap:anywhere}.course-actions{white-space:nowrap}.course-actions button{margin:0 4px 4px 0}
+#listings{max-height:36rem;overflow:auto}#listings thead{position:sticky;top:0;background:var(--surface)}
+#trainingLinks{margin-top:36px;border-top:1px solid var(--line)}
 </style>
 <link rel="stylesheet" href="/theme.css">
 <script src="/theme.js"></script>
 </head>
 <body>
 <div class="wrap">
-  <h1>Training directory links</h1>
+  <h1>Training courses</h1>
   <p class="muted"><a href="/admin">Submissions</a> · <a href="/admin/jobs">Jobs board</a> · <a href="/training/">Training directory</a></p>
   <form class="row" id="login">
     <input id="key" type="password" placeholder="Admin key" autocomplete="current-password" aria-label="Admin key">
@@ -47,7 +53,46 @@ summary{cursor:pointer;color:var(--teal);font-weight:600;margin:20px 0 8px}
     <span id="msg" role="status"></span>
   </form>
 
-  <p class="muted">Every morning from 6:30am Singapore time, the checker opens each course page and training calendar link on <a href="/training/">/training/</a>. SSI course pages on the Training Management System (TMS) always load, so for those it asks the TMS whether the course is still published. Fix links in <code>public/training/courses.json</code>.</p>
+  <p id="coursesStatus" role="status" class="muted">Enter your admin key to manage courses.</p>
+  <section id="courseManagement" hidden>
+    <h2 id="submissionsTitle">Course submissions</h2>
+    <p class="muted">Review suggestions from the public form before publishing. The submitter’s email stays private; check that the course description contains only public details.</p>
+    <div class="row">
+      <label for="submissionFilter">Show</label>
+      <select id="submissionFilter"><option value="pending">Pending review</option><option value="published">Published</option><option value="rejected">Rejected</option><option value="all">All submissions</option></select>
+      <button type="button" id="refreshCourses">Refresh courses</button>
+    </div>
+    <div class="tablewrap"><table aria-labelledby="submissionsTitle">
+      <thead><tr><th>Course</th><th>Submitted (SGT)</th><th>Status / action</th></tr></thead>
+      <tbody id="courseSubmissions"></tbody>
+    </table></div>
+
+    <h2 id="listingsTitle">Directory listings</h2>
+    <p class="muted">Add a course directly, or remove an existing listing from public view. Removed listings can be restored.</p>
+    <details id="addCoursePanel">
+      <summary>Add a listing</summary>
+      <form id="addCourse" class="course-form" aria-labelledby="listingsTitle">
+        <label>Course title<input name="title" required maxlength="200"></label>
+        <label>Training provider<input name="provider" required maxlength="200"></label>
+        <label class="wide">Official course link<input type="url" name="url" required maxlength="600" pattern="https://.+" placeholder="https://…"></label>
+        <label>Dates or intake (optional)<input name="dates" maxlength="150"></label>
+        <label>Fees and funding (optional)<input name="fees" maxlength="200"></label>
+        <label class="wide">Public course description<textarea name="description" required maxlength="2500" rows="4"></textarea></label>
+        <div class="wide"><button class="primary" type="submit">Add listing</button></div>
+      </form>
+    </details>
+    <div class="row"><label for="listingSearch">Find a listing</label><input type="search" id="listingSearch" placeholder="Course or provider"><span id="listingCount" class="muted" role="status"></span></div>
+    <p class="muted" id="tmsNotice" hidden>SSI’s automatic catalogue is unavailable. Refresh to try again.</p>
+    <div class="tablewrap" id="listings" tabindex="0" role="region" aria-labelledby="listingsTitle"><table aria-labelledby="listingsTitle">
+      <thead><tr><th>Course</th><th>Visibility / action</th></tr></thead>
+      <tbody id="courseListings"></tbody>
+    </table></div>
+    <p id="actionStatus" role="status"></p>
+  </section>
+
+  <section id="trainingLinks" aria-labelledby="linkTitle">
+  <h2 id="linkTitle">Training link health</h2>
+  <p class="muted">Every morning from 6:30am Singapore time, the checker opens course pages and training calendar links from <a href="/training/">/training/</a>. For SSI course pages, it asks the Training Management System (TMS) whether the course is still published.</p>
   <div class="row"><button type="button" id="checkNow" disabled>Check all links now</button><span id="checkMsg" role="status"></span></div>
   <div class="stats" id="stats" hidden></div>
   <p class="muted" id="checkedAt"></p>
@@ -80,6 +125,7 @@ summary{cursor:pointer;color:var(--teal);font-weight:600;margin:20px 0 8px}
       <tbody id="okRows"></tbody>
     </table></div>
   </details>
+  </section>
 </div>
 <script>
 const $=s=>document.querySelector(s);
@@ -95,6 +141,93 @@ const safe=u=>/^https:\/\//.test(String(u||""));
 const link=u=>safe(u)?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`:esc(u);
 const label=r=>`<strong>${esc(r.title)}</strong><div class="muted">${esc(r.kind==="calendar"?"Training calendar":r.provider)}${r.tms?" · TMS":""}</div>`;
 const problemRow=r=>`<tr><td>${label(r)}</td><td>${link(r.url)}</td><td><span class="pill ${esc(r.state)}">${esc(r.detail)}</span></td><td class="muted">${esc(fmt(r.failing_since))}</td></tr>`;
+const courseApi="/api/admin/training-courses";
+const actionButton=(action,id,text)=>`<button type="button" data-action="${action}" data-id="${esc(id)}">${text}</button>`;
+let courseData=null, courseLoad=0, saving=false;
+
+function renderSubmissions(){
+  if(!courseData)return;
+  const status=$("#submissionFilter").value;
+  const submissions=courseData.submissions;
+  const rows=submissions.filter(course=>status==="all"||course.status===status);
+  $("#submissionsTitle").textContent=`Course submissions (${submissions.filter(course=>course.status==="pending").length} pending)`;
+  $("#courseSubmissions").innerHTML=rows.map(course=>`<tr><td><strong>${esc(course.title)}</strong><div class="muted">${esc(course.provider)}</div>${link(course.url)}<p class="course-detail">${esc(course.description)}</p>
+    ${course.dates?`<div><strong>Dates:</strong> ${esc(course.dates)}</div>`:""}${course.fees?`<div><strong>Fees:</strong> ${esc(course.fees)}</div>`:""}</td>
+    <td>${esc(fmt(course.created_at))}<div class="muted">${esc(course.email)}</div></td>
+    <td class="course-actions">${course.status==="pending"?actionButton("publish",course.id,"Publish")+actionButton("reject",course.id,"Reject"):esc(course.status==="published"?"Published":"Rejected")}</td></tr>`).join("")||empty(3,"No submissions match this status.");
+}
+
+function renderListings(){
+  if(!courseData)return;
+  const query=$("#listingSearch").value.trim().toLowerCase();
+  const listings=courseData.listings.filter(course=>`${course.title} ${course.provider}`.toLowerCase().includes(query));
+  $("#listingCount").textContent=`${listings.length} of ${courseData.listings.length} listings`;
+  $("#tmsNotice").hidden=courseData.tmsAvailable;
+  $("#courseListings").innerHTML=listings.map(course=>`<tr><td><strong>${esc(course.title)}</strong><div class="muted">${esc(course.provider)}</div>${link(course.url)}</td>
+    <td class="course-actions"><div class="muted">${course.hidden?"Removed":"Visible"}</div>${course.hidden?actionButton("restore",course.id,"Restore"):actionButton("remove",course.id,"Remove")}</td></tr>`).join("")||empty(2,"No listings match your search.");
+}
+
+async function loadCourses(){
+  const attempt=++courseLoad;
+  say($("#coursesStatus"),"Loading courses…","muted");
+  try{
+    const response=await fetch(courseApi,{headers:headers()});
+    const body=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(body.error||"Couldn't load courses.");
+    if(attempt!==courseLoad)return;
+    courseData=body;
+    renderSubmissions();renderListings();
+    $("#courseManagement").hidden=false;
+    say($("#coursesStatus"),"");
+  }catch(error){
+    if(attempt!==courseLoad)return;
+    say($("#coursesStatus"),error instanceof TypeError?"Couldn't connect. Try again.":error.message,"err");
+  }
+}
+
+async function saveCourse(payload,button){
+  if(saving)return false;
+  const key=$("#key").value;
+  saving=true;button.disabled=true;
+  say($("#actionStatus"),"Saving…","muted");
+  try{
+    const response=await fetch(courseApi,{method:"POST",headers:{...headers(),"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const body=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(body.error||"Couldn't save the change.");
+    if($("#key").value!==key)return true;
+    const message={add:"Listing added.",publish:"Submission published.",reject:"Submission rejected.",remove:"Listing removed from public view.",restore:"Listing restored."};
+    say($("#actionStatus"),message[payload.action],"ok");
+    await loadCourses();
+    return true;
+  }catch(error){
+    say($("#actionStatus"),error instanceof TypeError?"Couldn't connect. Try again.":error.message,"err");
+    return false;
+  }finally{saving=false;button.disabled=false;}
+}
+
+$("#submissionFilter").addEventListener("change",renderSubmissions);
+$("#listingSearch").addEventListener("input",renderListings);
+$("#refreshCourses").addEventListener("click",loadCourses);
+$("#courseManagement").addEventListener("click",event=>{
+  const button=event.target.closest("button[data-action]");
+  if(!button)return;
+  const {action,id}=button.dataset;
+  if(action==="remove"&&!window.confirm("Remove this listing from the public directory? You can restore it later."))return;
+  if(action==="reject"&&!window.confirm("Reject this course submission? It won't be published."))return;
+  saveCourse({action,id},button);
+});
+$("#addCourse").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  if(await saveCourse({action:"add",...Object.fromEntries(new FormData(form))},event.submitter||form.querySelector("button"))){
+    form.reset();$("#addCoursePanel").open=false;
+  }
+});
+$("#key").addEventListener("input",()=>{
+  courseLoad++;courseData=null;$("#courseManagement").hidden=true;
+  $("#courseSubmissions").replaceChildren();$("#courseListings").replaceChildren();
+  say($("#actionStatus"),"");say($("#coursesStatus"),"Enter your admin key to manage courses.","muted");
+});
 
 function render(body){
   const report=body.report, ssi=body.ssi_without_tms||[];
@@ -142,7 +275,7 @@ async function load(quiet){
   }
 }
 
-$("#login").addEventListener("submit",e=>{e.preventDefault();load();});
+$("#login").addEventListener("submit",e=>{e.preventDefault();load();loadCourses();});
 $("#checkNow").addEventListener("click",async e=>{
   const button=e.currentTarget, before=lastChecked;
   button.disabled=true;
@@ -164,7 +297,7 @@ $("#checkNow").addEventListener("click",async e=>{
     button.disabled=!loaded;
   }
 });
-if($("#key").value)load();
+if($("#key").value){load();loadCourses();}
 </script>
 </body>
 </html>
