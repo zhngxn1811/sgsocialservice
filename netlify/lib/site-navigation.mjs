@@ -12,8 +12,8 @@ export function navigation(path) {
   const location = path.replace(/\/index\.html$/, "/").replace(/\.html$/, "").replace(/\/$/, "") || "/";
   return `<header class="platform-header"><div class="platform-nav-inner">
     <a class="platform-brand" href="/" aria-label="SG Social Services home">
-      <img class="logo-light" src="/brand/sgss-logo-light.webp" width="900" height="109" alt="SG Social Services">
-      <img class="logo-dark" src="/brand/sgss-logo-dark.webp" width="900" height="145" alt="SG Social Services">
+      <img class="logo-light" src="/brand/sgss-logo-light.webp" width="1110" height="216" alt="SG Social Services">
+      <img class="logo-dark" src="/brand/sgss-logo-dark.webp" width="1110" height="216" alt="SG Social Services">
     </a>
     <button class="platform-menu-toggle" type="button" aria-expanded="false" aria-controls="platform-nav" hidden>
       <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">

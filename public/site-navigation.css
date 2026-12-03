@@ -1,7 +1,7 @@
 .platform-header{background:var(--surface,#fff);border-bottom:1px solid var(--line,#d9e0dd);color:var(--ink,#18262b);font:600 15px/1.35 var(--body,system-ui,sans-serif)}
 .platform-header,.platform-header *{box-sizing:border-box}
 .platform-nav-inner{max-width:1120px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:4px 20px;flex-wrap:wrap}
-.platform-brand{display:grid;align-items:center;width:clamp(212px,27vw,292px);aspect-ratio:900/145;max-width:100%;flex:none}
+.platform-brand{display:grid;align-items:center;width:clamp(212px,27vw,292px);aspect-ratio:1110/216;max-width:100%;flex:none}
 .platform-brand img{display:block;width:100%;height:auto}
 .platform-brand .logo-dark,.platform-header .theme-sun{display:none}
 :root[data-theme="dark"] .platform-brand .logo-light,:root[data-theme="dark"] .platform-header .theme-moon{display:none}
