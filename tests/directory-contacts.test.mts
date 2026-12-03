@@ -79,6 +79,18 @@ test('presents office and hotline schedules as contact modes without telephone l
   assert.ok(!html.includes('<dt>Also</dt>'));
 });
 
+test('lists SilverConnect under Seniors & caregivers with linked contact details', () => {
+  const { services } = JSON.parse(readFileSync(new URL('../public/services.json', import.meta.url), 'utf8'));
+  const silverconnect = services.find((service: any) => service.id === 'silverconnect');
+  assert.ok(silverconnect.cats.includes('seniors'));
+  const html = card(silverconnect);
+  assert.match(html, /Eldercare – Home Care &amp; Caregiver Support/);
+  assert.match(html, /href="tel:80263755">8026 3755/);
+  assert.match(html, /href="mailto:enquiry@silverconnect\.sg"/);
+  assert.match(html, /href="https:\/\/www\.silverconnect\.sg\/"/);
+  assert.match(html, /For emergencies in Singapore, call 995/);
+});
+
 test('includes all 24 supplied Social Service Offices with 22 map-linked addresses and two remote offices', () => {
   const { services, categories } = JSON.parse(readFileSync(new URL('../public/services.json', import.meta.url), 'utf8'));
   assert.equal(categories.find((c: any) => c.id === 'msf-sso')?.label, 'MSF Social Service Offices');
