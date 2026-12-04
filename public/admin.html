@@ -36,9 +36,26 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
   <form class="row" id="login">
     <input id="key" type="password" placeholder="Admin key" autocomplete="current-password" aria-label="Admin key">
     <button class="primary">Load</button>
-    <select id="filter" aria-label="Filter"><option value="new">New</option><option value="all">All</option><option value="done">Done</option><option value="rejected">Rejected</option></select>
-    <span id="msg"></span>
+    <select id="filter" aria-label="Submission status"><option value="all">All statuses</option><option value="new">New</option><option value="done">Done</option><option value="rejected">Rejected</option></select>
+    <span id="msg" role="status"></span>
   </form>
+  <div class="row">
+    <label for="sort">Sort by</label>
+    <select id="sort" aria-describedby="sort-help">
+      <option value="">Newest first (all submission types)</option>
+      <optgroup label="Recommend a service">
+        <option value="name">Service or programme name</option>
+        <option value="org">Organisation</option>
+        <option value="category">Best fits under</option>
+        <option value="phone">Phone / hotline</option>
+        <option value="web">Website</option>
+        <option value="sms_whatsapp">SMS/WhatsApp</option>
+        <option value="email">Email Address</option>
+        <option value="details">Why is it helpful? Who is it for?</option>
+      </optgroup>
+    </select>
+    <span class="muted" id="sort-help">Choosing a field shows only recommendations, with filled entries first and newest first within each group.</span>
+  </div>
   <div class="tablewrap"><table>
     <thead><tr><th>Date</th><th>Type</th><th>Service</th><th>Details</th><th>From</th><th>Status</th></tr></thead>
     <tbody id="rows"><tr><td colspan="6" class="muted">Enter your admin key to load submissions.</td></tr></tbody>
@@ -48,7 +65,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 <script>
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let data=[];
+let data=null;
 try{$("#key").value=sessionStorage.getItem("ssk")||""}catch{}
 async function load(){
   $("#msg").textContent="";
@@ -57,20 +74,28 @@ async function load(){
   try{sessionStorage.setItem("ssk",$("#key").value)}catch{}
   data=await r.json();render();
 }
+function isFilled(submission, field){
+  const value=String(submission[field]??"").trim();
+  return Boolean(value)&&!(field==="web"&&/^https?:\/\/$/i.test(value));
+}
 function render(){
+  if(!data)return;
   const f=$("#filter").value;
-  const list=data.filter(d=>f==="all"||(d.status||"new")===f);
+  const field=$("#sort").value;
+  const list=data.filter(d=>(f==="all"||(d.status||"new")===f)&&(!field||d.kind==="recommend"));
+  if(field)list.sort((left,right)=>Number(isFilled(right,field))-Number(isFilled(left,field)));
   $("#rows").innerHTML=list.length?list.map(d=>`<tr>
     <td>${esc((d.created_at||"").slice(0,10))}</td>
-    <td><span class="pill ${d.kind==="update"?"update":""}">${d.kind==="update"?"Update":"New"}</span></td>
+    <td><span class="pill ${d.kind==="update"?"update":""}">${d.kind==="update"?"Update":"Recommendation"}</span></td>
     <td>${esc(d.name)}${d.org?`<div class="muted">${esc(d.org)}</div>`:""}${d.category?`<div class="muted">${esc(d.category)}</div>`:""}</td>
-    <td>${esc(d.details)}${d.phone?`<div class="muted">Phone: ${esc(d.phone)}</div>`:""}${d.sms_whatsapp?`<div class="muted">SMS/WhatsApp: ${esc(d.sms_whatsapp)}</div>`:""}${d.email?`<div class="muted">Email Address: ${esc(d.email)}</div>`:""}${d.web?`<div class="muted">${esc(d.web)}</div>`:""}</td>
+    <td>${esc(d.details)}${d.phone?`<div class="muted">Phone: ${esc(d.phone)}</div>`:""}${isFilled(d,"web")?`<div class="muted">Website: ${esc(d.web)}</div>`:""}${d.sms_whatsapp?`<div class="muted">SMS/WhatsApp: ${esc(d.sms_whatsapp)}</div>`:""}${d.email?`<div class="muted">Email Address: ${esc(d.email)}</div>`:""}</td>
     <td class="muted">${d.role||d.submitter_email||d.submitter_org_type?`${d.role?`<div>${esc(d.role)}</div>`:""}${d.submitter_org_type?`<div>${esc(d.submitter_org_type)}</div>`:""}${d.submitter_email?`<div>${esc(d.submitter_email)}</div>`:""}`:"—"}</td>
     <td><select data-id="${esc(d.id)}">${["new","done","rejected"].map(s=>`<option ${s===(d.status||"new")?"selected":""}>${s}</option>`).join("")}</select></td>
-  </tr>`).join(""):`<tr><td colspan="6" class="muted">Nothing here.</td></tr>`;
+  </tr>`).join(""):`<tr><td colspan="6" class="muted">${field?"No recommendations match this status.":"No submissions match this status."}</td></tr>`;
 }
 $("#login").addEventListener("submit",e=>{e.preventDefault();load();});
 $("#filter").addEventListener("change",render);
+$("#sort").addEventListener("change",render);
 $("#rows").addEventListener("change",async e=>{
   const sel=e.target.closest("select[data-id]");if(!sel)return;
   const r=await fetch("/api/submissions/"+encodeURIComponent(sel.dataset.id),{method:"PATCH",headers:{"Content-Type":"application/json","x-admin-key":$("#key").value},body:JSON.stringify({status:sel.value})});
