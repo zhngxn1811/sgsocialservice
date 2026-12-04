@@ -47,6 +47,12 @@ test('the homepage service link opens the exact listing and allows a new search'
   assert.equal(get('#grid').innerHTML.match(/<article class="card/g)?.length, 6);
 });
 
+test('search matches phrases spanning description paragraph breaks', () => {
+  const { get, search } = setup();
+  search('care needs, options and budget. carehub');
+  assert.match(get('#grid').innerHTML, /data-report="silverconnect"/);
+});
+
 test('search tracking sends only a broad topic after typing pauses', () => {
   const { search, events, settle } = setup();
   search('family');

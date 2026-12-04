@@ -33,12 +33,16 @@
   }
   function contactRow(contact) {
     const hours = contact.trim().match(/^((?:(?:Office|Hotline)\s+)?(?:operating|opening)\s+hours|Office hours|Hotline hours):\s*(.+)$/i);
+    const booking = contact.trim().match(/^Session booking:\s*(.+)$/i);
     const match = contact.trim().match(/^(WhatsApp(?:\/SMS)?|SMS(?:\/WhatsApp)?|Email|Skype|Website|Address):?\s+(.+)$/i);
     const emergency = contact.trim().match(/^(.+?) SMS:\s*(.+)$/i);
     let label, value, detail;
     if (hours) {
       label = /hotline/i.test(hours[1]) ? 'Hotline operating hours' : /office/i.test(hours[1]) ? 'Office operating hours' : 'Operating hours';
       detail = esc(hours[2]);
+    } else if (booking) {
+      label = 'Session booking';
+      detail = website(booking[1]);
     } else if (match) {
       label = ({ whatsapp: 'WhatsApp', sms: 'SMS', email: 'Email', skype: 'Skype', website: 'Website', address: 'Address', 'whatsapp/sms': 'WhatsApp/SMS', 'sms/whatsapp': 'SMS/WhatsApp' })[match[1].toLowerCase()];
       value = match[2];
@@ -58,13 +62,16 @@
   }
 
   function card(s) {
+    const description = (s.desc || '').trim().split(/\r?\n[^\S\r\n]*\r?\n/)
+      .map(paragraph => paragraph.trim()).filter(Boolean)
+      .map(paragraph => `<p>${esc(paragraph).replace(/\r?\n/g, '<br>')}</p>`).join('');
     const tags = (s.h24 ? '<span class="tag h24">24 hours</span>' : "") + (s.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("");
     const address = s.address ? `<dt>Address</dt><dd>${mapLink(s.address, s.mapsUrl)}</dd>` : '';
     const contacts = address + (s.other || "").split(/;\s*/).filter(Boolean).map(contactRow).join("");
     const web = s.web ? website(s.web, s.web.replace(/^https?:\/\//, "")) : "";
     const webLinks = [web, ...(s.links || []).map(link => website(link.url, link.label))].filter(Boolean).join('<br>');
     return `<article class="card${s.cats.includes("crisis") ? " crisis-card" : ""}">
-    <h3>${esc(s.name)}</h3><p class="org">${esc(s.org)}</p>${s.desc ? `<p>${esc(s.desc)}</p>` : ''}<div class="tags">${tags}</div>
+    <h3>${esc(s.name)}</h3><p class="org">${esc(s.org)}</p>${description}<div class="tags">${tags}</div>
     <dl class="contact">${s.phone ? `<dt>Call</dt><dd class="mono">${numbers(s.phone, 'Call')}</dd>` : ""}${contacts}${webLinks ? `<dt>Website</dt><dd>${webLinks}</dd>` : ''}</dl>
     <div class="foot"><span></span><button class="linkbtn" type="button" data-report="${esc(s.id)}">Report an update</button></div></article>`;
   }
