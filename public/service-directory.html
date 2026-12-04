@@ -161,8 +161,8 @@ function renderCats(){
   $("#cats").innerHTML=SGSSRender.chips(CATS,S,active);
 }
 function renderGrid(){
-  const q=$("#q").value.trim().toLowerCase();
-  const list=S.filter(s=>(!linkedService||s.id===linkedService)&&(active==="all"||s.cats.includes(active))&&(!q||[s.name,s.org,s.desc,s.address,s.other,...(s.tags||[])].join(" ").toLowerCase().includes(q)));
+  const q=$("#q").value.trim().replace(/\s+/g," ").toLowerCase();
+  const list=S.filter(s=>(!linkedService||s.id===linkedService)&&(active==="all"||s.cats.includes(active))&&(!q||[s.name,s.org,s.desc,s.address,s.other,...(s.tags||[])].join(" ").replace(/\s+/g," ").toLowerCase().includes(q)));
   matchingCount=list.length;
   const pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
   page=Math.min(page,pages);

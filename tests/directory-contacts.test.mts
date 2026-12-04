@@ -6,6 +6,24 @@ import { runInNewContext } from 'node:vm';
 const { card } = runInNewContext(`${readFileSync(new URL('../public/render.js', import.meta.url), 'utf8')}\nSGSSRender`, { URL });
 const render = (fields: object) => card({ id: 'test', name: 'Support', org: 'Service', desc: '', cats: [], ...fields });
 
+test('keeps description paragraphs and line breaks while escaping text', () => {
+  const html = render({ desc: 'First <script>\r\nSecond line\r\n  \r\nNext & final paragraph' });
+  assert.match(html, /<p>First &lt;script&gt;<br>Second line<\/p><p>Next &amp; final paragraph<\/p>/);
+  assert.doesNotMatch(html, /<script>|<p><\/p>/);
+  assert.match(render({ desc: 'Short description' }), /<p>Short description<\/p>/);
+});
+
+test('keeps Chicken Counselling copy in order with separate booking and address links', () => {
+  const { services } = JSON.parse(readFileSync(new URL('../public/services.json', import.meta.url), 'utf8'));
+  const listing = services.find((service: { id: string }) => service.id === 'chicken-counselling-depth-oriented-psychotherapy');
+  assert.deepEqual(listing.cats, ['mental', 'private-practice']);
+  const html = card(listing);
+  assert.equal(html.match(/<p>/g)?.length, 5);
+  assert.match(html, /<p>Operating hours: Saturday 10:15am-6:45pm, online and in-person<br>Practitioners and clients may self-refer via the booking link below\. Email for any enquiries\.<\/p>/);
+  assert.match(html, /<dt>Session booking<\/dt><dd><a href="https:\/\/calendar\.app\.google\/6MwYPg1q3t83mWBJ9"[^>]*>[^<]+<\/a><\/dd><dt>Address<\/dt><dd><a href="https:\/\/www\.google\.com\/maps\/[^>]+>The Counselling Collective, 317 Outram Road, #02-01, Concorde Shopping Centre, Singapore 169075<\/a>/);
+  assert.doesNotMatch(render({ other: 'Session booking: javascript:alert(1)' }), /href=/);
+});
+
 test('links separate emergency numbers and preserves phone formatting', () => {
   const html = render({ phone: '995 / 999; +65 6123 4567' });
   assert.match(html, /href="tel:995">995<\/a> \/ <a href="tel:999">999/);

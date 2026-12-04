@@ -117,6 +117,8 @@ Follow the prompts to create a new site, then add the two environment variables 
 }
 ```
 
+In `desc`, use `\n\n` between paragraphs and `\n` for a line break within a paragraph. Keep short descriptions in one paragraph and group longer descriptions by topic, such as support offered, eligibility and referrals. For a direct appointment link, add `Session booking: https://...` to the semicolon-separated `other` field.
+
 Category ids are `crisis`, `mental`, `addictions`, `substance`, `trauma`, `violence`, `financial`, `family`, `youth`, `seniors`, `disability`, `migrant` and `legal`.
 
 ## Costs
