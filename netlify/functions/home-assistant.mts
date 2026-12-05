@@ -3,9 +3,11 @@ import type { Config } from "@netlify/functions";
 import { lt, sql } from "drizzle-orm";
 import { getDb } from "../../db/index.js";
 import { usageDaily } from "../../db/schema.js";
-import { contextForJobs, DIRECTORY_CONTEXT, INSTRUCTIONS, resolveAnswer, validateHistory, validatePrompt } from "../lib/home-assistant.mjs";
+import { contextForListings, DIRECTORY_CONTEXT, INSTRUCTIONS, resolveAnswer, validateHistory, validatePrompt } from "../lib/home-assistant.mjs";
 import type { PublicJob } from "../lib/jobs.mjs";
 import { loadOpenJobs } from "../lib/open-jobs.mjs";
+import type { Course } from "../lib/training-assistant.mjs";
+import { loadPublishedCourses } from "../lib/training-directory.mjs";
 import { assistantDailyCap, sgDay } from "../lib/usage.mjs";
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), {
@@ -27,7 +29,7 @@ async function reserve(today: string) {
 type Message = { role: "user" | "assistant"; content: string };
 const model = process.env.HUB_CLAUDE_MODEL || process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
 
-async function recommend(prompt: string, jobsContext: string, signal: AbortSignal, history: Message[]): Promise<unknown> {
+async function recommend(prompt: string, listingsContext: string, signal: AbortSignal, history: Message[]): Promise<unknown> {
   const client = new Anthropic({ maxRetries: 0, timeout: 25_000 });
   const result = await client.messages.create({
     model,
@@ -35,7 +37,7 @@ async function recommend(prompt: string, jobsContext: string, signal: AbortSigna
     system: [
       { type: "text", text: INSTRUCTIONS },
       { type: "text", text: DIRECTORY_CONTEXT, cache_control: { type: "ephemeral" } },
-      { type: "text", text: jobsContext },
+      { type: "text", text: listingsContext },
     ],
     messages: [...history, { role: "user", content: prompt }],
     tools: [{
@@ -63,7 +65,8 @@ async function recommend(prompt: string, jobsContext: string, signal: AbortSigna
 type Dependencies = {
   reserve: (day: string) => Promise<boolean>;
   loadJobs: (day: string) => Promise<PublicJob[]>;
-  recommend: (prompt: string, jobsContext: string, signal: AbortSignal, history: Message[]) => Promise<unknown>;
+  loadCourses: () => Promise<Course[]>;
+  recommend: (prompt: string, listingsContext: string, signal: AbortSignal, history: Message[]) => Promise<unknown>;
 };
 
 function recordFailure(reference: string, stage: string, error?: unknown) {
@@ -75,7 +78,7 @@ function recordFailure(reference: string, stage: string, error?: unknown) {
 }
 
 export function makeHandler(overrides: Partial<Dependencies> = {}) {
-  const deps = { reserve, loadJobs: loadOpenJobs, recommend, ...overrides };
+  const deps = { reserve, loadJobs: loadOpenJobs, loadCourses: loadPublishedCourses, recommend, ...overrides };
   return async (request: Request) => {
     if (request.method !== "POST") return json(405, { error: "Use POST." });
     let input: unknown;
@@ -99,13 +102,19 @@ export function makeHandler(overrides: Partial<Dependencies> = {}) {
       recordFailure(reference, "usage_database", error);
       return json(503, { error: "The assistant couldn’t check availability just now. Try again in a moment.", reference });
     }
-    const open = await deps.loadJobs(today).catch(error => {
-      recordFailure(reference, "jobs_database", error);
-      return null;
-    });
+    const [open, courses] = await Promise.all([
+      deps.loadJobs(today).catch(error => {
+        recordFailure(reference, "jobs_database", error);
+        return null;
+      }),
+      deps.loadCourses().catch(error => {
+        recordFailure(reference, "training_database", error);
+        return null;
+      }),
+    ]);
     try {
       const search = [checked.prompt, ...conversation.history.map(turn => turn.question)].join("\n");
-      const { context, resources } = contextForJobs(open, search, today);
+      const { context, resources } = contextForListings(open, courses, search, today);
       const result = await deps.recommend(checked.prompt, context, request.signal, history);
       const answer = resolveAnswer(result, resources);
       if (!answer.answer) {

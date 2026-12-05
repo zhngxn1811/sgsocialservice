@@ -2,22 +2,26 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
-import { makeHandler } from '../netlify/functions/home-assistant.mts';
-import { contextForJobs, DIRECTORY_CONTEXT, resolveAnswer, validatePrompt } from '../netlify/lib/home-assistant.mts';
+import { makeHandler as makeHomeHandler } from '../netlify/functions/home-assistant.mts';
+import { contextForListings, DIRECTORY_CONTEXT, resolveAnswer, validatePrompt } from '../netlify/lib/home-assistant.mts';
 import { mapMcfJob, toPublic } from '../netlify/lib/jobs.mts';
+import { CATALOGUE } from '../netlify/lib/training-assistant.mts';
 import { mcf } from './fixtures/mcf.mts';
 
 const question = 'Find counselling referrals, social work jobs and CBT courses.';
 const today = '2026-11-24';
 const job = toPublic(mapMcfJob(mcf())!);
+const makeHandler = (overrides: Parameters<typeof makeHomeHandler>[0]) =>
+  makeHomeHandler({ loadCourses: async () => CATALOGUE.courses, ...overrides });
 const request = (prompt: string = question, history?: unknown) => new Request('https://sgsocialservices.example/api/home-assistant', {
   method: 'POST', body: JSON.stringify({ prompt, history }),
 });
 
 test('the reference data includes services and courses and resolves real resources across all three directories', () => {
-  const { context, resources } = contextForJobs([job], question, today);
+  const { context, resources } = contextForListings([job], CATALOGUE.courses, question, today);
   assert.match(DIRECTORY_CONTEXT, /S1 \| .*\n/);
-  assert.match(DIRECTORY_CONTEXT, /C1 \| .*\n/);
+  assert.match(context, /C1 \| .*\n/);
+  assert.match(context, /Viktor Frankl Institute of Logotherapy/);
   assert.ok(context.includes(job.title));
   const answer = resolveAnswer({ answer: 'Start here.', matches: [
     { ref: 'S1' }, { ref: 'J1', reason: 'The role matches your interests.' }, { ref: 'C1' },
@@ -31,7 +35,7 @@ test('the reference data includes services and courses and resolves real resourc
 });
 
 test('link-only jobs open the filtered board rather than a missing job details page', () => {
-  const { resources } = contextForJobs([{ ...job, external_listing: true }], 'social work jobs', today);
+  const { resources } = contextForListings([{ ...job, external_listing: true }], [], 'social work jobs', today);
   const url = new URL(resources.get('J1')!.href, 'https://sgsocialservices.example');
   assert.equal(url.pathname, '/jobs/');
   assert.equal(url.searchParams.get('q'), job.title);
@@ -39,7 +43,7 @@ test('link-only jobs open the filtered board rather than a missing job details p
 });
 
 test('employer leads link to the existing board card without claiming live vacancies', () => {
-  const { context, resources } = contextForJobs(null, 'Who is hiring?', today);
+  const { context, resources } = contextForListings(null, [], 'Who is hiring?', today);
   assert.match(context, /Today in Singapore: 2026-11-24/);
   assert.match(context, /Employer careers pages \(leads, not verified vacancies\)/);
   const { matches } = resolveAnswer({ matches: [{ ref: 'J1' }, { ref: 'E1' }] }, resources);
@@ -102,7 +106,7 @@ test('the Claude adapter requests structured answers without forcing tool select
 
 test('a busy day blocks model requests and unavailable jobs need not block other matches', async context => {
   const log = context.mock.method(console, 'error', () => {});
-  const capped = makeHandler({ reserve: async () => false, loadJobs: async () => assert.fail('not loaded'), recommend: async () => assert.fail('not forwarded') });
+  const capped = makeHandler({ reserve: async () => false, loadJobs: async () => assert.fail('not loaded'), loadCourses: async () => assert.fail('not loaded'), recommend: async () => assert.fail('not forwarded') });
   assert.equal((await capped(request())).status, 429);
   const degraded = makeHandler({ reserve: async () => true, loadJobs: async () => { throw Error('unavailable'); }, recommend: async (_prompt, context) => {
     assert.match(context, /Jobs source unavailable/);
@@ -112,6 +116,33 @@ test('a busy day blocks model requests and unavailable jobs need not block other
   assert.equal(response.status, 200);
   assert.deepEqual((await response.json()).matches.map((match: { type: string }) => match.type), ['Course']);
   assert.equal(log.mock.calls[0].arguments[1].stage, 'jobs_database');
+});
+
+test('uses the current published course list for both recommendations and links', async () => {
+  const [removed, other] = CATALOGUE.courses;
+  const published = { ...other, id: 'submitted-example', title: 'Published skills workshop' };
+  const handler = makeHandler({ reserve: async () => true, loadJobs: async () => [], loadCourses: async () => [published], recommend: async (_prompt, context) => {
+    assert.ok(context.includes(published.title));
+    assert.ok(!context.includes(removed.title));
+    return { answer: 'Try this workshop.', matches: [{ ref: 'C1' }, { ref: 'C2' }] };
+  } });
+  const response = await handler(request());
+  assert.equal(response.status, 200);
+  const { matches } = await response.json();
+  assert.deepEqual(matches.map((match: { href: string }) => match.href), ['/training/#c-submitted-example']);
+});
+
+test('an unavailable training source leaves services and jobs usable without stale course matches', async context => {
+  const log = context.mock.method(console, 'error', () => {});
+  const handler = makeHandler({ reserve: async () => true, loadJobs: async () => [job], loadCourses: async () => { throw Error('unavailable'); }, recommend: async (_prompt, context) => {
+    assert.match(context, /Training source unavailable/);
+    assert.ok(context.includes(job.title));
+    return { answer: 'Try this role and browse the training page.', matches: [{ ref: 'S1' }, { ref: 'J1' }, { ref: 'C1' }], routes: ['training'] };
+  } });
+  const response = await handler(request());
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).matches.map((match: { type: string }) => match.type), ['Service', 'Job']);
+  assert.equal(log.mock.calls[0].arguments[1].stage, 'training_database');
 });
 
 test('follow-ups forward validated context and redact identifiers from older replies', async () => {

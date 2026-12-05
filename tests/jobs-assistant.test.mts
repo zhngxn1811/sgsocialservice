@@ -73,7 +73,7 @@ test('picks the jobs that fit the conversation first', () => {
 });
 
 test('the prompt makes it a seasoned recruiter that only recommends listed jobs, with links', () => {
-  const s = buildSystem({ jobs: JOBS.slice(0, 2), total: 5, base: 'https://site.sg', today: '2026-11-24' });
+  const s = buildSystem({ jobs: [{ ...JOBS[0], accepts_graduate_diploma: true, seniority: 'senior' }, JOBS[1]], total: 5, base: 'https://site.sg', today: '2026-11-24' });
   assert.match(s, /recruitment consultant with 30 years of experience/);
   assert.match(s, /students, fresh graduates and mid-career switchers/);
   assert.match(s, /Recommend ONLY jobs from the JOBS list/);
@@ -81,6 +81,7 @@ test('the prompt makes it a seasoned recruiter that only recommends listed jobs,
   assert.match(s, /\*\*\[Job title, Employer\]\(job page URL\)\*\*/);
   assert.match(s, /job page: https:\/\/site\.sg\/jobs\/senior-sw \| apply: https:\/\/www\.mycareersfuture\.gov\.sg\/job\/x/);
   assert.match(s, /JOBS \(2 of 5 open roles/);
+  assert.match(s, /graduate diploma accepted per listing \| seniority: senior/);
   assert.match(s, /mindline 1771/);
   assert.match(buildSystem({ jobs: [], total: 0, base: 'https://site.sg', today: '2026-11-24' }), /No open jobs are loaded/);
 });

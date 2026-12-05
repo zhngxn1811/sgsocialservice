@@ -76,12 +76,12 @@ test('cached system prompt includes the current directory with FSC contacts and 
     assert.ok(system.includes(`${category.id}: ${category.label}`), `missing category ${category.id}`);
   }
   assert.ok(system.includes(`Directory last updated: ${directory.updated}\nDIRECTORY:`));
-  const lines = system.split('\nDIRECTORY:\n')[1].split('\n');
+  const lines = system.split('\nDIRECTORY:\n')[1].split(/\n(?=\[[\w-]+\] )/);
   assert.equal(lines.length, directory.services.length);
   for (const service of directory.services) {
     const line = lines.find((line: string) => line.startsWith(`[${service.id}] `));
     assert.ok(line, `missing service ${service.id}`);
-    for (const value of [service.name, service.org, service.desc, service.cats.join(', '),
+    for (const value of [service.name, service.org, ...(service.desc ? [service.desc] : []), service.cats.join(', '),
       `phone: ${service.phone || 'n/a'}`, `website: ${service.web || 'n/a'}`]) {
       assert.ok(line.includes(value), `${service.id}: missing ${value}`);
     }
