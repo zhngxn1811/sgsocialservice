@@ -1,6 +1,6 @@
 {
   "_how_to_use": "Training courses shown on /training/. One entry per course. Summaries are written in our own words from the provider's page. 'fees' lists amounts exactly as the provider publishes them (label + amount, GST as stated in 'fees_note'); leave it empty when the provider doesn't publish fees and say where to find them in 'fees_note'. 'accreditation' lists recognition stated by the provider (CPD hours, registration hours, WSQ, recognised programmes). 'grants' lists each funding scheme with who qualifies, as the provider states it. 'funding' holds the matching filter ids. 'next_date' is the start of the next confirmed run (YYYY-MM-DD) or null; 'next_run' is the text shown. 'checked' is when someone last opened the provider's page.",
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "taxonomy": {
     "approaches": [
       {
@@ -17,6 +17,10 @@
         "id": "choice-reality",
         "label": "Choice theory / reality therapy",
         "therapy": true
+      },
+      {
+        "id": "lead-management",
+        "label": "Lead management"
       },
       {
         "id": "schema-therapy",
@@ -190,6 +194,10 @@
       {
         "id": "healthcare",
         "label": "Healthcare staff"
+      },
+      {
+        "id": "educators",
+        "label": "Educators"
       }
     ],
     "levels": [
@@ -226,6 +234,10 @@
       {
         "id": "blended",
         "label": "Blended"
+      },
+      {
+        "id": "varies-by-stage",
+        "label": "Varies by stage"
       }
     ],
     "providers": [
@@ -3275,6 +3287,106 @@
       "fees": [],
       "fees_note": "See JCU for the current domestic tuition. The programme is open to Singapore Citizens and Permanent Residents.",
       "accreditation": [],
+      "grants": []
+    },
+    {
+      "id": "in-focus-ctrt-basic-2027-01",
+      "title": "Basic Intensive Training in Choice Theory & Reality Therapy (Jan 2027)",
+      "provider": "In Focus",
+      "provider_type": "specialist",
+      "summary": "Stage 1 of the Choice Theory and Reality Therapy (CTRT) certification pathway for counsellors, social workers, psychologists and other helping professionals. William Glasser Institute (Singapore) lists this run on its training schedule. Contact: enquiry@in-focus.com.sg.",
+      "approaches": ["choice-reality"],
+      "professions": ["counsellors", "social-workers", "psychologists", "practitioners"],
+      "level": "foundation",
+      "format": "in-person",
+      "duration": "3 days",
+      "next_run": "25, 26 and 28 January 2027 (venue to be confirmed)",
+      "next_date": "2027-01-25",
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.in-focus.com.sg/choice-theory-reality-therapy-ctrt/",
+      "checked": "2026-12-04",
+      "fees": [
+        { "label": "Regular individual", "amount": "$950" },
+        { "label": "Regular group (3 or more, per person)", "amount": "$900" }
+      ],
+      "fees_note": "Regular registration closes 28 December 2026. Early-bird registration closed on 30 November 2026; those rates were $900 individually or $850 per person for groups of 3 or more.",
+      "accreditation": [],
+      "grants": []
+    },
+    {
+      "id": "wgis-ctrt-basic-2027-01",
+      "title": "Basic Intensive Training in Choice Theory & Reality Therapy (Jan 2027)",
+      "provider": "William Glasser Institute (Singapore)",
+      "provider_type": "specialist",
+      "summary": "Stage 1 of the certification pathway, taught by William Glasser International-approved faculty. No prerequisites. For counsellors, social workers, psychologists, educators and other helping professionals. The institute’s schedule lists other runs.",
+      "approaches": ["choice-reality"],
+      "professions": ["counsellors", "social-workers", "psychologists", "practitioners", "educators"],
+      "level": "foundation",
+      "format": "in-person",
+      "duration": "3 days",
+      "next_run": "8–10 January 2027",
+      "next_date": "2027-01-08",
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://wgis.org.sg/training-schedules/",
+      "checked": "2026-12-04",
+      "fees": [{ "label": "Per person (January run flyer)", "amount": "$850" }],
+      "fees_note": "The flyer lists a registration deadline of 30 November 2026. It has passed; check with the trainer about availability. Fees for other runs may vary.",
+      "accreditation": [],
+      "grants": []
+    },
+    {
+      "id": "ahd-ctrt-basic-intensive",
+      "title": "Choice Theory Reality Therapy Basic Intensive Training",
+      "provider": "AHD (Academy of Human Development)",
+      "provider_type": "specialist",
+      "summary": "Practise Choice Theory, Reality Therapy and Lead Management through role-play and group discussion. For counsellors, social workers, case or youth workers, psychologists, therapists, nurses, other helping professionals, managers, educators and parents.",
+      "approaches": ["choice-reality", "lead-management"],
+      "professions": ["counsellors", "social-workers", "psychologists", "practitioners", "healthcare", "educators"],
+      "level": "foundation",
+      "format": "in-person",
+      "duration": "3 days",
+      "next_run": "Check AHD’s course registration system for dates",
+      "next_date": null,
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.ahd.com.sg/courses/choice-theory-reality-therapy-basic-intensive-training",
+      "checked": "2026-12-04",
+      "fees": [],
+      "fees_note": "Check AHD’s registration system for fees. The course page does not confirm Professional Capability Grant (PCG) or SkillsFuture funding.",
+      "accreditation": ["Certificate of Basic Intensive Training from William Glasser International for 100% class attendance."],
+      "grants": []
+    },
+    {
+      "id": "wgis-ctrt-certification-pathway",
+      "title": "CT/RT Certification Pathway (Stages 2 to 5)",
+      "provider": "William Glasser Institute (Singapore)",
+      "provider_type": "specialist",
+      "summary": "An intermediate-to-advanced pathway for people who have completed Stage 1 (Basic Intensive Training). Each stage requires completion of the previous one. Stage 2 is the Basic Practicum (about 6 months); Stage 3 is Advanced Intensive Training (3 or 4 days); Stage 4 is the Advanced Practicum (about 6 months); and Stage 5 is certification training (28 hours). Each practicum includes at least 30 hours, with 18 hours of face-to-face contact with a supervisor. No educational qualification is required.",
+      "approaches": ["choice-reality"],
+      "professions": ["counsellors", "social-workers", "psychologists", "practitioners", "healthcare", "educators"],
+      "level": "intermediate",
+      "format": "varies-by-stage",
+      "duration": "At least 14 months for full certification, including Stage 1",
+      "next_run": "See the WGIS training schedule or ask the trainer about dates for each stage",
+      "next_date": null,
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://wgis.org.sg/reality-therapy-training/",
+      "checked": "2026-12-04",
+      "fees": [
+        { "label": "Stage 2: Basic Practicum", "amount": "$550–$600" },
+        { "label": "Stage 3: Advanced Intensive Training", "amount": "$950–$1,050" },
+        { "label": "Stage 4: Advanced Practicum", "amount": "$600–$650" },
+        { "label": "Stage 5: CT/RT Certification", "amount": "$1,050–$1,200" }
+      ],
+      "fees_note": "These are the institute’s recommended fees. Individual trainers may charge different amounts.",
+      "accreditation": ["Choice Theory / Reality Therapy Certified (CTRTC) designation on completion."],
       "grants": []
     }
   ]
