@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "categories": [
     {
       "id": "crisis",
@@ -5700,6 +5700,35 @@
         "Online",
         "Central"
       ]
+    },
+    {
+      "id": "hcsa-dayspring",
+      "name": "HCSA Dayspring",
+      "org": "HCSA Community Services",
+      "cats": ["youth", "trauma"],
+      "h24": false,
+      "desc": "Therapeutic residential care for teenage girls with complex trauma and high emotional or behavioural needs. The programme supports girls affected by abuse, neglect or household dysfunction. HCSA opened Singapore’s first Residential Treatment Centre in 2011, became a Therapeutic Group Home in 2017 and added Small Group Care in 2024. New York University certified Dayspring to provide Trauma Systems Therapy. The Ministry of Social and Family Development (MSF) is its partner agency.\n\nEach resident has a care team (a clinical psychologist, case worker, coach and support coach), regular counselling and an individual treatment plan. Parents or guardians take part in family sessions. Small Group Care is for girls with moderate to high support needs. After discharge, alumni receive check-ins during the first six months and can join the OWENA alumni support group.\n\nThe programme website does not give an exact age range or explain the referral process. Call or email Dayspring to check eligibility and ask about referrals.",
+      "phone": "+65 6276 8002",
+      "other": "Email: dayspring@hcsa.org.sg",
+      "web": "https://hcsa.org.sg/programmes/hcsa-dayspring/",
+      "tags": ["Central", "Teenage girls", "Residential care", "Complex trauma", "Small Group Care", "Aftercare"]
+    },
+    {
+      "id": "hcsa-spin",
+      "name": "HCSA SPIN (Single Parents Informed, Involved, Included & Inspired)",
+      "org": "HCSA Community Services",
+      "cats": ["family"],
+      "h24": false,
+      "desc": "Co-created with the National Council of Social Service in 2017, HCSA SPIN helps single parents and their children strengthen social support and improve family well-being. It serves single parents and lone caregivers of children under 18, including people who are single and pregnant, divorced or separated, or widowed.\n\nSPIN offers counselling, workshops, family activities, befriending, the online SelfCheck tool, and guides and stories for single parents. Its Community Care programme helps with parenting and caregiving, building supportive relationships, finding practical resources and improving psychosocial well-being.\n\nParents can use the Self-Referral page or apply under Join SPIN on the programme website. Agencies can download the referral form and email it to SPIN.",
+      "phone": "+65 6440 1311",
+      "other": "WhatsApp/SMS: +65 8787 0230; Email: spin@hcsa.org.sg",
+      "address": "1 Lorong 23 Geylang, Block 4 #01-04, Singapore 388352",
+      "web": "https://www.hcsaspin.sg/",
+      "links": [
+        { "label": "Self-Referral", "url": "https://www.hcsaspin.sg/services/" },
+        { "label": "Agency Referral", "url": "https://www.hcsaspin.sg/agency/" }
+      ],
+      "tags": ["Central", "Geylang", "Single parents", "Lone caregivers", "Family support"]
     }
   ]
 }
