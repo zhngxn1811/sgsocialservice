@@ -14,6 +14,7 @@
   }
   const isUpcoming = (c, today) => !!c.next_date && c.next_date >= today;
   const isAccredited = c => (c.accreditation || []).length > 0;
+  const levelsOf = c => c.level ? [c.level, ...(c.additional_levels || [])] : [];
 
   // Lowest amount the provider publishes (after funding where shown). "Free" counts as 0; no published fee sorts last.
   function lowestFee(c) {
@@ -33,7 +34,7 @@
       if (f.upcoming && !isUpcoming(c, today)) return false;
       if (f.accredited && !isAccredited(c)) return false;
       if (!has("approach", c.approaches) || !has("profession", c.professions) || !has("funding", c.funding)) return false;
-      if (!has("level", c.level ? [c.level] : []) || !has("format", [c.format]) || !has("provider", [c.provider_type])) return false;
+      if (!has("level", levelsOf(c)) || !has("format", [c.format]) || !has("provider", [c.provider_type])) return false;
       const hay = `${c.title} ${c.provider} ${c.summary} ${c.course_code} ${(c.approach_labels || []).join(" ")} ${(c.accreditation || []).join(" ")} ${(c.grants || []).map(g => g.name).join(" ")} ${c.category || ""} ${c.type || ""}`.toLowerCase();
       return words.every(w => hay.includes(w));
     });
@@ -60,7 +61,7 @@
     const lab = (list, id) => (list.find(x => x.id === id) || {}).label || id;
     const soon = isUpcoming(c, today) && daysUntil(c.next_date, today) <= 45;
     const audience = c.professions.map(p => lab(tax.professions, p).toLowerCase()).join(", ");
-    const facts = [lab(tax.levels, c.level), lab(tax.formats, c.format), c.duration, c.cpd, audience && `For ${audience}`].filter(Boolean);
+    const facts = [levelsOf(c).map(level => lab(tax.levels, level)).join(" and "), lab(tax.formats, c.format), c.duration, c.cpd, audience && `For ${audience}`].filter(Boolean);
     const accred = (c.accreditation || []).length
       ? `<ul class="accred" aria-label="Accreditation and recognition">${c.accreditation.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : "";
     const recognition = isHttps(c.recognition_url)
@@ -150,7 +151,7 @@
   const PAGE = 40;
   const fieldsets = { approach: "#fApproach", profession: "#fProfession", level: "#fLevel", format: "#fFormat", provider: "#fProvider", funding: "#fFunding" };
   const taxKey = { approach: "approaches", profession: "professions", level: "levels", format: "formats", provider: "providers", funding: "funding" };
-  const valuesOf = { approach: c => c.approaches, profession: c => c.professions, level: c => c.level ? [c.level] : [], format: c => [c.format], provider: c => [c.provider_type], funding: c => c.funding };
+  const valuesOf = { approach: c => c.approaches, profession: c => c.professions, level: levelsOf, format: c => [c.format], provider: c => [c.provider_type], funding: c => c.funding };
 
   function counts(key) {
     const n = {};

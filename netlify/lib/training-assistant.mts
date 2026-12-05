@@ -9,7 +9,7 @@ type Fee = { label: string; amount: string };
 type Grant = { name: string; detail: string };
 export type Course = {
   id: string; title: string; provider: string; provider_type: string; summary: string;
-  approaches: string[]; professions: string[]; level: string; format: string; duration: string;
+  approaches: string[]; professions: string[]; level: string; additional_levels?: string[]; format: string; duration: string;
   next_run: string; next_date: string | null; funding: string[]; cpd: string; course_code: string;
   url: string; eligibility_url?: string; checked: string; fees: Fee[]; fees_note: string; accreditation: string[]; grants: Grant[];
 };
@@ -56,6 +56,8 @@ export function validateMessages(input: unknown): { error: string } | { messages
 const APPROACH_WORDS: [string, RegExp][] = [
   ["counselling-skills", /\bcounsel|listening|micro-?skills|basic skills|helping conversation/i],
   ["cbt", /\bcbt\b|cognitive|behaviou?ral therap/i],
+  ["act", /\bACT\b|\bacceptance and commitment therap/i],
+  ["mindfulness", /\bmindfulness\b/i],
   ["mi", /\bmotivational|\bMI\b|ambivalen|behaviou?r change/i],
   ["play-therapy", /\bplay|sandplay|child(ren)? counsel/i],
   ["gestalt", /\bgestalt|oaklander/i],
@@ -111,7 +113,7 @@ export function scoreCourse(c: Course, p: Profile, today: string): number {
   s += 5 * c.approaches.filter(a => p.approaches.includes(a)).length;
   if (p.professions.length) s += c.professions.some(x => p.professions.includes(x)) ? 2 : -2;
   if (p.level === "foundation") s += LEVEL_RANK[c.level] === 0 ? 2 : LEVEL_RANK[c.level] === 2 ? -2 : 0;
-  if (p.level === "advanced") s += LEVEL_RANK[c.level] >= 1 ? 2 : -1;
+  if (p.level === "advanced") s += [c.level, ...(c.additional_levels || [])].some(level => LEVEL_RANK[level] >= 1) ? 2 : -1;
   if (p.online && (c.format === "online" || c.format === "blended")) s += 2;
   if (p.cheap && c.funding.length) s += 1;
   if (p.accreditation && c.accreditation.length) s += 2;
@@ -135,7 +137,7 @@ export function courseLine(c: Course, i: number, cat: Catalogue = CATALOGUE): st
     `${i + 1}. ${c.title} | provider: ${c.provider}`,
     `approaches: ${c.approaches.map(a => lab(t.approaches, a)).join(", ")}`,
     `for: ${c.professions.map(p => lab(t.professions, p)).join(", ")}`,
-    `level: ${lab(t.levels, c.level)} | format: ${lab(t.formats, c.format)}${c.duration ? ` | duration: ${c.duration}` : ""}`,
+    `level: ${[c.level, ...(c.additional_levels || [])].map(level => lab(t.levels, level)).join(" and ")} | format: ${lab(t.formats, c.format)}${c.duration ? ` | duration: ${c.duration}` : ""}`,
     `next run: ${c.next_run}${c.next_date ? ` (starts ${c.next_date})` : ""}`,
     `about: ${c.summary.replace(/\s+/g, " ")}`,
     c.fees.length ? `fees: ${c.fees.map(f => `${f.label} ${f.amount}`).join("; ")}` : "fees: not published",
