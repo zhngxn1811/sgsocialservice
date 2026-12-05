@@ -126,6 +126,21 @@ test('fees, accreditation and grants show on the card, with a fee sort and accre
   assert.equal(T.lowestFee(oxford), Infinity, 'a GBP fee is not sorted alongside unconverted SGD fees');
 });
 
+test('the VFIL pathway is discoverable without a confirmed date or listed fee', () => {
+  const course = data.courses.find((entry: any) => entry.id === 'vfil-logotherapy-certification');
+  for (const approach of ['existential-therapy', 'meaning-centred-work']) {
+    for (const level of ['foundation', 'intermediate', 'advanced']) {
+      assert.ok(T.filterCourses(data.courses, { approach: [approach], level: [level], format: ['online'] }, TODAY).includes(course));
+    }
+  }
+  assert.ok(T.filterCourses(data.courses, { q: 'pastoral workers' }, TODAY).includes(course));
+  assert.ok(!T.filterCourses(data.courses, { upcoming: true }, TODAY).includes(course));
+  assert.equal(T.lowestFee(course), Infinity);
+  const card = T.card(course, data.taxonomy, TODAY);
+  assert.match(card, /Academic Associate and Diplomate in Logotherapy/);
+  assert.match(card, /href="https:\/\/www\.viktorfranklinstitute\.org\/"/);
+});
+
 test('cards escape text and only link to https pages', () => {
   const c = { ...data.courses[0], title: '<img src=x onerror=alert(1)>', url: 'javascript:alert(1)', summary: 'a "quote"' };
   const html = T.card(c, data.taxonomy, TODAY);
