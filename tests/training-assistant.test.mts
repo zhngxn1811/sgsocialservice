@@ -52,6 +52,13 @@ test('puts the best-fitting courses first', () => {
   assert.match(sup[0].id, /supervision/);
 });
 
+test('ranks the advanced ACT workshop for advanced online ACT training', () => {
+  const messages = [{ role: 'user' as const, content: 'I want advanced ACT training online' }];
+  const [course] = orderCourses(CATALOGUE.courses, messages, '2026-12-05');
+  assert.equal(course.id, 'elephant-act-workshops');
+  assert.match(courseLine(course, 0), /level: Foundation and Advanced/);
+});
+
 test('the prompt makes it a seasoned adviser that quotes listed fees, funding and accreditation', () => {
   const asist = CATALOGUE.courses.find(c => c.id === 'sasw-asist')!;
   const line = courseLine(asist, 0);

@@ -24,6 +24,7 @@ test('every course is complete and uses the agreed labels', () => {
     assert.ok(c.professions.length && c.professions.every((a: string) => ids('professions').has(a)), `${where} professions`);
     assert.ok(c.funding.every((a: string) => ids('funding').has(a)), `${where} funding`);
     assert.ok(ids('levels').has(c.level) && ids('formats').has(c.format) && ids('providers').has(c.provider_type), `${where} level/format/provider`);
+    assert.ok((c.additional_levels ?? []).every((level: string) => level !== c.level && ids('levels').has(level)), `${where} additional levels`);
     assert.ok(c.next_date === null || /^\d{4}-\d{2}-\d{2}$/.test(c.next_date), `${where} next_date`);
     assert.match(c.checked, /^\d{4}-\d{2}-\d{2}$/, `${where} checked`);
     assert.ok(Array.isArray(c.fees) && c.fees.every((f: any) => f.label?.trim() && f.amount?.trim()), `${where} fees need a label and amount`);
@@ -59,6 +60,23 @@ test('therapy approaches include the new modalities and can be combined with oth
   assert.deepEqual(ids.sort(), ['sgh-sfbt-part-1', 'suss-cou204']);
   const module = data.courses.find((course: any) => course.id === 'suss-cou204');
   assert.match(T.card(module, data.taxonomy, TODAY), /<span class="tag">Assessment and case formulation<\/span>/);
+});
+
+test('ACT listings are discoverable by approach, level and confirmed dates', () => {
+  const elephant = 'elephant-act-workshops';
+  const ahd = 'ahd-act-adults';
+  const matches = (filters: object) => Array.from(T.filterCourses(data.courses, { approach: ['act'], ...filters }, '2026-12-05'), (course: any) => course.id).sort();
+  assert.ok(data.taxonomy.approaches.find((option: any) => option.id === 'act')?.therapy);
+  assert.deepEqual(matches({ level: ['foundation'] }), [ahd, elephant]);
+  assert.deepEqual(matches({ level: ['advanced'], format: ['online'] }), [elephant]);
+  assert.deepEqual(matches({ approach: ['mindfulness'], upcoming: true }), [ahd]);
+  assert.deepEqual(matches({ upcoming: true }), [ahd]);
+  const workshops = data.courses.find((course: any) => course.id === elephant);
+  assert.equal(T.lowestFee(workshops), Infinity);
+  const card = T.card(workshops, data.taxonomy, '2026-12-05');
+  assert.match(card, /Foundation and Advanced/);
+  assert.match(card, /November 2026 fees for reference/);
+  assert.match(card, /14 CPD hours .* and 7 for Workshop 2/);
 });
 
 test('next run first puts confirmed dates at the top, soonest first', () => {
