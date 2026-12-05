@@ -6,7 +6,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { Config, Context } from "@netlify/functions";
 import { withCors } from "../lib/cors.mjs";
 import { buildSystem, orderCourses, validateMessages, type Course } from "../lib/training-assistant.mjs";
-import { directoryCourses } from "../lib/training-directory.mjs";
+import { loadPublishedCourses } from "../lib/training-directory.mjs";
 import { assistantCapReached, countServerUse, sgDay, trainingAssistantDailyCap } from "../lib/usage.mjs";
 
 const MODEL = process.env.TRAINING_CLAUDE_MODEL || process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
@@ -15,11 +15,7 @@ const json = (status: number, body: unknown) => new Response(JSON.stringify(body
   status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
 });
 
-export async function loadCourses(): Promise<Course[]> {
-  return (await directoryCourses()).courses;
-}
-
-export function makeHandler(load: () => Promise<Course[]> = loadCourses) {
+export function makeHandler(load: () => Promise<Course[]> = loadPublishedCourses) {
   return withCors(async (req: Request, context: Context) => {
     if (req.method !== "POST") return json(405, { error: "Use POST." });
 

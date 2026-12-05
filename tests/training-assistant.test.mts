@@ -65,6 +65,8 @@ test('the prompt makes it a seasoned adviser that quotes listed fees, funding an
   assert.match(line, /fees: Employer or self-sponsored \$650; SASW member \$585; After approved PCG claim \$357\.50/);
   assert.match(line, /funding and grants: Professional Capability Grant \(PCG\): For participants employed/);
   assert.match(line, /accreditation: ASIST by LivingWorks/);
+  assert.match(courseLine({ ...asist, cpd: '12 CPD hours' }, 0), /CPD: 12 CPD hours/);
+  assert.match(line, /funding labels \(check eligibility\):/);
   assert.match(line, /course page: https:\/\/sasw\.org\.sg\/programme\/asist-suicide-first-aid/);
   const s = buildSystem({ courses: CATALOGUE.courses, today: TODAY });
   assert.match(s, /senior clinical supervisor and professional development adviser with 30 years of experience/);
@@ -75,7 +77,10 @@ test('the prompt makes it a seasoned adviser that quotes listed fees, funding an
   assert.match(s, /mindline 1771/);
   assert.match(s, /TRAINING CALENDARS/);
   assert.match(s, new RegExp(`COURSES \\(${CATALOGUE.courses.length} courses`));
-  assert.match(s, /fees: not published/, 'says so when a provider publishes no fees');
+  assert.match(courseLine({ ...asist, fees: [], fees_note: '' }, 0), /fees: not published/);
+  const note = courseLine({ ...asist, fees: [], fees_note: '$120 for members' }, 0);
+  assert.match(note, /fee note: \$120 for members/);
+  assert.doesNotMatch(note, /fees: not published/);
 });
 
 const post = (body: unknown, load?: () => Promise<any>) => makeHandler(load)(new Request('https://site.sg/api/training-assistant', { method: 'POST', body: JSON.stringify(body) }), {} as any);

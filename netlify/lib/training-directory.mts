@@ -57,3 +57,7 @@ export async function directoryCourses(includeHidden = false, db = getDb()) {
   const courses = CATALOGUE.courses.concat(published.map(publicCourse));
   return { courses: includeHidden ? courses : courses.filter(course => !hidden.has(course.id)), hidden };
 }
+
+export async function loadPublishedCourses(): Promise<Course[]> {
+  return (await directoryCourses()).courses;
+}
