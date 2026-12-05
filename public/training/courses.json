@@ -72,6 +72,10 @@
         "therapy": true
       },
       {
+        "id": "meaning-centred-work",
+        "label": "Meaning-centred work"
+      },
+      {
         "id": "counselling-skills",
         "label": "Counselling skills"
       },
@@ -3449,6 +3453,30 @@
       "grants": [
         { "name": "Professional Capability Grant (PCG)", "detail": "NCSS-member and MSF-funded social service agencies can apply for 45% funding for Singapore citizens and permanent residents, subject to screening and approval after registration." }
       ]
+    },
+    {
+      "id": "vfil-logotherapy-certification",
+      "title": "Logotherapy courses and certification (online)",
+      "provider": "Viktor Frankl Institute of Logotherapy (VFIL)",
+      "provider_type": "specialist",
+      "summary": "Study logotherapy, Viktor Frankl’s meaning-centred approach to existential therapy. The international institute offers courses leading to the Academic Associate and Diplomate in Logotherapy credentials, as well as seminars and workshops. The courses are relevant to counsellors, psychologists, social workers and pastoral workers.",
+      "approaches": ["existential-therapy", "meaning-centred-work"],
+      "professions": ["counsellors", "psychologists", "social-workers"],
+      "level": "foundation",
+      "additional_levels": ["intermediate", "advanced"],
+      "format": "online",
+      "duration": "",
+      "next_run": "See the VFIL website for course dates.",
+      "next_date": null,
+      "funding": [],
+      "cpd": "",
+      "course_code": "",
+      "url": "https://www.viktorfranklinstitute.org/",
+      "checked": "2026-12-05",
+      "fees": [],
+      "fees_note": "See the VFIL website for course fees.",
+      "accreditation": [],
+      "grants": []
     }
   ]
 }
