@@ -175,6 +175,14 @@
     "social_title": "",
     "social_description": ""
   },
+  "illness-and-palliative-care": {
+    "slug": "illness-and-palliative-care",
+    "title": "Illness and palliative care in Singapore",
+    "description": "Find illness support, hospice and palliative care services in Singapore, including home care, rehabilitation and support for families and caregivers.",
+    "intro": "Find support for people living with illness and their families. Listings cover condition-specific support, rehabilitation, home care and hospice services. Check with each provider for eligibility and referral details.",
+    "social_title": "",
+    "social_description": ""
+  },
   "psychological-assessment-intervention": {
     "slug": "psychological-assessment-intervention",
     "title": "Psychological assessment and intervention in Singapore",
