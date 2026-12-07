@@ -25,6 +25,7 @@ test('every course is complete and uses the agreed labels', () => {
     assert.ok(c.funding.every((a: string) => ids('funding').has(a)), `${where} funding`);
     assert.ok(ids('levels').has(c.level) && ids('formats').has(c.format) && ids('providers').has(c.provider_type), `${where} level/format/provider`);
     assert.ok((c.additional_levels ?? []).every((level: string) => level !== c.level && ids('levels').has(level)), `${where} additional levels`);
+    assert.ok((c.additional_formats ?? []).every((format: string) => format !== c.format && ids('formats').has(format)), `${where} additional formats`);
     assert.ok(c.next_date === null || /^\d{4}-\d{2}-\d{2}$/.test(c.next_date), `${where} next_date`);
     assert.match(c.checked, /^\d{4}-\d{2}-\d{2}$/, `${where} checked`);
     assert.ok(Array.isArray(c.fees) && c.fees.every((f: any) => f.label?.trim() && f.amount?.trim()), `${where} fees need a label and amount`);
@@ -90,7 +91,7 @@ test('next run first puts confirmed dates at the top, soonest first', () => {
 
 test('trauma courses are discoverable without treating private hypnotherapy training as professional accreditation', () => {
   const matches = (filters: object) => Array.from(T.filterCourses(data.courses, filters, TODAY), (course: any) => course.id);
-  assert.deepEqual(matches({ approach: ['emdr'] }), ['emdr-singapore-basic-training']);
+  assert.deepEqual(matches({ approach: ['emdr'] }), ['emdr-singapore-basic-training', 'icpa-iatp-c']);
   assert.deepEqual(matches({ approach: ['tf-cbt'], profession: ['social-workers'] }), ['kkh-tf-cbt']);
   assert.equal(matches({ approach: ['hypnotherapy'] }).length, 2);
   assert.deepEqual(matches({ approach: ['hypnotherapy'], accredited: true }), []);
@@ -101,6 +102,18 @@ test('trauma courses are discoverable without treating private hypnotherapy trai
   assert.doesNotMatch(T.card({ ...emdr, eligibility_url: 'javascript:alert(1)' }, data.taxonomy, TODAY), /javascript:/);
   const hypnotherapy = data.courses.find((course: any) => course.id === 'redefine-wellness-hypnotherapy');
   assert.equal(T.lowestFee(hypnotherapy), Infinity, 'historical fees do not affect current fee sorting');
+});
+
+test('ICPA workshops are discoverable by category and by either delivery format', () => {
+  for (const [approach, id] of [['emdr', 'icpa-iatp-c'], ['ocd-intervention', 'icpa-exrp-ocd']]) {
+    for (const format of ['online', 'in-person']) {
+      const results = T.filterCourses(data.courses, { approach: [approach], format: [format], upcoming: true }, '2026-12-07');
+      assert.deepEqual(Array.from(results, (course: any) => course.id), [id]);
+      assert.match(T.card(results[0], data.taxonomy, TODAY), /Online or In person/);
+    }
+  }
+  const workshop = data.courses.find((course: any) => course.id === 'icpa-exrp-ocd');
+  assert.match(T.card(workshop, data.taxonomy, TODAY), /<span class="tag">OCD intervention<\/span>/);
 });
 
 test('fees, accreditation and grants show on the card, with a fee sort and accreditation filter', () => {
