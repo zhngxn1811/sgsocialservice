@@ -9,7 +9,7 @@ type Fee = { label: string; amount: string };
 type Grant = { name: string; detail: string };
 export type Course = {
   id: string; title: string; provider: string; provider_type: string; summary: string;
-  approaches: string[]; professions: string[]; level: string; additional_levels?: string[]; format: string; duration: string;
+  approaches: string[]; professions: string[]; level: string; additional_levels?: string[]; format: string; additional_formats?: string[]; duration: string;
   next_run: string; next_date: string | null; funding: string[]; cpd: string; course_code: string;
   url: string; eligibility_url?: string; checked: string; fees: Fee[]; fees_note: string; accreditation: string[]; grants: Grant[];
 };
@@ -64,6 +64,7 @@ const APPROACH_WORDS: [string, RegExp][] = [
   ["trauma", /\btrauma|ptsd|abuse|critical incident/i],
   ["trauma-treatment", /\btrauma|ptsd/i],
   ["emdr", /\bemdr\b|eye movement desensiti[sz]ation/i],
+  ["ocd-intervention", /\bocd\b|obsessive[- ]compulsive|\bexposure and response prevention\b|\bex\/rp\b/i],
   ["tf-cbt", /\btf[- ]?cbt\b|trauma[- ]focused (?:cbt|cognitive)/i],
   ["hypnotherapy", /\bhypnotherapy\b|\bhypnosis\b/i],
   ["suicide-crisis", /\bsuicid|crisis|self-?harm|risk assessment|safety plan/i],
@@ -107,6 +108,7 @@ export function profileFrom(messages: ChatMessage[]): Profile {
 }
 
 const LEVEL_RANK: Record<string, number> = { foundation: 0, intermediate: 1, advanced: 2, qualification: 2 };
+const formatsOf = (course: Course) => [course.format, ...(course.additional_formats || [])].filter(Boolean);
 
 export function scoreCourse(c: Course, p: Profile, today: string): number {
   let s = 0;
@@ -114,7 +116,7 @@ export function scoreCourse(c: Course, p: Profile, today: string): number {
   if (p.professions.length) s += c.professions.some(x => p.professions.includes(x)) ? 2 : -2;
   if (p.level === "foundation") s += LEVEL_RANK[c.level] === 0 ? 2 : LEVEL_RANK[c.level] === 2 ? -2 : 0;
   if (p.level === "advanced") s += [c.level, ...(c.additional_levels || [])].some(level => LEVEL_RANK[level] >= 1) ? 2 : -1;
-  if (p.online && (c.format === "online" || c.format === "blended")) s += 2;
+  if (p.online && formatsOf(c).some(format => format === "online" || format === "blended")) s += 2;
   if (p.cheap && c.funding.length) s += 1;
   if (p.accreditation && c.accreditation.length) s += 2;
   if (c.next_date && c.next_date >= today) s += 1;
@@ -137,7 +139,7 @@ export function courseLine(c: Course, i: number, cat: Catalogue = CATALOGUE): st
     `${i + 1}. ${c.title} | provider: ${c.provider}`,
     `approaches: ${c.approaches.map(a => lab(t.approaches, a)).join(", ")}`,
     `for: ${c.professions.map(p => lab(t.professions, p)).join(", ")}`,
-    `level: ${[c.level, ...(c.additional_levels || [])].filter(Boolean).map(level => lab(t.levels, level)).join(" and ") || "not stated"} | format: ${lab(t.formats, c.format) || "not stated"}${c.duration ? ` | duration: ${c.duration}` : ""}`,
+    `level: ${[c.level, ...(c.additional_levels || [])].filter(Boolean).map(level => lab(t.levels, level)).join(" and ") || "not stated"} | format: ${formatsOf(c).map(format => lab(t.formats, format)).join(" or ") || "not stated"}${c.duration ? ` | duration: ${c.duration}` : ""}`,
     `next run: ${c.next_run}${c.next_date ? ` (starts ${c.next_date})` : ""}`,
     `about: ${c.summary.replace(/\s+/g, " ")}`,
     ...(c.fees.length ? [`fees: ${c.fees.map(f => `${f.label} ${f.amount}`).join("; ")}`] : c.fees_note ? [] : ["fees: not published"]),

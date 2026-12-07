@@ -59,6 +59,13 @@ test('ranks the advanced ACT workshop for advanced online ACT training', () => {
   assert.match(courseLine(course, 0), /level: Foundation and Advanced/);
 });
 
+test('ranks the Ex/RP workshop for OCD training and describes both formats', () => {
+  const messages = [{ role: 'user' as const, content: 'I want Ex/RP training online' }];
+  const [course] = orderCourses(CATALOGUE.courses, messages, '2026-12-07');
+  assert.equal(course.id, 'icpa-exrp-ocd');
+  assert.match(courseLine(course, 0), /format: Online or In person/);
+});
+
 test('the prompt makes it a seasoned adviser that quotes listed fees, funding and accreditation', () => {
   const asist = CATALOGUE.courses.find(c => c.id === 'sasw-asist')!;
   const line = courseLine(asist, 0);
