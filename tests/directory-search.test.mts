@@ -112,6 +112,21 @@ test('search resets pagination and combines with category filters', () => {
   assert.equal((get('#grid').innerHTML.match(/<article /g) || []).length, Math.min(6, expected.length));
 });
 
+test('the Illness and palliative care filter includes referral listings without removing them from Healthcare', () => {
+  const { get, search } = setup();
+  const select = (cat: string) => get('#cats').listeners.click({ target: { closest: () => ({ dataset: { cat } }) } });
+  select('illness-and-palliative-care');
+  assert.match(get('#cats').innerHTML, /data-cat="illness-and-palliative-care" aria-pressed="true">Illness and palliative care/);
+  search('Assisi Hospice');
+  assert.match(get('#count').textContent, /1–1 of 1 matching services/);
+  assert.match(get('#grid').innerHTML, /data-report="assisi-hospice"/);
+  search('Singapore General Hospital');
+  assert.match(get('#grid').innerHTML, /Nothing matches/);
+  select('healthcare');
+  search('Assisi Hospice');
+  assert.match(get('#grid').innerHTML, /data-report="assisi-hospice"/);
+});
+
 test('the LGBTQ+ filter includes new and existing support services', () => {
   const { get, search } = setup();
   get('#cats').listeners.click({ target: { closest: () => ({ dataset: { cat: 'lgbtq' } }) } });

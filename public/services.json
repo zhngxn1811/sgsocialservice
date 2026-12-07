@@ -18,6 +18,10 @@
       "label": "Healthcare"
     },
     {
+      "id": "illness-and-palliative-care",
+      "label": "Illness and palliative care"
+    },
+    {
       "id": "psychological-assessment-intervention",
       "label": "Psychological assessment and intervention"
     },
@@ -7400,6 +7404,7 @@
       "name": "Action for AIDS (AfA)",
       "org": "Action for AIDS (AfA)",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -7413,6 +7418,7 @@
       "name": "Ambulance Wish Singapore",
       "org": "Ambulance Wish Singapore",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -7424,6 +7430,7 @@
       "name": "Ang Mo Kio – Thye Hua Kwan Hospital",
       "org": "Ang Mo Kio – Thye Hua Kwan Hospital",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "seniors"
       ],
@@ -7437,6 +7444,7 @@
       "name": "Apex Harmony Lodge",
       "org": "Apex Harmony Lodge",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "seniors"
       ],
@@ -7451,6 +7459,7 @@
       "name": "Arc Children's Centre",
       "org": "Arc Children's Centre",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "youth"
       ],
@@ -7465,6 +7474,7 @@
       "name": "Assisi Hospice",
       "org": "Assisi Hospice",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -7478,6 +7488,7 @@
       "name": "Blossom Seeds",
       "org": "Blossom Seeds",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "seniors"
       ],
@@ -7492,6 +7503,7 @@
       "name": "Blue Cross Charitable Institution",
       "org": "Blue Cross Charitable Institution",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "financial",
         "seniors"
@@ -7507,6 +7519,7 @@
       "name": "Breast Cancer Foundation",
       "org": "Breast Cancer Foundation",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -7520,6 +7533,7 @@
       "name": "Care for the Elderly Foundation (CEF)",
       "org": "Care for the Elderly Foundation (CEF)",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "seniors"
       ],
@@ -7532,6 +7546,7 @@
       "name": "Catholic AIDS Response Effort (CARE)",
       "org": "Catholic AIDS Response Effort (CARE)",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -7543,6 +7558,7 @@
       "name": "Cheng Hong Welfare Service Society",
       "org": "Cheng Hong Welfare Service Society",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "seniors"
       ],
@@ -7557,6 +7573,7 @@
       "name": "Children's Cancer Foundation",
       "org": "Children's Cancer Foundation",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "youth"
       ],
@@ -7569,6 +7586,7 @@
       "name": "Club Rainbow (Singapore)",
       "org": "Club Rainbow (Singapore)",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "youth"
       ],
@@ -7583,6 +7601,7 @@
       "name": "DEBRA Singapore",
       "org": "DEBRA Singapore",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -7596,6 +7615,7 @@
       "name": "Diabetes Singapore",
       "org": "Diabetes Singapore",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -7609,6 +7629,7 @@
       "name": "Dover Park Hospice",
       "org": "Dover Park Hospice",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -7621,6 +7642,7 @@
       "name": "Haemophilia Society of Singapore",
       "org": "Haemophilia Society of Singapore",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -7633,6 +7655,7 @@
       "name": "HCA Hospice",
       "org": "HCA Hospice",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -7645,6 +7668,7 @@
       "name": "IDHealth (Happee Hearts Movement)",
       "org": "IDHealth (Happee Hearts Movement)",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "disability"
       ],
@@ -7658,6 +7682,7 @@
       "name": "Kampung Senang Charity and Education Foundation",
       "org": "Kampung Senang Charity and Education Foundation",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "seniors",
         "youth"
@@ -7672,6 +7697,7 @@
       "name": "Kidney Dialysis Foundation",
       "org": "Kidney Dialysis Foundation",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "financial"
       ],
@@ -7686,6 +7712,7 @@
       "name": "Kwan-In Welfare Society",
       "org": "Kwan-In Welfare Society",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "financial"
       ],
@@ -7699,6 +7726,7 @@
       "name": "Kwong Wai Shiu Hospital",
       "org": "Kwong Wai Shiu Hospital",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "seniors"
       ],
@@ -7712,6 +7740,7 @@
       "name": "Leukemia & Lymphoma Foundation",
       "org": "Leukemia & Lymphoma Foundation",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -7723,6 +7752,7 @@
       "name": "Lotus Light Charity Society",
       "org": "Lotus Light Charity Society",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "financial"
       ],
@@ -7737,6 +7767,7 @@
       "name": "Make-A-Wish Singapore",
       "org": "Make-A-Wish Singapore",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "youth"
       ],
@@ -7750,6 +7781,7 @@
       "name": "Montessori Seniors",
       "org": "Montessori Seniors",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "seniors"
       ],
@@ -7763,6 +7795,7 @@
       "name": "Muslim Kidney Action Association (MKAC)",
       "org": "Muslim Kidney Action Association (MKAC)",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "financial"
       ],
@@ -7777,6 +7810,7 @@
       "name": "Muslimin Trust Fund Association (MTFA)",
       "org": "Muslimin Trust Fund Association (MTFA)",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "financial"
       ],
@@ -7791,6 +7825,7 @@
       "name": "National Arthritis Foundation",
       "org": "National Arthritis Foundation",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -7804,6 +7839,7 @@
       "name": "National Kidney Foundation (NKF)",
       "org": "National Kidney Foundation (NKF)",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -7817,6 +7853,7 @@
       "name": "Parkinson Society Singapore",
       "org": "Parkinson Society Singapore",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -7830,6 +7867,7 @@
       "name": "Promisedland Community Services",
       "org": "Promisedland Community Services",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "youth"
       ],
@@ -7842,6 +7880,7 @@
       "name": "Ren Ci Hospital",
       "org": "Ren Ci Hospital",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "seniors"
       ],
@@ -7855,6 +7894,7 @@
       "name": "Ronald McDonald House Charities Singapore",
       "org": "Ronald McDonald House Charities Singapore",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "family"
       ],
@@ -7867,6 +7907,7 @@
       "name": "Sian Chay Medical Institution",
       "org": "Sian Chay Medical Institution",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "financial"
       ],
@@ -7881,6 +7922,7 @@
       "name": "Singapore Buddhist Free Clinic",
       "org": "Singapore Buddhist Free Clinic",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "financial"
       ],
@@ -7893,6 +7935,7 @@
       "name": "Singapore Buddhist Welfare Services",
       "org": "Singapore Buddhist Welfare Services",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "financial",
         "seniors"
@@ -7906,6 +7949,7 @@
       "name": "Singapore Cancer Society",
       "org": "Singapore Cancer Society",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "financial"
       ],
@@ -7919,6 +7963,7 @@
       "name": "Singapore Chung Hwa Medical Institution",
       "org": "Singapore Chung Hwa Medical Institution",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "financial"
       ],
@@ -7933,6 +7978,7 @@
       "name": "Singapore Heart Foundation",
       "org": "Singapore Heart Foundation",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -7945,6 +7991,7 @@
       "name": "Singapore Hospice Council",
       "org": "Singapore Hospice Council",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -7957,6 +8004,7 @@
       "name": "Singapore National Stroke Association (SNSA)",
       "org": "Singapore National Stroke Association (SNSA)",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -7970,6 +8018,7 @@
       "name": "Singapore Thong Chai Medical Institution",
       "org": "Singapore Thong Chai Medical Institution",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "financial"
       ],
@@ -7983,6 +8032,7 @@
       "name": "Society for Continence (Singapore)",
       "org": "Society for Continence (Singapore)",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "seniors"
       ],
@@ -7997,6 +8047,7 @@
       "name": "Stroke Support Station (S3)",
       "org": "Stroke Support Station (S3)",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare"
       ],
       "h24": false,
@@ -8010,6 +8061,7 @@
       "name": "Sunlove Abode",
       "org": "Sunlove Abode",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "seniors"
       ],
@@ -8023,6 +8075,7 @@
       "name": "Tabung Amal Aidilfitri Trust Fund",
       "org": "Tabung Amal Aidilfitri Trust Fund",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "financial"
       ],
@@ -8036,6 +8089,7 @@
       "name": "Tsao Foundation",
       "org": "Tsao Foundation",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "seniors"
       ],
@@ -8049,6 +8103,7 @@
       "name": "Tzu Chi Foundation (Singapore)",
       "org": "Tzu Chi Foundation (Singapore)",
       "cats": [
+        "illness-and-palliative-care",
         "healthcare",
         "financial",
         "seniors"
