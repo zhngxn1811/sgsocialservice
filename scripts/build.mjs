@@ -196,6 +196,7 @@ function sitemap(base, pages, date) {
     ...pages.map(p => ({ loc: `${base}/help/${p.slug}/`, priority: "0.8" })),
     { loc: `${base}/jobs/`, priority: "0.9" },
     { loc: `${base}/training/`, priority: "0.8" },
+    { loc: `${base}/resources`, priority: "0.8" },
     { loc: `${base}/training/submit-course/`, priority: "0.5" },
     { loc: `${base}/sitemap`, priority: "0.3" },
     { loc: `${base}/privacy.html`, priority: "0.3" },

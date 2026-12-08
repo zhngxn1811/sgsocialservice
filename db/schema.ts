@@ -120,3 +120,18 @@ export const jobs = pgTable('jobs', {
   check('jobs_application_action', sql`${table.application_action} in ('apply', 'register', 'check-window')`),
   check('jobs_title_required', sql`length(trim(${table.title})) > 0`),
 ]);
+
+export const resourcePosts = pgTable('resource_posts', {
+  slug: text('slug').primaryKey(),
+  title: text('title').notNull(),
+  author: text('author').notNull(),
+  summary: text('summary').notNull(),
+  body: text('body').notNull(),
+  status: text('status').$type<'draft' | 'published' | 'archived'>().notNull().default('draft'),
+  published_on: date('published_on', { mode: 'string' }),
+  updated_at: timestamp('updated_at', { withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+}, table => [
+  index('resource_posts_status_published_idx').on(table.status, table.published_on),
+  check('resource_posts_status', sql`${table.status} in ('draft', 'published', 'archived')`),
+  check('resource_posts_publication_date', sql`${table.status} <> 'published' or ${table.published_on} is not null`),
+]);

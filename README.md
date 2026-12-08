@@ -254,6 +254,12 @@ The page has its own AI assistant, separate from the directory and jobs assistan
 
 Daily use shows as "Training assistant uses" on `/admin/stats`. Conversations aren't stored.
 
+## Resources
+
+The **Resources** menu opens `/resources`. Each published article has a permanent address based on its original title. Open `/admin/resources` with the existing admin key to write and save drafts, publish posts, or edit published articles. Archiving removes a post from public view without deleting it, so it can be republished. Deleting permanently removes it. Changes take effect without a redeploy.
+
+The initial articles are seeded as published when Netlify applies the resources migrations. Later deployments leave edits and deletions alone.
+
 ## Mobile apps
 
 The Android and iOS apps (a separate project) use this site's API: `/api/services` for listings, `/api/assistant` and `/api/submissions`. They need nothing else from this repo. Edits to `public/services.json` reach the apps automatically the next time they open, with no app update needed.
