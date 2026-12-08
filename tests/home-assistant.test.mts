@@ -18,10 +18,14 @@ const request = (prompt: string = question, history?: unknown) => new Request('h
 });
 
 test('the reference data includes services and courses and resolves real resources across all three directories', () => {
-  const { context, resources } = contextForListings([job], CATALOGUE.courses, question, today);
+  const { context, resources } = contextForListings([{ ...job, requirements: 'Professional registration required.' }], CATALOGUE.courses, question, today);
   assert.match(DIRECTORY_CONTEXT, /S1 \| .*\n/);
+  assert.match(DIRECTORY_CONTEXT, /Ambulance Wish Singapore.*illness-and-palliative-care/);
   assert.match(context, /C1 \| .*\n/);
   assert.match(context, /Viktor Frankl Institute of Logotherapy/);
+  assert.match(context, /Intensive Workshop in Exposure and Response Prevention/);
+  assert.match(context, /listed requirements: Professional registration required/);
+  assert.doesNotMatch(context, /\| job page:|\| apply:/);
   assert.ok(context.includes(job.title));
   const answer = resolveAnswer({ answer: 'Start here.', matches: [
     { ref: 'S1' }, { ref: 'J1', reason: 'The role matches your interests.' }, { ref: 'C1' },

@@ -4,7 +4,7 @@ import { lt, sql } from "drizzle-orm";
 import { getDb } from "../../db/index.js";
 import { usageDaily } from "../../db/schema.js";
 import { contextForListings, DIRECTORY_CONTEXT, INSTRUCTIONS, resolveAnswer, validateHistory, validatePrompt } from "../lib/home-assistant.mjs";
-import type { PublicJob } from "../lib/jobs.mjs";
+import type { AssistantJob } from "../lib/jobs-assistant.mjs";
 import { loadOpenJobs } from "../lib/open-jobs.mjs";
 import type { Course } from "../lib/training-assistant.mjs";
 import { loadPublishedCourses } from "../lib/training-directory.mjs";
@@ -64,7 +64,7 @@ async function recommend(prompt: string, listingsContext: string, signal: AbortS
 
 type Dependencies = {
   reserve: (day: string) => Promise<boolean>;
-  loadJobs: (day: string) => Promise<PublicJob[]>;
+  loadJobs: (day: string) => Promise<AssistantJob[]>;
   loadCourses: () => Promise<Course[]>;
   recommend: (prompt: string, listingsContext: string, signal: AbortSignal, history: Message[]) => Promise<unknown>;
 };
