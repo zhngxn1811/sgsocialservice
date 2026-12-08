@@ -29,11 +29,28 @@
     if (inList) html += "</ul>";
     return html;
   }
-  function assistantReply(value) {
+  const streamAccept = "text/plain; sgss-status=1";
+  function assistantReply(value, requireStatus = false) {
     const failure = "[The assistant couldn't finish. Try again in a moment.]";
+    const success = "[SGSS reply complete]";
     const text = value.trim();
     if (text.endsWith(failure)) return { text: text.slice(0, -failure.length).trimEnd(), complete: false };
-    return { text, complete: Boolean(text) };
+    if (text.endsWith(success)) {
+      const answer = text.slice(0, -success.length).trimEnd();
+      return { text: answer, complete: Boolean(answer) };
+    }
+    if (requireStatus) {
+      const suffix = value.slice(value.lastIndexOf("\n\n") + 2);
+      if (value.includes("\n\n") && suffix && (failure.startsWith(suffix) || success.startsWith(suffix))) {
+        return { text: value.slice(0, -suffix.length).trim(), complete: false };
+      }
+    }
+    return { text, complete: !requireStatus && Boolean(text) };
   }
-  root.SGSSMarkdown = { esc, md, assistantReply };
+  function interruptionNotice(text) {
+    return text
+      ? "This reply was interrupted. The part shown above may be incomplete. Your question is still available to resend."
+      : "No reply came through. Your question is still available to resend, or you can browse the listings directly.";
+  }
+  root.SGSSMarkdown = { esc, md, assistantReply, interruptionNotice, streamAccept };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -3,7 +3,7 @@ import type { Config } from "@netlify/functions";
 import { lt, sql } from "drizzle-orm";
 import { getDb } from "../../db/index.js";
 import { usageDaily } from "../../db/schema.js";
-import { canRetryGeneration, FALLBACK_MODEL, providerStatus } from "../lib/assistant-generation.mjs";
+import { canRetryGeneration, FALLBACK_MODEL, GENERATION_BUDGET_MS, PROVIDER_WAIT_MS, providerStatus } from "../lib/assistant-generation.mjs";
 import { contextForListings, DIRECTORY_CONTEXT, INSTRUCTIONS, resolveAnswer, validateHistory, validatePrompt } from "../lib/home-assistant.mjs";
 import type { AssistantJob } from "../lib/jobs-assistant.mjs";
 import { loadOpenJobs } from "../lib/open-jobs.mjs";
@@ -31,10 +31,11 @@ type Message = { role: "user" | "assistant"; content: string };
 const model = process.env.HUB_CLAUDE_MODEL || process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
 
 async function recommend(prompt: string, listingsContext: string, signal: AbortSignal, history: Message[]): Promise<unknown> {
-  const client = new Anthropic({ maxRetries: 0, timeout: 18_000, logLevel: "off" });
+  const client = new Anthropic({ maxRetries: 0, logLevel: "off" });
+  const deadline = AbortSignal.any([signal, AbortSignal.timeout(GENERATION_BUDGET_MS)]);
   const payload: Anthropic.MessageCreateParamsNonStreaming = {
     model,
-    max_tokens: 2600,
+    max_tokens: 4096,
     system: [
       { type: "text", text: INSTRUCTIONS },
       { type: "text", text: DIRECTORY_CONTEXT, cache_control: { type: "ephemeral" } },
@@ -59,14 +60,26 @@ async function recommend(prompt: string, listingsContext: string, signal: AbortS
     }],
     tool_choice: { type: "auto" },
   };
-  const result = await client.messages.create(payload, { signal }).catch(error => {
-    if (signal.aborted || model === FALLBACK_MODEL || !canRetryGeneration(error)) throw error;
-    return client.messages.create({ ...payload, model: FALLBACK_MODEL }, { signal, timeout: 8_000 });
-  });
-  const output = result.content.find(block => block.type === "tool_use" && block.name === "recommend");
-  if (output?.type === "tool_use") return output.input;
-  if (result.stop_reason !== "end_turn") return null;
-  return { answer: result.content.flatMap(block => block.type === "text" ? [block.text] : []).join("\n") };
+  for (const [attempt, attemptModel] of [model, FALLBACK_MODEL].entries()) {
+    deadline.throwIfAborted();
+    const attemptTimeout = AbortSignal.timeout(PROVIDER_WAIT_MS);
+    const attemptSignal = AbortSignal.any([deadline, attemptTimeout]);
+    try {
+      const result = await client.messages.create({ ...payload, model: attemptModel }, { signal: attemptSignal });
+      attemptSignal.throwIfAborted();
+      if (result.stop_reason === "max_tokens" || result.stop_reason === "pause_turn") continue;
+      const output = result.content.find(block => block.type === "tool_use" && block.name === "recommend");
+      if (result.stop_reason === "tool_use" && output?.type === "tool_use" && output.input && typeof output.input === "object"
+        && "answer" in output.input && typeof output.input.answer === "string" && output.input.answer.trim()) return output.input;
+      if (result.stop_reason === "end_turn" || result.stop_reason === "refusal") {
+        const answer = result.content.flatMap(block => block.type === "text" ? [block.text] : []).join("\n").trim();
+        if (answer) return { answer };
+      }
+    } catch (error) {
+      if (attempt > 0 || deadline.aborted || !(attemptTimeout.aborted || canRetryGeneration(error))) throw error;
+    }
+  }
+  return null;
 }
 
 type Dependencies = {
@@ -126,12 +139,12 @@ export function makeHandler(overrides: Partial<Dependencies> = {}) {
       const answer = resolveAnswer(result, resources);
       if (!answer.answer) {
         recordFailure(reference, "model_output");
-        return json(502, { error: "The assistant couldn’t put together an answer. Try asking again or browse a directory.", reference });
+        return json(502, { error: "No complete reply came through. You can resend your question or browse the directories.", reference });
       }
       return json(200, answer);
     } catch (error) {
       recordFailure(reference, "generation", error);
-      return json(503, { error: "The assistant couldn’t generate a reply just now. Try again in a moment.", reference });
+      return json(503, { error: "No complete reply came through. You can resend your question or browse the directories.", reference });
     }
   };
 }

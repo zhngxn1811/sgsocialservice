@@ -40,7 +40,7 @@ export function makeHandler(load: (today: string) => Promise<AssistantJob[]> = l
 
     const base = (process.env.SITE_URL || process.env.URL || new URL(req.url).origin).replace(/\/$/, "");
     const system = buildSystem({ jobs: pickJobs(open, checked.messages, today, 20), total: open.length, base, today });
-    return streamAnswer("jobs", MODEL, system, checked.messages, req.signal);
+    return streamAnswer("jobs", MODEL, system, checked.messages, req);
   });
 }
 

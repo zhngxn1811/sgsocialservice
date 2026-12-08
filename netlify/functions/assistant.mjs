@@ -70,7 +70,7 @@ export default withCors(async (req, context) => {
   // Count this use for the stats dashboard. Only "+1 assistant use today" is stored, never the case.
   countServerUse("assistant", p => context?.waitUntil?.(p));
 
-  return streamAnswer("referral", MODEL, SYSTEM_BLOCKS, [{ role: "user", content: caseText }], req.signal);
+  return streamAnswer("referral", MODEL, SYSTEM_BLOCKS, [{ role: "user", content: caseText }], req);
 });
 
 export const config = {

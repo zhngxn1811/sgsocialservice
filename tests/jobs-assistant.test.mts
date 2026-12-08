@@ -12,7 +12,10 @@ mock.module('@anthropic-ai/sdk', {
         const reply = replies.shift();
         assert.ok(reply, 'must stop requesting after the answer completes');
         return {
-          async *[Symbol.asyncIterator]() { yield { type: 'content_block_delta', delta: { type: 'text_delta', text: reply.text } }; },
+          async *[Symbol.asyncIterator]() {
+            yield { type: 'content_block_delta', delta: { type: 'text_delta', text: reply.text } };
+            yield { type: 'message_stop' };
+          },
           async finalMessage() { return { stop_reason: reply.stop, content: [{ type: 'text', text: reply.text }] }; },
           abort() {},
         };

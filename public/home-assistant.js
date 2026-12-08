@@ -134,16 +134,17 @@
     appendMessage(message('user', question));
     chat.scrollTop = chat.scrollHeight;
     setStatus('Checking the directories…');
+    const waiting = setTimeout(() => setStatus('Still working on your answer…'), 8_000);
     try {
       const response = await fetch('/api/home-assistant', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: question, history }),
-        signal: AbortSignal.timeout(40_000),
+        signal: AbortSignal.timeout(58_000),
       });
       const data = await response.json().catch(() => null);
       if (!response.ok || typeof data?.answer !== 'string') {
         const fallback = response.status === 404 ? 'The assistant isn’t available on this version of the site.'
           : response.status === 429 ? 'Too many requests right now. Wait a moment and try again.'
-          : 'The assistant couldn’t reply just now. Try again in a moment.';
+          : 'No reply came through. You can resend your question or browse the directories.';
         render(typeof data?.error === 'string' ? data.error : fallback, [], fallbackLinks, data?.reference);
         if (!prompt.value) prompt.value = question;
         return;
@@ -156,9 +157,10 @@
       ].filter(Boolean).join('\n').slice(0, 3000);
       history = [...history, { question, answer }].slice(-2);
     } catch {
-      render('Couldn’t get a reply. Check your connection or try again in a moment.', [], fallbackLinks);
+      render('No reply came through. You can resend your question or browse the directories.', [], fallbackLinks);
       if (!prompt.value) prompt.value = question;
     } finally {
+      clearTimeout(waiting);
       setStatus('');
       busy = false;
       reset.disabled = false;
