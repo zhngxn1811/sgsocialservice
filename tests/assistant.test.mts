@@ -4,11 +4,15 @@ import { readFile } from 'node:fs/promises';
 
 const directory = JSON.parse(await readFile(new URL('../public/services.json', import.meta.url), 'utf8'));
 
-let replies: { text: string; stop: string }[] = [];
+class ProviderError extends Error {
+  status = 529;
+}
+let replies: { text: string; stop: string; error?: Error }[] = [];
 let calls: any[] = [];
 let aborted = false;
 mock.module('@anthropic-ai/sdk', {
   defaultExport: class {
+    static APIError = ProviderError;
     messages = {
       stream(params: any) {
         calls.push(structuredClone(params));
@@ -16,7 +20,8 @@ mock.module('@anthropic-ai/sdk', {
         assert.ok(reply, 'must stop requesting after the answer completes');
         return {
           async *[Symbol.asyncIterator]() {
-            yield { type: 'content_block_delta', delta: { type: 'text_delta', text: reply.text } };
+            if (reply.text) yield { type: 'content_block_delta', delta: { type: 'text_delta', text: reply.text } };
+            if (reply.error) throw reply.error;
           },
           async finalMessage() {
             return { stop_reason: reply.stop, content: [{ type: 'text', text: reply.text }] };
@@ -49,6 +54,24 @@ test('does not continue an answer that ends normally', async () => {
   calls = [];
   assert.equal(await (await post()).text(), 'Complete answer.');
   assert.equal(calls.length, 1);
+});
+
+test('tries the fallback model once if generation fails before writing text', async () => {
+  replies = [{ text: '', stop: '', error: new ProviderError() }, { text: 'Fallback answer.', stop: 'end_turn' }];
+  calls = [];
+  assert.equal(await (await post()).text(), 'Fallback answer.');
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].model, 'claude-haiku-4-5');
+  assert.deepEqual(calls[1].messages, calls[0].messages);
+});
+
+test('preserves partial answers without restarting generation or logging provider text', async context => {
+  const logged = context.mock.method(console, 'error', () => {});
+  replies = [{ text: 'Partial answer.', stop: '', error: new ProviderError('private provider details') }];
+  calls = [];
+  assert.match(await (await post()).text(), /^Partial answer\.\s+\[The assistant couldn't finish/);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(logged.mock.calls[0].arguments[1], { assistant: 'referral', status: 529, partial: true });
 });
 
 test('cancelling the response aborts generation', async () => {

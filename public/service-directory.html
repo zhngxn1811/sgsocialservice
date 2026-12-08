@@ -143,6 +143,7 @@
 </dialog>
 
 <script src="/track.js" defer></script>
+<script src="/md.js" defer></script>
 <script src="/render.js"></script>
 <script src="/submission-form.js"></script>
 <script type="module">
@@ -262,7 +263,8 @@ $("#askBtn").addEventListener("click",async()=>{
     if(!r.ok){const e=await r.json().catch(()=>({}));out.innerHTML=`<p class="err">${esc(e.error||"Something went wrong getting suggestions. Try again in a moment.")}</p>`;return;}
     const reader=r.body.getReader(),dec=new TextDecoder();
     for(;;){const {done,value}=await reader.read();if(done)break;acc+=dec.decode(value,{stream:true});out.innerHTML=md(acc)+DISCLAIM;}
-    out.innerHTML=md(acc)+DISCLAIM;
+    const reply=SGSSMarkdown.assistantReply(acc+dec.decode());
+    out.innerHTML=md(reply.text)+(reply.complete?'':'<p class="err">The assistant couldn’t finish. Try again in a moment.</p>')+(reply.text?DISCLAIM:'');
   }catch(err){
     if(err.name!=="AbortError")out.innerHTML=(acc?md(acc):"")+'<p class="err">The connection dropped. Try again in a moment.</p>';
   }finally{btn.disabled=false;btn.textContent="Find services or draft a letter";}

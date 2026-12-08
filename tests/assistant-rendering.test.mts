@@ -27,3 +27,14 @@ test('keeps incomplete streamed links as text until the destination arrives', ()
   assert.equal(md('[Support](https://example.org'), '<p>[Support](https://example.org</p>');
   assert.match(md('[Support](https://example.org)'), /<a href="https:\/\/example.org"/);
 });
+
+test('separates an interrupted reply from the retry notice', () => {
+  const source = readFileSync(new URL('../public/md.js', import.meta.url), 'utf8');
+  const { assistantReply } = runInNewContext(`${source}\nSGSSMarkdown`);
+  const failure = "\n\n[The assistant couldn't finish. Try again in a moment.]";
+  assert.equal(assistantReply('  ').complete, false);
+  assert.equal(assistantReply(failure).text, '');
+  assert.equal(assistantReply('Partial answer.' + failure).complete, false);
+  assert.equal(assistantReply('Partial answer.' + failure).text, 'Partial answer.');
+  assert.equal(assistantReply('Complete answer.').complete, true);
+});

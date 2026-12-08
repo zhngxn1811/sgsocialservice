@@ -3,6 +3,7 @@ import type { Config } from "@netlify/functions";
 import { lt, sql } from "drizzle-orm";
 import { getDb } from "../../db/index.js";
 import { usageDaily } from "../../db/schema.js";
+import { canRetryGeneration, FALLBACK_MODEL, providerStatus } from "../lib/assistant-generation.mjs";
 import { contextForListings, DIRECTORY_CONTEXT, INSTRUCTIONS, resolveAnswer, validateHistory, validatePrompt } from "../lib/home-assistant.mjs";
 import type { AssistantJob } from "../lib/jobs-assistant.mjs";
 import { loadOpenJobs } from "../lib/open-jobs.mjs";
@@ -30,8 +31,8 @@ type Message = { role: "user" | "assistant"; content: string };
 const model = process.env.HUB_CLAUDE_MODEL || process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
 
 async function recommend(prompt: string, listingsContext: string, signal: AbortSignal, history: Message[]): Promise<unknown> {
-  const client = new Anthropic({ maxRetries: 0, timeout: 25_000 });
-  const result = await client.messages.create({
+  const client = new Anthropic({ maxRetries: 0, timeout: 18_000, logLevel: "off" });
+  const payload: Anthropic.MessageCreateParamsNonStreaming = {
     model,
     max_tokens: 2600,
     system: [
@@ -57,9 +58,15 @@ async function recommend(prompt: string, listingsContext: string, signal: AbortS
       },
     }],
     tool_choice: { type: "auto" },
-  }, { signal });
+  };
+  const result = await client.messages.create(payload, { signal }).catch(error => {
+    if (signal.aborted || model === FALLBACK_MODEL || !canRetryGeneration(error)) throw error;
+    return client.messages.create({ ...payload, model: FALLBACK_MODEL }, { signal, timeout: 8_000 });
+  });
   const output = result.content.find(block => block.type === "tool_use" && block.name === "recommend");
-  return output?.type === "tool_use" ? output.input : null;
+  if (output?.type === "tool_use") return output.input;
+  if (result.stop_reason !== "end_turn") return null;
+  return { answer: result.content.flatMap(block => block.type === "text" ? [block.text] : []).join("\n") };
 }
 
 type Dependencies = {
@@ -70,7 +77,7 @@ type Dependencies = {
 };
 
 function recordFailure(reference: string, stage: string, error?: unknown) {
-  const httpStatus = error instanceof Anthropic.APIError ? error.status : undefined;
+  const httpStatus = providerStatus(error);
   const kind = error instanceof Anthropic.APIConnectionTimeoutError ? "timeout"
     : error instanceof Anthropic.APIConnectionError ? "connection"
     : httpStatus ? "provider_response" : error ? "runtime" : "empty_answer";
