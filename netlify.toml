@@ -48,6 +48,11 @@
   status = 200
 
 [[redirects]]
+  from = "/admin/resources"
+  to = "/admin/resources.html"
+  status = 200
+
+[[redirects]]
   from = "/privacy"
   to = "/privacy.html"
   status = 200

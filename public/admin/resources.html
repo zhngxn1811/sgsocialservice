@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Manage resources · SG Social Services</title>
+  <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/admin/resources.css">
+  <script src="/theme.js"></script>
+  <script src="/admin/resources.js" defer></script>
+</head>
+<body class="resource-admin">
+  <main class="wrap admin-main">
+    <header class="admin-header">
+      <p class="eyebrow">Editorial desk</p>
+      <h1>Manage resources</h1>
+      <p><a href="/admin">Back to admin</a> · <a href="/resources">View public resources</a></p>
+    </header>
+    <form id="load" class="panel admin-login">
+      <label for="key">Admin key</label>
+      <input id="key" type="password" autocomplete="current-password" required>
+      <button class="btn primary" type="submit">Load posts</button>
+    </form>
+    <p id="status" class="admin-status" role="status" aria-live="polite">Enter your admin key to load the editor.</p>
+    <div id="workspace" class="admin-workspace" hidden>
+      <aside class="panel" aria-labelledby="posts-heading">
+        <div class="admin-list-head"><h2 id="posts-heading">Posts</h2><button class="btn" type="button" id="new-post">New post</button></div>
+        <label for="filter">Show posts</label>
+        <select id="filter"><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select>
+        <ul id="posts" class="admin-posts"></ul>
+      </aside>
+      <section class="panel" aria-labelledby="editor-heading">
+        <div class="admin-editor-head"><h2 id="editor-heading" tabindex="-1">New post</h2><a id="public-post" hidden>View published post ↗</a></div>
+        <form id="editor">
+          <fieldset id="fields">
+            <label for="title">Title</label><input id="title" name="title" maxlength="160" required>
+            <label for="author">Byline</label><input id="author" name="author" maxlength="100" required>
+            <label for="summary">Summary</label><textarea id="summary" name="summary" rows="2" maxlength="360" required></textarea>
+            <label for="body">Article</label>
+            <p class="admin-hint" id="formatting">Use a new line for each paragraph. Start headings with <code>## </code> and bullets with <code>- </code>. Use <code>**bold**</code>, <code>*italics*</code> and <code>[link text](https://…)</code> for formatting.</p>
+            <textarea id="body" name="body" rows="16" maxlength="40000" aria-describedby="formatting" required></textarea>
+            <div class="admin-actions">
+              <button class="btn primary" type="submit" value="save" id="save">Save draft</button>
+              <button class="btn" type="submit" value="publish" id="publish">Publish</button>
+              <button class="btn" type="submit" value="archive" id="archive" hidden>Archive</button>
+              <button class="btn admin-delete" type="button" id="remove" hidden>Delete</button>
+            </div>
+          </fieldset>
+        </form>
+        <p id="editor-status" class="admin-status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+    <noscript><p>Enable JavaScript to manage resource posts.</p></noscript>
+  </main>
+</body>
+</html>

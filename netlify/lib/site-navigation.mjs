@@ -3,6 +3,7 @@ const links = [
   ["/service-directory", "Service directory"],
   ["/jobs/", "Jobs board"],
   ["/training/", "Training course directory"],
+  ["/resources", "Resources"],
 ];
 
 export const supportUrl = "https://buymeacoffee.com/sgsocialservices";

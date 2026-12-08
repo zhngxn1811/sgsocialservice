@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Config } from "@netlify/functions";
 import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "../../db/index.js";
+import { manageResources } from "../lib/resources-admin.mjs";
 import { hiddenTrainingCourses, trainingCourses } from "../../db/schema.js";
 import { CATALOGUE } from "../lib/training-assistant.mjs";
 import { courseFields, directoryCourses } from "../lib/training-directory.mjs";
@@ -13,6 +14,7 @@ const json = (status: number, body: unknown) => Response.json(body, { status, he
 export default async (req: Request) => {
   const key = Netlify.env.get("ADMIN_KEY");
   if (!key || req.headers.get("x-admin-key") !== key) return json(401, { error: "Wrong admin key." });
+  if (new URL(req.url).pathname.replace(/\/$/, "") === "/api/admin/resources") return manageResources(req);
   try {
     const db = getDb();
     const today = sgDay();
@@ -72,4 +74,4 @@ export default async (req: Request) => {
   }
 };
 
-export const config: Config = { path: "/api/admin/training-courses" };
+export const config: Config = { path: ["/api/admin/training-courses", "/api/admin/resources"] };
