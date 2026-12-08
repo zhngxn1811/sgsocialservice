@@ -5,8 +5,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Config, Context } from "@netlify/functions";
 import { withCors } from "../lib/cors.mjs";
-import { buildSystem, pickJobs, validateMessages } from "../lib/jobs-assistant.mjs";
-import type { PublicJob } from "../lib/jobs.mjs";
+import { buildSystem, pickJobs, validateMessages, type AssistantJob } from "../lib/jobs-assistant.mjs";
 import { loadOpenJobs } from "../lib/open-jobs.mjs";
 import { assistantCapReached, countServerUse, jobsAssistantDailyCap, sgDay } from "../lib/usage.mjs";
 
@@ -16,7 +15,7 @@ const json = (status: number, body: unknown) => new Response(JSON.stringify(body
   status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
 });
 
-export function makeHandler(load: (today: string) => Promise<PublicJob[]> = loadOpenJobs) {
+export function makeHandler(load: (today: string) => Promise<AssistantJob[]> = loadOpenJobs) {
   return withCors(async (req: Request, context: Context) => {
     if (req.method !== "POST") return json(405, { error: "Use POST." });
 
@@ -32,7 +31,7 @@ export function makeHandler(load: (today: string) => Promise<PublicJob[]> = load
     }
 
     const today = sgDay();
-    let open: PublicJob[];
+    let open: AssistantJob[];
     try { open = await load(today); }
     catch { return json(503, { error: "Jobs couldn't load just now. Try again in a moment." }); }
 

@@ -76,6 +76,8 @@ test('cached system prompt includes the current directory with FSC contacts and 
     assert.ok(system.includes(`${category.id}: ${category.label}`), `missing category ${category.id}`);
   }
   assert.ok(system.includes(`Directory last updated: ${directory.updated}\nDIRECTORY:`));
+  assert.match(system, /\[ambulance-wish-singapore\] Ambulance Wish Singapore.*illness-and-palliative-care/);
+  assert.match(system, /Do not borrow its contact details or eligibility from another entry/);
   const lines = system.split('\nDIRECTORY:\n')[1].split(/\n(?=\[[\w-]+\] )/);
   assert.equal(lines.length, directory.services.length);
   for (const service of directory.services) {

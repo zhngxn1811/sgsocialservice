@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
-import type { PublicJob } from '../netlify/lib/jobs.mts';
+import type { AssistantJob } from '../netlify/lib/jobs-assistant.mts';
 
 let replies: { text: string; stop: string }[] = [];
 let calls: any[] = [];
@@ -24,14 +24,14 @@ mock.module('@anthropic-ai/sdk', {
 const { buildSystem, pickJobs, profileFrom, validateMessages } = await import('../netlify/lib/jobs-assistant.mts');
 const { makeHandler } = await import('../netlify/functions/jobs-assistant.mts');
 
-const j = (o: Partial<PublicJob>): PublicJob => ({
+const j = (o: Partial<AssistantJob>): AssistantJob => ({
   id: 'x', title: 'Job', org: 'Org', org_type: 'social-community', location: 'Singapore', employment_type: 'Full Time',
   salary_min: null, salary_max: null, salary_type: '', summary: '', qualification: 'bachelors', min_years: 2, fresh_grad: false,
   nature: [], skills: [], apply_url: 'https://www.mycareersfuture.gov.sg/job/x', source_name: 'MyCareersFuture', posted_at: '2026-11-20', closes_at: '2026-12-20', ...o,
 });
 const JOBS = [
   j({ id: 'senior-sw', title: 'Senior Social Worker', nature: ['social-work'], min_years: 5 }),
-  j({ id: 'youth-worker', title: 'Youth Worker', nature: ['youth-work'], min_years: 0, fresh_grad: true, qualification: 'diploma', summary: 'Work with youth at risk in the east.' }),
+  j({ id: 'youth-worker', title: 'Youth Worker', nature: ['youth-work'], min_years: 0, fresh_grad: true, qualification: 'diploma', summary: 'Work with youth at risk in the east.', requirements: 'Weekend availability required.\nExperience in outreach preferred.' }),
   j({ id: 'counsellor', title: 'Counsellor (Youth)', nature: ['counselling', 'youth-work'], min_years: 0, fresh_grad: true, summary: 'Counselling for teens.' }),
   j({ id: 'clin-psy', title: 'Clinical Psychologist', nature: ['clinical-psychology'], qualification: 'masters', min_years: 1, org_type: 'healthcare' }),
   j({ id: 'nurse', title: 'Staff Nurse', nature: ['nursing-care'], qualification: 'diploma', org_type: 'healthcare' }),
@@ -96,6 +96,7 @@ test('streams long answers and keeps going past each chunk limit', async () => {
   assert.equal(await res.text(), 'Part one. '.repeat(500) + 'Part two.');
   assert.equal(calls.length, 2);
   assert.match(calls[0].system, /Youth Worker/);
+  assert.match(calls[0].system, /listed requirements: Weekend availability required\. Experience in outreach preferred\./);
   assert.equal(calls[0].messages[0].content, 'Fresh grad, want youth work');
   assert.match(calls[1].messages.at(-1).content, /Continue the previous response exactly/);
 });

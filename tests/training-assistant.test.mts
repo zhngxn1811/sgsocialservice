@@ -60,10 +60,21 @@ test('ranks the advanced ACT workshop for advanced online ACT training', () => {
 });
 
 test('ranks the Ex/RP workshop for OCD training and describes both formats', () => {
-  const messages = [{ role: 'user' as const, content: 'I want Ex/RP training online' }];
-  const [course] = orderCourses(CATALOGUE.courses, messages, '2026-12-07');
-  assert.equal(course.id, 'icpa-exrp-ocd');
-  assert.match(courseLine(course, 0), /format: Online or In person/);
+  for (const approach of ['Ex/RP', 'ERP']) {
+    const [course] = orderCourses(CATALOGUE.courses, [{ role: 'user', content: `I want ${approach} training online` }], '2026-12-08');
+    assert.equal(course.id, 'icpa-exrp-ocd');
+    assert.match(courseLine(course, 0), /format: Online or In person/);
+  }
+});
+
+test('recognises IATP-C by acronym and keeps the current trauma course in the prompt', () => {
+  const messages = [{ role: 'user' as const, content: 'I want IATP-C training' }];
+  assert.ok(profileFrom(messages).approaches.includes('trauma-treatment'));
+  const courses = orderCourses(CATALOGUE.courses, messages, '2026-12-08');
+  assert.equal(courses[0].id, 'icpa-iatp-c');
+  const system = buildSystem({ courses, today: '2026-12-08' });
+  assert.ok(system.includes(courses[0].title));
+  assert.doesNotMatch(system, /Child-Centric Practice/i);
 });
 
 test('the prompt makes it a seasoned adviser that quotes listed fees, funding and accreditation', () => {
