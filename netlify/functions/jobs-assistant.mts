@@ -2,8 +2,8 @@
 //   -> streamed job recommendations (text/plain), from the jobs open on the board today.
 // A separate assistant from the directory's case assistant, with its own daily cap (JOBS_ASSISTANT_DAILY_CAP).
 // The conversation lives in the person's browser. Nothing they type is stored or logged here.
-import Anthropic from "@anthropic-ai/sdk";
 import type { Config, Context } from "@netlify/functions";
+import { streamAnswer } from "../lib/assistant-generation.mjs";
 import { withCors } from "../lib/cors.mjs";
 import { buildSystem, pickJobs, validateMessages, type AssistantJob } from "../lib/jobs-assistant.mjs";
 import { loadOpenJobs } from "../lib/open-jobs.mjs";
@@ -39,52 +39,8 @@ export function makeHandler(load: (today: string) => Promise<AssistantJob[]> = l
     countServerUse("jobs_assistant", p => context?.waitUntil?.(p));
 
     const base = (process.env.SITE_URL || process.env.URL || new URL(req.url).origin).replace(/\/$/, "");
-    const system = buildSystem({ jobs: pickJobs(open, checked.messages, today), total: open.length, base, today });
-    const messages: Anthropic.MessageParam[] = checked.messages.map(m => ({ role: m.role, content: m.content }));
-
-    const anthropic = new Anthropic();
-    const enc = new TextEncoder();
-    let stream: ReturnType<typeof anthropic.messages.stream> | undefined;
-    let cancelled = false;
-
-    const out = new ReadableStream({
-      async start(controller) {
-        try {
-          while (!cancelled) {
-            stream = anthropic.messages.stream({
-              model: MODEL,
-              // A per-request chunk size, not a limit on the answer: a cut-off chunk carries on below.
-              max_tokens: 4096,
-              system,
-              messages,
-            });
-            for await (const ev of stream) {
-              if (cancelled) return;
-              if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") controller.enqueue(enc.encode(ev.delta.text));
-            }
-            const message = await stream.finalMessage();
-            if (cancelled || message.stop_reason !== "max_tokens") break;
-            messages.push(
-              { role: "assistant", content: message.content },
-              { role: "user", content: "Continue the previous response exactly where it stopped, including mid-sentence or mid-word. Do not repeat earlier text or add a continuation preamble. Finish when the person's request has been fully answered." },
-            );
-          }
-        } catch {
-          if (!cancelled) {
-            console.error("jobs assistant generation failed"); // never log the conversation or provider details
-            controller.enqueue(enc.encode("\n\n[The assistant couldn't finish. Try again in a moment.]"));
-          }
-        } finally {
-          if (!cancelled) controller.close();
-        }
-      },
-      cancel() {
-        cancelled = true;
-        stream?.abort();
-      },
-    });
-
-    return new Response(out, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+    const system = buildSystem({ jobs: pickJobs(open, checked.messages, today, 20), total: open.length, base, today });
+    return streamAnswer("jobs", MODEL, system, checked.messages, req.signal);
   });
 }
 

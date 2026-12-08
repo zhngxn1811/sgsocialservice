@@ -261,6 +261,7 @@
     return el;
   }
   async function send() {
+    if (btn.disabled) return;
     const text = ask.value.trim();
     if (text.length < 3) { ask.focus(); return; }
     if (convo.length >= 29) { addMsg("bot", '<p class="err">This conversation is getting long. Press "Start over" to begin a new one.</p>'); return; }
@@ -272,12 +273,13 @@
     bot.scrollIntoView({ block: "nearest" });
     log.scrollTop = log.scrollHeight;
     btn.disabled = true; btn.textContent = "Thinking…"; $("#chatStatus").textContent = "Writing…";
-    ctl?.abort(); ctl = new AbortController();
+    const request = ctl = new AbortController();
     let acc = "";
     try {
-      const r = await fetch("/api/jobs-assistant", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: convo }), signal: ctl.signal });
+      const r = await fetch("/api/jobs-assistant", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: convo }), signal: request.signal });
       if (!r.ok) {
         const e = await r.json().catch(() => ({}));
+          if (request.signal.aborted) return;
         bot.innerHTML = `<p class="err">${esc(e.error || "Something went wrong. Try again in a moment.")}</p>`;
         convo.pop(); ask.value = text; return;
       }
@@ -290,25 +292,35 @@
         bot.innerHTML = md(acc);
         if (stick) log.scrollTop = log.scrollHeight; // follow the answer unless the reader has scrolled up
       }
-      bot.innerHTML = md(acc);
-      convo.push({ role: "assistant", content: acc || "(no reply)" });
+      if (request.signal.aborted) return;
+      const reply = root.SGSSMarkdown.assistantReply(acc + dec.decode());
+      bot.innerHTML = md(reply.text);
+      if (!reply.complete) {
+        bot.innerHTML += '<p class="err">The assistant couldn’t finish. Try again in a moment.</p>';
+        convo.pop(); ask.value = text; return;
+      }
+      convo.push({ role: "assistant", content: reply.text.slice(0, 8000) });
       if (first) btn.textContent = "Send reply";
-    } catch (err) {
-      if (err.name !== "AbortError") {
+    } catch {
+      if (!request.signal.aborted) {
         bot.innerHTML = (acc ? md(acc) : "") + '<p class="err">The connection dropped. Try again in a moment.</p>';
-        if (acc) convo.push({ role: "assistant", content: acc }); else { convo.pop(); ask.value = text; }
+        convo.pop(); ask.value = text;
       }
     } finally {
-      btn.disabled = false;
-      if (btn.textContent === "Thinking…") btn.textContent = convo.length ? "Send reply" : "Find my matches";
-      $("#chatStatus").textContent = "";
-      ask.placeholder = "Reply to refine your shortlist, e.g. \"only roles that welcome fresh grads\"";
+      if (ctl === request) {
+        ctl = null;
+        btn.disabled = false;
+        if (btn.textContent === "Thinking…") btn.textContent = convo.length ? "Send reply" : "Find my matches";
+        $("#chatStatus").textContent = "";
+        ask.placeholder = "Reply to refine your shortlist, e.g. \"only roles that welcome fresh grads\"";
+      }
     }
   }
   btn.addEventListener("click", send);
   ask.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) send(); });
   $("#jobResetBtn").addEventListener("click", () => {
-    ctl?.abort(); convo = [];
+    ctl?.abort(); ctl = null; convo = [];
+    $("#chatStatus").textContent = "";
     log.innerHTML = '<p class="placeholder">Your shortlist will appear here, best matches first, with links to each job and its application page.</p>';
     btn.textContent = "Find my matches"; btn.disabled = false; ask.value = ""; ask.focus();
   });

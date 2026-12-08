@@ -29,5 +29,11 @@
     if (inList) html += "</ul>";
     return html;
   }
-  root.SGSSMarkdown = { esc, md };
+  function assistantReply(value) {
+    const failure = "[The assistant couldn't finish. Try again in a moment.]";
+    const text = value.trim();
+    if (text.endsWith(failure)) return { text: text.slice(0, -failure.length).trimEnd(), complete: false };
+    return { text, complete: Boolean(text) };
+  }
+  root.SGSSMarkdown = { esc, md, assistantReply };
 })(typeof window !== "undefined" ? window : globalThis);

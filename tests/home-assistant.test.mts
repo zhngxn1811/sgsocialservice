@@ -122,6 +122,21 @@ test('a busy day blocks model requests and unavailable jobs need not block other
   assert.equal(log.mock.calls[0].arguments[1].stage, 'jobs_database');
 });
 
+test('falls back on a provider outage and accepts a completed plain-text reply without inventing links', async context => {
+  const models: string[] = [];
+  context.mock.method(Anthropic.Messages.prototype, 'create', async (payload: Anthropic.MessageCreateParams) => {
+    models.push(payload.model);
+    if (models.length === 1) throw new Anthropic.APIError(529, undefined, 'unavailable', undefined);
+    return { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Which area would you like help with?' }] };
+  });
+  const handler = makeHandler({ reserve: async () => true, loadJobs: async () => [] });
+  const response = await handler(request('Hello'));
+  assert.equal(response.status, 200);
+  assert.equal(models.length, 2);
+  assert.equal(models[1], 'claude-haiku-4-5');
+  assert.deepEqual(await response.json(), { answer: 'Which area would you like help with?', matches: [], links: [], nextSteps: [] });
+});
+
 test('uses the current published course list for both recommendations and links', async () => {
   const [removed, other] = CATALOGUE.courses;
   const published = { ...other, id: 'submitted-example', title: 'Published skills workshop' };
