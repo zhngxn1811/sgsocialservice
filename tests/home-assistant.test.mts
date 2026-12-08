@@ -96,6 +96,7 @@ test('the handler supplies live jobs and returns only server-resolved links', as
 
 test('the Claude adapter requests structured answers without forcing tool selection', async context => {
   const create = context.mock.method(Anthropic.Messages.prototype, 'create', async (_payload: Anthropic.MessageCreateParams) => ({
+    stop_reason: 'tool_use',
     content: [{ type: 'tool_use', name: 'recommend', input: { answer: 'Start here.', matches: [{ ref: 'S1' }, { ref: 'J1' }, { ref: 'C1' }] } }],
   }));
   const handler = makeHandler({ reserve: async () => true, loadJobs: async () => [job] });
@@ -106,6 +107,23 @@ test('the Claude adapter requests structured answers without forcing tool select
   assert.ok(Array.isArray(payload.system));
   assert.match(payload.system[0].text, /Always call recommend exactly once/);
   assert.deepEqual((await response.json()).matches.map((match: { type: string }) => match.type), ['Service', 'Job', 'Course']);
+});
+
+test('recovers from a token-limited tool reply without presenting it as complete', async context => {
+  const models: string[] = [];
+  context.mock.method(Anthropic.Messages.prototype, 'create', async (payload: Anthropic.MessageCreateParams) => {
+    models.push(payload.model);
+    const partial = models.length === 1;
+    return {
+      stop_reason: partial ? 'max_tokens' : 'tool_use',
+      content: [{ type: 'tool_use', name: 'recommend', input: { answer: partial ? 'Unfinished' : 'Complete recommendation.' } }],
+    };
+  });
+  const handler = makeHandler({ reserve: async () => true, loadJobs: async () => [] });
+  const response = await handler(request());
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).answer, 'Complete recommendation.');
+  assert.equal(models.length, 2);
 });
 
 test('a busy day blocks model requests and unavailable jobs need not block other matches', async context => {

@@ -37,4 +37,9 @@ test('separates an interrupted reply from the retry notice', () => {
   assert.equal(assistantReply('Partial answer.' + failure).complete, false);
   assert.equal(assistantReply('Partial answer.' + failure).text, 'Partial answer.');
   assert.equal(assistantReply('Complete answer.').complete, true);
+  assert.equal(assistantReply('Partial answer.', true).complete, false);
+  assert.equal(assistantReply('Partial answer.\n\n[SGSS rep', true).text, 'Partial answer.');
+  const done = assistantReply('Complete answer.\n\n[SGSS reply complete]', true);
+  assert.equal(done.complete, true);
+  assert.equal(done.text, 'Complete answer.');
 });

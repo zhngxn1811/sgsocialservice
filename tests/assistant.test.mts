@@ -7,21 +7,23 @@ const directory = JSON.parse(await readFile(new URL('../public/services.json', i
 class ProviderError extends Error {
   status = 529;
 }
-let replies: { text: string; stop: string; error?: Error }[] = [];
+let replies: { text: string; stop: string; error?: Error; truncated?: boolean; stalls?: boolean }[] = [];
 let calls: any[] = [];
 let aborted = false;
 mock.module('@anthropic-ai/sdk', {
   defaultExport: class {
     static APIError = ProviderError;
     messages = {
-      stream(params: any) {
+      stream(params: any, { signal }: { signal: AbortSignal }) {
         calls.push(structuredClone(params));
         const reply = replies.shift();
         assert.ok(reply, 'must stop requesting after the answer completes');
         return {
           async *[Symbol.asyncIterator]() {
             if (reply.text) yield { type: 'content_block_delta', delta: { type: 'text_delta', text: reply.text } };
+            if (reply.stalls) await new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
             if (reply.error) throw reply.error;
+            if (!reply.truncated) yield { type: 'message_stop' };
           },
           async finalMessage() {
             return { stop_reason: reply.stop, content: [{ type: 'text', text: reply.text }] };
@@ -33,8 +35,9 @@ mock.module('@anthropic-ai/sdk', {
   },
 });
 const { default: handler } = await import('../netlify/functions/assistant.mjs');
-const post = () => handler(new Request('https://example.test/api/assistant', {
+const post = (withStatus = false) => handler(new Request('https://example.test/api/assistant', {
   method: 'POST', body: JSON.stringify({ caseText: 'An adult needs support with family conflict.' }),
+  headers: withStatus ? { Accept: 'text/plain; sgss-status=1' } : undefined,
 }));
 
 test('streams long answers and continues every token-limited chunk until completion', async () => {
@@ -65,13 +68,45 @@ test('tries the fallback model once if generation fails before writing text', as
   assert.deepEqual(calls[1].messages, calls[0].messages);
 });
 
-test('preserves partial answers without restarting generation or logging provider text', async context => {
+test('streams the draft immediately and resumes from its exact text after a stall', async context => {
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  replies = [{ text: 'Partial answer', stop: '', stalls: true }, { text: ' completed.', stop: 'end_turn' }];
+  calls = [];
+  const reader = (await post(true)).body!.getReader();
+  const decoder = new TextDecoder();
+  assert.equal(decoder.decode((await reader.read()).value), 'Partial answer');
+  assert.equal(calls.length, 1);
+  context.mock.timers.tick(24_000);
+  assert.equal(decoder.decode((await reader.read()).value), ' completed.');
+  assert.equal(decoder.decode((await reader.read()).value), '\n\n[SGSS reply complete]');
+  assert.equal((await reader.read()).done, true);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].model, 'claude-haiku-4-5');
+  assert.deepEqual(calls[1].messages[1], { role: 'assistant', content: [{ type: 'text', text: 'Partial answer' }] });
+});
+
+test('recovers on a premature upstream EOF even if it reported a stop reason', async () => {
+  replies = [{ text: 'First part.', stop: 'end_turn', truncated: true }, { text: ' Second part.', stop: 'end_turn' }];
+  calls = [];
+  assert.equal(await (await post()).text(), 'First part. Second part.');
+  assert.equal(calls.length, 2);
+});
+
+test('preserves partial answers if recovery also fails, without logging provider text', async context => {
   const logged = context.mock.method(console, 'error', () => {});
-  replies = [{ text: 'Partial answer.', stop: '', error: new ProviderError('private provider details') }];
+  replies = [{ text: 'Partial answer.', stop: '', error: new ProviderError() }, { text: '', stop: '', error: new ProviderError('private provider details') }];
   calls = [];
   assert.match(await (await post()).text(), /^Partial answer\.\s+\[The assistant couldn't finish/);
-  assert.equal(calls.length, 1);
+  assert.equal(calls.length, 2);
   assert.deepEqual(logged.mock.calls[0].arguments[1], { assistant: 'referral', status: 529, partial: true });
+});
+
+test('opted-in browser streams return only the draft when the provider cannot recover', async context => {
+  context.mock.method(console, 'error', () => {});
+  replies = [{ text: 'Partial answer.', stop: '', error: new ProviderError() }, { text: '', stop: '', error: new ProviderError() }];
+  calls = [];
+  assert.equal(await (await post(true)).text(), 'Partial answer.');
+  assert.equal(calls.length, 2);
 });
 
 test('cancelling the response aborts generation', async () => {

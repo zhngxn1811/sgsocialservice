@@ -39,7 +39,7 @@ export function makeHandler(load: () => Promise<Course[]> = loadPublishedCourses
     countServerUse("training_assistant", p => context?.waitUntil?.(p));
 
     const system = buildSystem({ courses: orderCourses(courses, checked.messages, today), today });
-    return streamAnswer("training", MODEL, system, checked.messages, req.signal);
+    return streamAnswer("training", MODEL, system, checked.messages, req);
   });
 }
 

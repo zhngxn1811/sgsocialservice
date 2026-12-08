@@ -257,16 +257,17 @@ $("#askBtn").addEventListener("click",async()=>{
   const btn=$("#askBtn");btn.disabled=true;btn.textContent="Thinking…";
   out.innerHTML='<p class="placeholder">Preparing service guidance or a referral-letter draft…</p>';
   abortCtl?.abort();abortCtl=new AbortController();
+  const {assistantReply,interruptionNotice,streamAccept}=SGSSMarkdown;
   let acc="";
   try{
-    const r=await fetch("/api/assistant",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({caseText:text}),signal:abortCtl.signal});
+    const r=await fetch("/api/assistant",{method:"POST",headers:{"Content-Type":"application/json",Accept:streamAccept},body:JSON.stringify({caseText:text}),signal:abortCtl.signal});
     if(!r.ok){const e=await r.json().catch(()=>({}));out.innerHTML=`<p class="err">${esc(e.error||"Something went wrong getting suggestions. Try again in a moment.")}</p>`;return;}
     const reader=r.body.getReader(),dec=new TextDecoder();
-    for(;;){const {done,value}=await reader.read();if(done)break;acc+=dec.decode(value,{stream:true});out.innerHTML=md(acc)+DISCLAIM;}
-    const reply=SGSSMarkdown.assistantReply(acc+dec.decode());
-    out.innerHTML=md(reply.text)+(reply.complete?'':'<p class="err">The assistant couldn’t finish. Try again in a moment.</p>')+(reply.text?DISCLAIM:'');
+    for(;;){const {done,value}=await reader.read();if(done)break;acc+=dec.decode(value,{stream:true});const draft=assistantReply(acc,true).text;if(draft)out.innerHTML=md(draft)+DISCLAIM;}
+    const reply=assistantReply(acc+dec.decode(),true);
+    out.innerHTML=md(reply.text)+(reply.complete?'':`<p class="err">${interruptionNotice(reply.text)}</p>`)+(reply.text?DISCLAIM:'');
   }catch(err){
-    if(err.name!=="AbortError")out.innerHTML=(acc?md(acc):"")+'<p class="err">The connection dropped. Try again in a moment.</p>';
+    if(err.name!=="AbortError"){const draft=assistantReply(acc,true).text;out.innerHTML=md(draft)+`<p class="err">${interruptionNotice(draft)}</p>`+(draft?DISCLAIM:'');}
   }finally{btn.disabled=false;btn.textContent="Find services or draft a letter";}
 });
 $("#clearBtn").addEventListener("click",()=>{$("#caseText").value="";$("#caseText").focus();});

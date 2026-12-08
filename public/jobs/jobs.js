@@ -274,12 +274,13 @@
     log.scrollTop = log.scrollHeight;
     btn.disabled = true; btn.textContent = "Thinking…"; $("#chatStatus").textContent = "Writing…";
     const request = ctl = new AbortController();
+    const { assistantReply, interruptionNotice, streamAccept } = root.SGSSMarkdown;
     let acc = "";
     try {
-      const r = await fetch("/api/jobs-assistant", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: convo }), signal: request.signal });
+      const r = await fetch("/api/jobs-assistant", { method: "POST", headers: { "Content-Type": "application/json", Accept: streamAccept }, body: JSON.stringify({ messages: convo }), signal: request.signal });
       if (!r.ok) {
         const e = await r.json().catch(() => ({}));
-          if (request.signal.aborted) return;
+        if (request.signal.aborted) return;
         bot.innerHTML = `<p class="err">${esc(e.error || "Something went wrong. Try again in a moment.")}</p>`;
         convo.pop(); ask.value = text; return;
       }
@@ -289,21 +290,23 @@
         if (done) break;
         const stick = nearBottom();
         acc += dec.decode(value, { stream: true });
-        bot.innerHTML = md(acc);
+        const draft = assistantReply(acc, true).text;
+        if (draft) bot.innerHTML = md(draft);
         if (stick) log.scrollTop = log.scrollHeight; // follow the answer unless the reader has scrolled up
       }
       if (request.signal.aborted) return;
-      const reply = root.SGSSMarkdown.assistantReply(acc + dec.decode());
+      const reply = assistantReply(acc + dec.decode(), true);
       bot.innerHTML = md(reply.text);
       if (!reply.complete) {
-        bot.innerHTML += '<p class="err">The assistant couldn’t finish. Try again in a moment.</p>';
+        bot.innerHTML += `<p class="err">${interruptionNotice(reply.text)}</p>`;
         convo.pop(); ask.value = text; return;
       }
       convo.push({ role: "assistant", content: reply.text.slice(0, 8000) });
       if (first) btn.textContent = "Send reply";
     } catch {
       if (!request.signal.aborted) {
-        bot.innerHTML = (acc ? md(acc) : "") + '<p class="err">The connection dropped. Try again in a moment.</p>';
+        const draft = assistantReply(acc, true).text;
+        bot.innerHTML = md(draft) + `<p class="err">${interruptionNotice(draft)}</p>`;
         convo.pop(); ask.value = text;
       }
     } finally {
