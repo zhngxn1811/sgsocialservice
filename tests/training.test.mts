@@ -9,9 +9,13 @@ runInNewContext(readFileSync(new URL('../public/training/training.js', import.me
 const T = ctx.SGSSTraining;
 const TODAY = '2026-11-28';
 
-test('the catalogue excludes SSI TMS links but keeps other SSI courses', () => {
+test('the catalogue links to the SSI training calendar without listing individual TMS courses', () => {
   assert.ok(data.courses.some((course: { provider_type: string }) => course.provider_type === 'ssi'));
-  for (const listing of [...data.courses, ...data.calendars]) {
+  const tmsCalendars = data.calendars.filter((calendar: { url: string }) => new URL(calendar.url).hostname === 'tms.ssi.gov.sg');
+  assert.deepEqual(tmsCalendars.map((calendar: { name: string; url: string }) => ({ name: calendar.name, url: calendar.url })), [
+    { name: 'NCSS Social Service Institute', url: 'https://tms.ssi.gov.sg/' },
+  ]);
+  for (const listing of data.courses) {
     assert.notEqual(new URL(listing.url).hostname, 'tms.ssi.gov.sg');
   }
 });

@@ -309,6 +309,11 @@
   },
   "calendars": [
     {
+      "name": "NCSS Social Service Institute",
+      "about": "Browse upcoming SSI courses, check intake dates, and register through the Training Management System (TMS).",
+      "url": "https://tms.ssi.gov.sg/"
+    },
+    {
       "name": "SASW training calendar",
       "about": "Social work training, from ethics and supervision to trauma and groupwork.",
       "url": "https://sasw.org.sg/training-programmes/"
