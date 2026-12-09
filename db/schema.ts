@@ -1,6 +1,14 @@
 import { boolean, check, date, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
+export const referralLeads = pgTable('referral_leads', {
+  id: text('id').primaryKey(),
+  created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+  first_name: text('first_name').notNull(),
+  last_name: text('last_name').notNull(),
+  email: text('email').notNull(),
+}, table => [index('referral_leads_created_at_idx').on(table.created_at, table.id)]);
+
 export const trainingCourses = pgTable('training_courses', {
   id: text('id').primaryKey(),
   created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().defaultNow(),
