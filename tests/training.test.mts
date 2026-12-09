@@ -9,6 +9,13 @@ runInNewContext(readFileSync(new URL('../public/training/training.js', import.me
 const T = ctx.SGSSTraining;
 const TODAY = '2026-11-28';
 
+test('the catalogue excludes SSI TMS links but keeps other SSI courses', () => {
+  assert.ok(data.courses.some((course: { provider_type: string }) => course.provider_type === 'ssi'));
+  for (const listing of [...data.courses, ...data.calendars]) {
+    assert.notEqual(new URL(listing.url).hostname, 'tms.ssi.gov.sg');
+  }
+});
+
 test('every course is complete and uses the agreed labels', () => {
   const tax = data.taxonomy;
   const ids = (k: string) => new Set(tax[k].map((o: any) => o.id));
@@ -46,8 +53,8 @@ test('filters combine the way people expect', () => {
   assert.ok(ids({ approach: ['play-therapy'], profession: ['psychologists'] }).every((id: string) => /play|gestalt/.test(id)));
   assert.deepEqual(ids({ provider: ['healthcare'] }).sort(), ['kkh-tf-cbt', 'sgh-essential-counselling', 'sgh-grief-sensitivity', 'sgh-sfbt-part-1']);
   assert.ok(ids({ upcoming: true }).every((id: string) => all.find((c: any) => c.id === id).next_date >= TODAY));
-  assert.ok(ids({ q: 'TGS-2020500646' }).includes('ssi-mi-intro'));
-  assert.ok(ids({ q: 'motivational' }).includes('ssi-mi-intro'), 'searches the summary and title');
+  assert.ok(ids({ q: 'TGS-2020500644' }).includes('ssi-counselling-skills-intro'));
+  assert.ok(ids({ q: 'micro-counselling' }).includes('suss-micro-skills'), 'searches the summary and title');
   assert.equal(ids({ approach: ['cbt'], level: ['qualification'], funding: ['pcg'] }).length, 0);
 });
 

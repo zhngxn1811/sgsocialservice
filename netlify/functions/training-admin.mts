@@ -5,8 +5,7 @@ import { getDb } from "../../db/index.js";
 import { manageResources } from "../lib/resources-admin.mjs";
 import { hiddenTrainingCourses, trainingCourses } from "../../db/schema.js";
 import { CATALOGUE } from "../lib/training-assistant.mjs";
-import { courseFields, directoryCourses } from "../lib/training-directory.mjs";
-import { getCatalogue, listedTmsIds, unlisted } from "../lib/training-links.mjs";
+import { courseFields, directoryCourses, isTmsUrl } from "../lib/training-directory.mjs";
 import { sgDay } from "../lib/usage.mjs";
 
 const json = (status: number, body: unknown) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -19,18 +18,13 @@ export default async (req: Request) => {
     const db = getDb();
     const today = sgDay();
     if (req.method === "GET") {
-      const [{ courses, hidden }, submissions, tms] = await Promise.all([
+      const [{ courses, hidden }, submissions] = await Promise.all([
         directoryCourses(true, db),
         db.select().from(trainingCourses).orderBy(desc(trainingCourses.created_at)),
-        getCatalogue(today).catch(() => null),
       ]);
-      const automatic = tms ? unlisted(tms, today, listedTmsIds({ courses })).map(course => ({
-        ...course, id: `tms-${course.id}`, provider: "NCSS Social Service Institute",
-      })) : [];
       return json(200, {
         submissions: submissions.filter(row => row.email !== null),
-        listings: [...courses, ...automatic].map(({ id, title, provider, url }) => ({ id, title, provider, url, hidden: hidden.has(id) })),
-        tmsAvailable: !!tms,
+        listings: courses.map(({ id, title, provider, url }) => ({ id, title, provider, url, hidden: hidden.has(id) })),
       });
     }
     if (req.method !== "POST") return json(405, { error: "Method not allowed." });
@@ -41,6 +35,7 @@ export default async (req: Request) => {
     if (!body || typeof body !== "object" || Array.isArray(body)) return json(400, { error: "Invalid course action." });
 
     if (body.action === "add") {
+      if (typeof body.url === "string" && isTmsUrl(body.url)) return json(400, { error: "SSI TMS courses are no longer listed." });
       const details = courseFields(body);
       if (!details) return json(400, { error: "Enter a title, provider, description and valid HTTPS course link." });
       await db.insert(trainingCourses).values({ ...details, id: `listing-${randomUUID()}`, status: "published", published_on: today });
@@ -50,6 +45,11 @@ export default async (req: Request) => {
     const id = body.id;
     if (typeof id !== "string" || !/^[a-z0-9-]{1,150}$/i.test(id)) return json(400, { error: "Invalid course ID." });
     if (body.action === "publish" || body.action === "reject") {
+      if (body.action === "publish") {
+        const [pending] = await db.select({ url: trainingCourses.url }).from(trainingCourses)
+          .where(and(eq(trainingCourses.id, id), eq(trainingCourses.status, "pending")));
+        if (pending && isTmsUrl(pending.url)) return json(400, { error: "SSI TMS courses are no longer listed." });
+      }
       const changes = body.action === "publish" ? { status: "published", published_on: today } : { status: "rejected" };
       const updated = await db.update(trainingCourses).set(changes)
         .where(and(eq(trainingCourses.id, id), eq(trainingCourses.status, "pending"))).returning({ id: trainingCourses.id });
@@ -60,7 +60,7 @@ export default async (req: Request) => {
       return json(200, { ok: true });
     }
     if (body.action === "remove") {
-      if (!CATALOGUE.courses.some(course => course.id === id) && !id.startsWith("tms-")) {
+      if (!CATALOGUE.courses.some(course => course.id === id)) {
         const [listing] = await db.select({ id: trainingCourses.id }).from(trainingCourses)
           .where(and(eq(trainingCourses.id, id), eq(trainingCourses.status, "published")));
         if (!listing) return json(404, { error: "Listing not found." });

@@ -82,7 +82,6 @@ summary{cursor:pointer;color:var(--teal);font-weight:600;margin:20px 0 8px}
       </form>
     </details>
     <div class="row"><label for="listingSearch">Find a listing</label><input type="search" id="listingSearch" placeholder="Course or provider"><span id="listingCount" class="muted" role="status"></span></div>
-    <p class="muted" id="tmsNotice" hidden>SSI’s automatic catalogue is unavailable. Refresh to try again.</p>
     <div class="tablewrap" id="listings" tabindex="0" role="region" aria-labelledby="listingsTitle"><table aria-labelledby="listingsTitle">
       <thead><tr><th>Course</th><th>Visibility / action</th></tr></thead>
       <tbody id="courseListings"></tbody>
@@ -92,13 +91,13 @@ summary{cursor:pointer;color:var(--teal);font-weight:600;margin:20px 0 8px}
 
   <section id="trainingLinks" aria-labelledby="linkTitle">
   <h2 id="linkTitle">Training link health</h2>
-  <p class="muted">Every morning from 6:30am Singapore time, the checker opens course pages and training calendar links from <a href="/training/">/training/</a>. For SSI course pages, it asks the Training Management System (TMS) whether the course is still published.</p>
+  <p class="muted">Every morning from 6:30am Singapore time, the checker opens course pages and training calendar links from <a href="/training/">/training/</a>.</p>
   <div class="row"><button type="button" id="checkNow" disabled>Check all links now</button><span id="checkMsg" role="status"></span></div>
   <div class="stats" id="stats" hidden></div>
   <p class="muted" id="checkedAt"></p>
 
   <h2 id="brokenTitle">Not working</h2>
-  <p class="muted">Pages that are gone (404 or 410), return a server error, or are no longer published on the TMS. Update or remove these listings.</p>
+  <p class="muted">Pages that are gone (404 or 410) or return a server error. Update or remove these listings.</p>
   <div class="tablewrap"><table aria-labelledby="brokenTitle">
     <thead><tr><th>Listing</th><th>Link</th><th>Problem</th><th>Failing since (SGT)</th></tr></thead>
     <tbody id="brokenRows"><tr><td colspan="4" class="muted">Enter your admin key to load the report.</td></tr></tbody>
@@ -109,13 +108,6 @@ summary{cursor:pointer;color:var(--teal);font-weight:600;margin:20px 0 8px}
   <div class="tablewrap"><table aria-labelledby="unverifiedTitle">
     <thead><tr><th>Listing</th><th>Link</th><th>What happened</th><th>Since (SGT)</th></tr></thead>
     <tbody id="unverifiedRows"><tr><td colspan="4" class="muted">Enter your admin key to load the report.</td></tr></tbody>
-  </table></div>
-
-  <h2 id="ssiTitle">SSI listings without a TMS course page</h2>
-  <p class="muted">These SSI listings link to a general page because the course wasn't found on the TMS. If SSI publishes it again, swap in its TMS course page link (<code>https://tms.ssi.gov.sg/student/course/detail/…</code>).</p>
-  <div class="tablewrap"><table aria-labelledby="ssiTitle">
-    <thead><tr><th>Listing</th><th>Current link</th></tr></thead>
-    <tbody id="ssiRows"><tr><td colspan="2" class="muted">Enter your admin key to load the report.</td></tr></tbody>
   </table></div>
 
   <details id="okBox">
@@ -139,7 +131,7 @@ const headers=()=>({"x-admin-key":$("#key").value});
 const empty=(cols,text)=>`<tr><td colspan="${cols}" class="muted">${esc(text)}</td></tr>`;
 const safe=u=>/^https:\/\//.test(String(u||""));
 const link=u=>safe(u)?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`:esc(u);
-const label=r=>`<strong>${esc(r.title)}</strong><div class="muted">${esc(r.kind==="calendar"?"Training calendar":r.provider)}${r.tms?" · TMS":""}</div>`;
+const label=r=>`<strong>${esc(r.title)}</strong><div class="muted">${esc(r.kind==="calendar"?"Training calendar":r.provider)}</div>`;
 const problemRow=r=>`<tr><td>${label(r)}</td><td>${link(r.url)}</td><td><span class="pill ${esc(r.state)}">${esc(r.detail)}</span></td><td class="muted">${esc(fmt(r.failing_since))}</td></tr>`;
 const courseApi="/api/admin/training-courses";
 const actionButton=(action,id,text)=>`<button type="button" data-action="${action}" data-id="${esc(id)}">${text}</button>`;
@@ -162,7 +154,6 @@ function renderListings(){
   const query=$("#listingSearch").value.trim().toLowerCase();
   const listings=courseData.listings.filter(course=>`${course.title} ${course.provider}`.toLowerCase().includes(query));
   $("#listingCount").textContent=`${listings.length} of ${courseData.listings.length} listings`;
-  $("#tmsNotice").hidden=courseData.tmsAvailable;
   $("#courseListings").innerHTML=listings.map(course=>`<tr><td><strong>${esc(course.title)}</strong><div class="muted">${esc(course.provider)}</div>${link(course.url)}</td>
     <td class="course-actions"><div class="muted">${course.hidden?"Removed":"Visible"}</div>${course.hidden?actionButton("restore",course.id,"Restore"):actionButton("remove",course.id,"Remove")}</td></tr>`).join("")||empty(2,"No listings match your search.");
 }
@@ -230,9 +221,7 @@ $("#key").addEventListener("input",()=>{
 });
 
 function render(body){
-  const report=body.report, ssi=body.ssi_without_tms||[];
-  $("#ssiTitle").textContent=`SSI listings without a TMS course page (${ssi.length})`;
-  $("#ssiRows").innerHTML=ssi.length?ssi.map(c=>`<tr><td><strong>${esc(c.title)}</strong></td><td>${link(c.url)}</td></tr>`).join(""):empty(2,"Every SSI listing links to its TMS course page.");
+  const report=body.report;
   if(!report){
     lastChecked=null;
     $("#stats").hidden=true;
@@ -247,7 +236,6 @@ function render(body){
   $("#stats").hidden=false;
   $("#stats").innerHTML=[
     ["broken","Not working",broken.length],["unverified","Couldn't check",unverified.length],["ok","Working",ok.length],
-    ["","Courses published on the TMS",report.tms_courses??"—"],
   ].map(([cls,name,n])=>`<div class="stat ${cls}"><b>${esc(n)}</b>${esc(name)}</div>`).join("");
   $("#checkedAt").textContent=`Last checked ${fmt(report.checked_at)} (${report.results.length} links).`;
   $("#brokenTitle").textContent=`Not working (${broken.length})`;

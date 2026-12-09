@@ -3,6 +3,18 @@ import { getDb } from "../../db/index.js";
 import { hiddenTrainingCourses, trainingCourses } from "../../db/schema.js";
 import { CATALOGUE, type Course } from "./training-assistant.mjs";
 
+function isTmsHost(hostname: string) {
+  return hostname.replace(/\.$/, "") === "tms.ssi.gov.sg";
+}
+
+export function isTmsUrl(url: string) {
+  try {
+    return isTmsHost(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
 export function courseFields(input: unknown) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const body = input as Record<string, unknown>;
@@ -15,7 +27,7 @@ export function courseFields(input: unknown) {
   if (!title || !provider || !description || !rawUrl || dates === null || fees === null) return null;
   try {
     const url = new URL(rawUrl);
-    if (url.protocol !== "https:" || url.username || url.password || url.href.length > 600) return null;
+    if (url.protocol !== "https:" || url.username || url.password || url.href.length > 600 || isTmsHost(url.hostname)) return null;
     return { title, provider, description, dates, fees, url: url.href };
   } catch {
     return null;
@@ -54,7 +66,7 @@ export async function directoryCourses(includeHidden = false, db = getDb()) {
     db.select().from(trainingCourses).where(eq(trainingCourses.status, "published")),
     hiddenCourseIds(db),
   ]);
-  const courses = CATALOGUE.courses.concat(published.map(publicCourse));
+  const courses = CATALOGUE.courses.concat(published.map(publicCourse)).filter(course => !isTmsUrl(course.url));
   return { courses: includeHidden ? courses : courses.filter(course => !hidden.has(course.id)), hidden };
 }
 

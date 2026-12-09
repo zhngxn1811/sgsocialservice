@@ -24,7 +24,7 @@
       <div class="job-post-fields">
         <label>Course title<input name="course-title" required maxlength="200"></label>
         <label>Training provider<input name="provider" required maxlength="200"></label>
-        <label class="job-post-wide">Official course or registration link<input name="course-url" type="url" required maxlength="600" pattern="https://.+" placeholder="https://…"></label>
+        <label class="job-post-wide">Official course or registration link<input name="course-url" type="url" required maxlength="600" pattern="https://.+" placeholder="https://…" aria-describedby="course-link-note"><small id="course-link-note">SSI Training Management System (TMS) links are not accepted.</small></label>
         <label>Dates or intake (optional)<input name="dates" maxlength="150" placeholder="e.g. March 2027 or self-paced"></label>
         <label>Fees and funding (optional)<input name="fees" maxlength="200" placeholder="e.g. S$250, SkillsFuture eligible"></label>
         <label class="job-post-wide">Who it is for and what they’ll learn<textarea name="description" required maxlength="2500"></textarea></label>
