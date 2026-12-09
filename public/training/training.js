@@ -58,7 +58,6 @@
   }
 
   function card(c, tax, today) {
-    if (c.source === "tms") return tmsCard(c, tax, today);
     const lab = (list, id) => (list.find(x => x.id === id) || {}).label || id;
     const soon = isUpcoming(c, today) && daysUntil(c.next_date, today) <= 45;
     const audience = c.professions.map(p => lab(tax.professions, p).toLowerCase()).join(", ");
@@ -90,65 +89,13 @@
 
   const fmtDate = d => { const [y, m, day] = d.split("-"); return `${+day} ${MONTHS[+m - 1]} ${y}`; };
 
-  // ---------- SSI courses on the TMS (from /api/training/tms-courses) ----------
-  // The TMS publishes a title, course code, area and delivery type, so topics and format are worked out from those.
-  // It doesn't say who a course is for, its level, fees or funding, so TMS courses don't match those filters.
-  const TMS_TOPICS = [
-    [/counsell/i, "counselling-skills"], [/\bcbt\b|cognitive.behaviou?r/i, "cbt"], [/motivational interview/i, "mi"],
-    [/play therap|play-based/i, "play-therapy"], [/gestalt/i, "gestalt"], [/trauma/i, "trauma"],
-    [/suicid|crisis|self-harm/i, "suicide-crisis"], [/mental health|mental wellness|anxiety|depress|psychiatr/i, "mental-health"],
-    [/assessment|formulation/i, "case-formulation"], [/cultur|diversity/i, "multicultural"],
-    [/case ?work|case management/i, "casework"], [/group ?work/i, "groupwork"], [/communit/i, "community-work"],
-    [/famil|parent|marri|couple/i, "family"], [/child protection|abuse|safeguard|maltreat/i, "child-protection"],
-    [/grief|loss|bereave|end.of.life|palliative/i, "grief"], [/supervis/i, "supervision"], [/ethic/i, "ethics"],
-    [/self.care|resilien|burnout|well-?being/i, "self-care"], [/financ|money|debt/i, "financial-capability"],
-    [/digital|\bai\b|artificial intelligence|technolog|\bdata\b/i, "tech"],
-  ];
-  const TMS_AREA_TOPICS = { "Family": "family", "Mental Health": "mental-health" };
-  const tmsFormat = type => /classroom/i.test(type) ? (/e-learning/i.test(type) ? "blended" : "in-person") : "online";
-
-  // Turns a TMS course into a directory course, so it shares the main list, search, filters and sorts.
-  function fromTms(c, today) {
-    const title = String(c.title || ""), category = String(c.category || ""), type = String(c.type || "");
-    const approaches = TMS_TOPICS.filter(([re]) => re.test(title)).map(([, id]) => id);
-    if (TMS_AREA_TOPICS[category] && !approaches.includes(TMS_AREA_TOPICS[category])) approaches.push(TMS_AREA_TOPICS[category]);
-    const next = c.next_intake && c.next_intake >= today ? c.next_intake : null;
-    return {
-      id: `tms-${c.id}`, source: "tms", title, provider: "NCSS Social Service Institute", provider_type: "ssi",
-      summary: "", approaches, professions: [], level: null, format: tmsFormat(type), duration: "", cpd: "",
-      next_date: next, open: !!c.open,
-      next_run: next ? `${fmtDate(next)}${c.open ? ", open for application" : ""}` : c.open ? "Open for application. See the TMS for dates" : "See the TMS for upcoming intakes",
-      funding: [], course_code: String(c.code || ""), url: c.url, fees: [], fees_note: "", accreditation: [], grants: [],
-      category, type,
-    };
-  }
-
-  // A simpler card: the TMS doesn't publish fees, audience or accreditation, so those live on the TMS page.
-  function tmsCard(c, tax, today) {
-    if (!root.SGSSTmsCourses.isTmsUrl(c.url)) return "";
-    const lab = (list, id) => (list.find(x => x.id === id) || {}).label || id;
-    const soon = isUpcoming(c, today) && daysUntil(c.next_date, today) <= 45;
-    const tags = c.approaches.slice(0, 3).map(a => lab(tax.approaches, a));
-    if (c.category && !TMS_AREA_TOPICS[c.category]) tags.push(c.category);
-    const facts = [lab(tax.formats, c.format), c.type].filter(Boolean);
-    return `<article class="job-card course-card tms-card" id="c-${esc(c.id)}">
-      <h3>${esc(c.title)}</h3>
-      <p class="provider">${esc(c.provider)} <span class="source">· on SSI's Training Management System</span></p>
-      <div class="tags">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}${c.open ? '<span class="tag open">Open for application</span>' : ""}</div>
-      <p class="next${soon ? " soon" : ""}"><strong>Next intake:</strong> ${esc(c.next_run)}</p>
-      <div class="facts">${facts.map(x => `<span>${esc(x)}</span>`).join("")}</div>
-      <p class="fee-note">Fees, funding and who it's for are on the course's TMS page.</p>
-      <div class="actions">${c.course_code ? `<span class="code">Course code ${esc(c.course_code)}</span>` : "<span></span>"}<a class="btn primary" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">View on TMS<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a></div>
-    </article>`;
-  }
-
-  root.SGSSTraining = { filterCourses, sortCourses, card, esc, isUpcoming, lowestFee, FILTER_KEYS, fromTms };
+  root.SGSSTraining = { filterCourses, sortCourses, card, esc, isUpcoming, lowestFee, FILTER_KEYS };
   if (typeof document === "undefined") return;
 
   // ---------- page ----------
   const $ = s => document.querySelector(s);
   const TODAY = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-  let ALL = [], TAX = null, CURATED = [], TMS_COUNT = 0, shown = 0;
+  let ALL = [], TAX = null, shown = 0;
   const PAGE = 40;
   const fieldsets = { approach: "#fApproach", profession: "#fProfession", level: "#fLevel", format: "#fFormat", provider: "#fProvider", funding: "#fFunding" };
   const taxKey = { approach: "approaches", profession: "professions", level: "levels", format: "formats", provider: "providers", funding: "funding" };
@@ -210,9 +157,8 @@
     $("#filterCount").textContent = active ? `(${active} on)` : "";
     const upcoming = list.filter(c => isUpcoming(c, TODAY)).length;
     const priced = list.filter(c => (c.fees || []).length).length;
-    const fromTms = TMS_COUNT ? ` · ${TMS_COUNT} from SSI's Training Management System` : "";
-    const checked = CURATED.reduce((date, course) => course.checked > date ? course.checked : date, "");
-    $("#boardMeta").textContent = `${list.length} of ${ALL.length} courses · ${upcoming} with a confirmed upcoming run · ${priced} with published fees${fromTms}${checked ? ` · checked ${fmtDate(checked)}` : ""}`;
+    const checked = ALL.reduce((date, course) => course.checked > date ? course.checked : date, "");
+    $("#boardMeta").textContent = `${list.length} of ${ALL.length} courses · ${upcoming} with a confirmed upcoming run · ${priced} with published fees${checked ? ` · checked ${fmtDate(checked)}` : ""}`;
     $("#courseList").innerHTML = list.length
       ? list.slice(0, shown).map(c => card(c, TAX, TODAY)).join("")
       : `<div class="panel empty"><p><strong>No courses match those filters.</strong> Try removing one, or see the training calendars below for new runs.</p></div>`;
@@ -221,15 +167,11 @@
     $("#courseMore").textContent = `Show ${Math.min(PAGE, left)} more courses (${left} left)`;
   }
 
-  function buildFilters(keep) {
+  function buildFilters() {
     $("#fTherapy .therapy-options").replaceChildren();
     FILTER_KEYS.forEach(k => { $(fieldsets[k]).querySelectorAll("label.check").forEach(l => l.remove()); buildChecks(k); });
     $("#fTherapy").hidden = !$("#fTherapy input");
-    if (!keep) return readUrl();
-    FILTER_KEYS.forEach(k => keep[k].forEach(v => {
-      const box = document.querySelector(`input[name="${k}"][value="${CSS.escape(v)}"]`);
-      if (box) box.checked = true;
-    }));
+    readUrl();
   }
 
   const withLabels = c => ({ ...c, approach_labels: c.approaches.map(a => (TAX.approaches.find(o => o.id === a) || {}).label || a) });
@@ -257,17 +199,12 @@
   }
 
   async function start() {
-    const tmsLoad = root.SGSSTmsCourses.loadTms();
     try {
       const r = await fetch("/api/training/courses", { headers: { Accept: "application/json" } });
       if (!r.ok) throw new Error(String(r.status));
       const d = await r.json();
       TAX = d.taxonomy;
-      CURATED = d.courses.map(withLabels);
-      // Show the directory with SSI's TMS courses if they arrive quickly; otherwise add them when they do.
-      const early = await Promise.race([tmsLoad, new Promise(res => setTimeout(() => res(null), 2500))]);
-      const merge = tms => { TMS_COUNT = tms.length; ALL = CURATED.concat(tms.map(c => withLabels(fromTms(c, TODAY)))); };
-      merge(early || []);
+      ALL = d.courses.map(withLabels);
       buildFilters();
       renderCalendars(d.calendars || []);
       render();
@@ -282,15 +219,6 @@
         render();
       });
       if (window.matchMedia("(max-width: 800px)").matches) $("#filters").open = false;
-      if (!early) {
-        const tms = await tmsLoad;
-        if (tms.length) {
-          const keep = readFilters();
-          merge(tms);
-          buildFilters(keep);
-          render();
-        }
-      }
       scrollToHash();
     } catch (e) {
       $("#boardMeta").textContent = "Courses couldn't load. Please refresh the page.";

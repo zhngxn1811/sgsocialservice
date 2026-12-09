@@ -58,7 +58,4 @@
 .course-card .grants summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--teal)}
 .course-card .grants ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px;font-size:14px}
 @media (max-width:520px){.course-card .fees div{flex-direction:column;gap:0}.course-card .fees dd{white-space:normal}}
-/* SSI courses from the TMS, shown in the main list */
 .course-more{display:block;margin:16px auto 0}
-.tms-card .source{color:var(--muted);font-weight:400}
-.tms-card .tag.open{color:var(--teal);font-weight:700}

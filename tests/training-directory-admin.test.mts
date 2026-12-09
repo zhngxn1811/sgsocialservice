@@ -36,11 +36,6 @@ const db = {
 };
 
 mock.module('../db/index.ts', { namedExports: { getDb: () => db } });
-mock.module('../netlify/lib/training-links.mts', { namedExports: {
-  getCatalogue: async () => null,
-  listedTmsIds: () => new Set(),
-  unlisted: () => [],
-} });
 
 const { default: onSubmit } = await import('../netlify/functions/submission-created.mts');
 const { default: publicDirectory } = await import('../netlify/functions/training-directory.mts');
@@ -105,6 +100,17 @@ test('reviews verified submissions privately and updates the public directory', 
     assert.equal((await change({ action: 'add', ...fields, title: 'Manual listing' })).status, 201);
     assert.ok((await publicCourses()).some((course: Course) => course.title === 'Manual listing'));
     assert.equal((await (await get()).json()).submissions.length, 2);
+
+    const tmsUrl = 'https://TMS.ssi.gov.sg./student/course/detail/example';
+    await submit({ ...eventPayload, id: 'tms-suggestion', data: { ...eventPayload.data, 'course-url': tmsUrl } });
+    assert.equal(records.has('submitted-tms-suggestion'), false);
+    assert.equal((await change({ action: 'add', ...fields, url: tmsUrl })).status, 400);
+    const legacy = { ...records.get(id)!, url: tmsUrl };
+    records.set('legacy-tms-pending', { ...legacy, id: 'legacy-tms-pending', status: 'pending' });
+    records.set('legacy-tms-published', { ...legacy, id: 'legacy-tms-published', status: 'published' });
+    assert.equal((await change({ action: 'publish', id: 'legacy-tms-pending' })).status, 400);
+    assert.ok(!(await publicCourses()).some((course: Course) => course.id === 'legacy-tms-published'));
+    assert.ok(!(await (await get()).json()).listings.some((course: Course) => course.id === 'legacy-tms-published'));
   } finally {
     globalThis.Netlify = previousNetlify;
   }
