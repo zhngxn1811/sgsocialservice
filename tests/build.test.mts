@@ -43,8 +43,9 @@ test('landing page has crawlable counts, help links, and a donation call to acti
   assert.ok(counts.includes(`<strong id="trainingCount">${number.format(training.courses.length)}</strong> Courses &amp; programmes`));
   assert.ok(home.includes(`<link rel="canonical" href="${SITE}/">`));
   assert.ok(home.includes('href="/help/mental-health-counselling/"'));
-  assert.match(home, /<section class="home-hero"[\s\S]*?<form id="homeAssistant"[\s\S]*?<textarea id="homePrompt"/);
-  assert.ok(home.includes('<script src="/home-assistant.js" defer></script>'));
+  assert.match(home, /<section class="home-hero"[\s\S]*?<form id="referral-signup" action="\/api\/referral-leads" method="post"/);
+  assert.ok(home.includes('<script src="/referral-signup.js" type="module"></script>'));
+  assert.doesNotMatch(home, /home-assistant|drive\.google\.com\/file/);
   assert.match(home, /href="https:\/\/buymeacoffee\.com\/sgsocialservices">Support us/);
   assert.ok(!home.includes('<!-- build:'));
   assert.equal(jsonLdBlocks(home)[0]['@type'], 'WebSite');

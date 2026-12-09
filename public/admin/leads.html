@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Referral cheat sheet signups · SG Social Services</title>
+  <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/admin/resources.css">
+  <link rel="stylesheet" href="/admin/leads.css">
+  <script src="/theme.js"></script>
+  <script src="/admin/leads.js" type="module"></script>
+</head>
+<body>
+  <main class="wrap admin-main">
+    <header class="admin-header">
+      <p class="eyebrow">Admin · Leads</p>
+      <h1>Referral cheat sheet signups</h1>
+      <p><a href="/admin">Back to admin</a></p>
+    </header>
+    <form class="panel admin-login" id="leads-login" method="post">
+      <label for="leads-key">Admin key</label>
+      <input id="leads-key" type="password" autocomplete="current-password" required>
+      <button class="btn primary" type="submit">Load signups</button>
+    </form>
+    <p class="admin-status" id="leads-status" role="status">Enter your admin key to see signups.</p>
+    <section class="panel" id="leads-results" aria-label="Signups, newest first" hidden>
+      <div class="leads-scroll" role="region" aria-label="Signup table" tabindex="0">
+        <table class="leads-table">
+          <thead><tr><th scope="col">First name</th><th scope="col">Last name</th><th scope="col">Email address</th><th scope="col">Submitted (SGT)</th></tr></thead>
+          <tbody id="leads-rows"></tbody>
+        </table>
+      </div>
+      <div class="leads-pagination">
+        <button type="button" class="btn" id="leads-prev">Previous</button>
+        <button type="button" class="btn" id="leads-next">Next</button>
+      </div>
+    </section>
+    <noscript><p>Enable JavaScript to view signups.</p></noscript>
+  </main>
+</body>
+</html>

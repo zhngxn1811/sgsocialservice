@@ -34,11 +34,21 @@ mock.module('@anthropic-ai/sdk', {
     };
   },
 });
-const { default: handler } = await import('../netlify/functions/assistant.mjs');
-const post = (withStatus = false) => handler(new Request('https://example.test/api/assistant', {
+const { makeHandler } = await import('../netlify/functions/assistant.mjs');
+const handler = makeHandler(async () => []);
+const post = (withStatus = false, handle = handler) => handle(new Request('https://example.test/api/assistant', {
   method: 'POST', body: JSON.stringify({ caseText: 'An adult needs support with family conflict.' }),
   headers: withStatus ? { Accept: 'text/plain; sgss-status=1' } : undefined,
 }));
+
+test('adds published guides as optional reading without replacing the directory', async () => {
+  replies = [{ text: 'Referral guidance.', stop: 'end_turn' }];
+  calls = [];
+  const withGuides = makeHandler(async () => [{ title: 'Working with an FSC', slug: 'working-with-an-fsc', summary: 'A referral guide.' }]);
+  await (await post(false, withGuides)).text();
+  assert.match(calls[0].system[0].text, /ComCare Hotline.*1800 222 0000/);
+  assert.match(calls[0].system[1].text, /https:\/\/sgsocialservices\.app\/resources\/working-with-an-fsc/);
+});
 
 test('streams long answers and continues every token-limited chunk until completion', async () => {
   const first = 'Detailed referral guidance. '.repeat(2000);

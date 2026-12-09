@@ -1,0 +1,7 @@
+.leads-scroll{overflow:auto}
+.leads-table{width:100%;border-collapse:collapse;text-align:left}
+.leads-table th,.leads-table td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.leads-table th{background:var(--teal-soft)}
+.leads-table td{overflow-wrap:anywhere}
+.leads-table td:last-child{white-space:nowrap}
+.leads-pagination{display:flex;justify-content:space-between;gap:12px;margin-top:16px}

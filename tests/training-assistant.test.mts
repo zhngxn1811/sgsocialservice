@@ -90,13 +90,15 @@ test('the prompt makes it a seasoned adviser that quotes listed fees, funding an
   assert.match(line, /funding labels \(check eligibility\):/);
   assert.match(line, /course page: https:\/\/sasw\.org\.sg\/programme\/asist-suicide-first-aid/);
   const s = buildSystem({ courses: CATALOGUE.courses, today: TODAY });
-  assert.match(s, /senior clinical supervisor and professional development adviser with 30 years of experience/);
+  assert.match(s, /Do not claim to be a clinical supervisor/);
   assert.match(s, /Recommend ONLY courses from the COURSES list/);
   assert.match(s, /Quote fees and grant conditions exactly as listed/);
   assert.match(s, /\*\*\[Course title, Provider\]\(course page URL\)\*\*/);
   assert.match(s, /There is no word-count limit/);
   assert.match(s, /mindline 1771/);
   assert.match(s, /TRAINING CALENDARS/);
+  assert.match(s, /SSI Training Management System \(TMS\) is available as a calendar, not an individual course feed/);
+  assert.match(line, /listing last checked:/);
   assert.match(s, new RegExp(`COURSES \\(${CATALOGUE.courses.length} courses`));
   assert.match(courseLine({ ...asist, fees: [], fees_note: '' }, 0), /fees: not published/);
   const note = courseLine({ ...asist, fees: [], fees_note: '$120 for members' }, 0);

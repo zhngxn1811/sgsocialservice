@@ -231,9 +231,11 @@ The homepage and referral assistants use the deployed service directory, so dire
 
 On a retryable AI Gateway failure, assistants can try Claude Haiku 4.5 once before any reply is shown. The streaming assistants never restart a partial answer. Interrupted answers are marked incomplete and aren't included in browser chat history. Generation logs contain the assistant name and provider status when available, not questions or replies.
 
-The homepage assistant can combine referrals, job matches and training suggestions in one reply. It uses the published service and training catalogues and the open jobs board, with employer careers pages labelled separately from confirmed vacancies. It links to listings and specialist assistants, and gives next steps when relevant. The chat stays in the open page and sends only the two most recent successful exchanges with each new question. `HOME_ASSISTANT_DAILY_CAP` (or `HUB_ASSISTANT_DAILY_CAP` when the former is unset) defaults to 150 requests per Singapore day; use `0` to disable the daily cap. The separate per-client rate limit still applies.
+The referral assistant uses the published service directory as its source for service recommendations and contacts. It can also link to relevant published Resources guides as supplemental reading. Jobs and training recommendations use the listings currently available on their respective pages, not previous assistant replies.
 
-The deploy must include the `home-assistant` function at `POST /api/home-assistant`, the homepage-assistant database migration for its daily counter, and Netlify AI Gateway for the selected Claude model. `HUB_CLAUDE_MODEL` overrides the shared `CLAUDE_MODEL` setting for this assistant. If the route returns 404, check the specific deploy for the function. If the chat shows a support reference, search for it in that deploy’s `home-assistant` function logs. `usage_database` points to the daily counter or database access; `jobs_database` means the function continued without live jobs; `generation` or `model_output` points to generating or interpreting a reply. Logs record the category and provider HTTP status where available, never prompt text, replies, or raw provider errors.
+## Referral cheat sheet signups
+
+The homepage asks for a first name, last name and email before providing the Google Drive link to The Singapore Referral Cheat Sheet. Requests are saved in Netlify Database and appear newest first at **`/admin/leads`** with the existing `ADMIN_KEY`. This gates discovery of the link on the site, not access to the file itself: people can share the Drive link after receiving it. The form does not subscribe visitors to marketing or send email.
 
 ## Training directory and training assistant
 

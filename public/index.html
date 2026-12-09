@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/home.css">
 <script src="/theme.js"></script>
 <script src="/track.js" defer></script>
-<script src="/home-assistant.js" defer></script>
+<script src="/referral-signup.js" type="module"></script>
 </head>
 <body>
 <main>
@@ -40,33 +40,27 @@
         <p>Look up support for yourself or someone you work with, explore jobs in the social service sector, or find training to build your practice.</p>
         <div class="home-hero-links"><a class="btn teal" href="/service-directory">Find social services <span aria-hidden="true">→</span></a><a href="/help/suicide-prevention-crisis/">Urgent support and helplines</a></div>
       </div>
-      <section class="panel home-assistant" aria-labelledby="homeAssistantTitle">
-        <p class="eyebrow">One assistant · Three directories</p>
-        <h2 id="homeAssistantTitle">Ask the AI assistant</h2>
-        <p>Plan a referral, explore open roles or find training. Ask about one area or combine them in the same chat.</p>
-        <div class="home-chat" id="homeChat" role="log" aria-label="Conversation with the directory assistant" tabindex="0">
-          <article class="home-message home-message-assistant">
-            <h3>Directory assistant</h3>
-            <p>Tell me what you’re looking for. I can suggest listings and link you straight to them.</p>
-          </article>
-        </div>
-        <p class="note home-chat-status" id="homeAssistantStatus" role="status" hidden></p>
-        <form id="homeAssistant" method="post" aria-describedby="homeAssistantPrivacy">
-          <div class="home-example-prompts" aria-label="Example questions">
-            <button type="button" data-prompt="What caregiver support and respite services are available in Bedok?" hidden>Caregiver support</button>
-            <button type="button" data-prompt="What entry-level social work jobs are open to fresh graduates?" hidden>Entry-level jobs</button>
-            <button type="button" data-prompt="Are there introductory trauma-informed care courses for social service practitioners?" hidden>Trauma-informed training</button>
-            <button type="button" data-prompt="I’m switching into social services. What entry-level roles and foundation courses should I consider?" hidden>Career switch</button>
+      <section class="panel home-referral" aria-labelledby="referral-title">
+        <header class="referral-heading">
+          <div>
+            <p class="eyebrow">Free printable PDF</p>
+            <h2 id="referral-title">The Singapore Referral Cheat Sheet</h2>
           </div>
-          <label for="homePrompt">Your message</label>
-          <textarea id="homePrompt" required minlength="2" maxlength="4000" rows="2" placeholder="e.g. Find caregiver support in Bedok."></textarea>
-          <div class="home-chat-actions">
-            <button class="btn teal" id="homeAsk" type="submit" disabled>Send message</button>
-            <button class="home-chat-reset" id="homeChatReset" type="button" hidden>New chat</button>
+          <svg class="referral-icon" viewBox="0 0 48 54" width="48" height="54" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h21l11 11v39H8zM29 2v12h11M16 24h16M16 31h16M16 38h10"/></svg>
+        </header>
+        <p class="referral-intro">A quick reference to keep handy when planning social service referrals in Singapore.</p>
+        <form id="referral-signup" action="/api/referral-leads" method="post" aria-describedby="referral-privacy">
+          <div class="referral-names">
+            <div><label for="referral-first-name">First name</label><input id="referral-first-name" name="first_name" autocomplete="given-name" maxlength="100" required></div>
+            <div><label for="referral-last-name">Last name</label><input id="referral-last-name" name="last_name" autocomplete="family-name" maxlength="100" required></div>
           </div>
-          <p class="note" id="homeAssistantPrivacy">Don’t include names, NRIC, contact details or anything that identifies someone. <a href="/privacy.html#home-assistant">How your question is used</a>.</p>
-          <noscript><p class="note">The assistant requires JavaScript. You can still browse the directories below.</p></noscript>
+          <div><label for="referral-email">Email address</label><input id="referral-email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+          <div hidden><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <button class="btn teal" type="submit">Get the cheat sheet <span aria-hidden="true">→</span></button>
+          <p class="note" id="referral-privacy">We keep your details to record your request. <a href="/privacy.html#referral-signups">Privacy notice</a>.</p>
         </form>
+        <p id="referral-status" class="note referral-status" role="status"></p>
+        <a id="referral-download" class="btn teal" rel="noreferrer" hidden>Open the PDF on Google Drive <span aria-hidden="true">↗</span></a>
       </section>
     </div>
   </section>
