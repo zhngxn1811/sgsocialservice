@@ -41,26 +41,21 @@
     <div class="row"><a class="btn teal" href="/training/submit-course/">List a training course</a></div>
   </section>
 
-  <section class="wrap jobs-desk" id="assistant" aria-labelledby="asstTitle">
+  <section class="wrap desk" id="assistant" aria-labelledby="asstTitle">
     <div class="panel">
       <p class="eyebrow">AI training assistant</p>
-      <h2 id="asstTitle">Tell us what you'd like to learn</h2>
-      <p class="lede">Share your role or studies, how long you've been practising, what you want to get better at, and any limits like budget, who's paying or online only. The assistant suggests courses in a sensible order, with fees, funding you may qualify for, and accreditation.</p>
-      <label for="trainAsk">What would you like to learn?</label>
-      <textarea id="trainAsk" placeholder="Example: Social worker at a family service centre, 3 years in. I work with a lot of families affected by family violence and want to get better at trauma work and, later, supervision. My agency is an NCSS member and can sponsor. I'm 34. Prefer weekday courses."></textarea>
-      <div class="privacy"><strong>Leave out contact and ID details.</strong> No NRIC, phone numbers, emails or addresses. Your role, experience and goals are enough. Nothing you type is stored.</div>
+      <h2 id="asstTitle">Describe your training needs</h2>
+      <p class="lede">The assistant reads the directory below and suggests which courses fit your goals, what to take first, and what to check before registering. You can also ask it to draft a training approval request for your employer.</p>
+      <label for="trainAsk">Training goals and request (no identifying details)</label>
+      <textarea id="trainAsk" maxlength="4000" placeholder="Example: I'm a social worker with three years of experience. I'd like to build trauma-informed practice skills. Compare weekday courses with funding my employer can apply for, and draft a short approval request for the best fit."></textarea>
+      <div class="privacy"><strong>No identifying details.</strong> Leave out names, NRIC, addresses, phone numbers and client details. Your role, experience and goals are enough.</div>
       <div class="row">
-        <button class="btn teal" id="trainAskBtn" type="button">Suggest courses</button>
-        <button class="btn" id="trainResetBtn" type="button">Start over</button>
+        <button class="btn teal" id="trainAskBtn" type="button">Find courses or draft a request</button>
+        <button class="btn" id="trainClearBtn" type="button">Clear</button>
       </div>
-      <p class="note" style="margin-top:12px">You can reply to refine the plan, for example "only funded courses" or "what counts towards SAC CPD?"</p>
     </div>
-    <div class="panel chat-panel">
-      <div class="chat-head"><h2>Your learning plan</h2><span class="note" id="chatStatus" aria-live="polite"></span></div>
-      <div class="chat-log" id="chatLog" tabindex="0" aria-label="Training assistant suggestions" aria-live="polite">
-        <p class="placeholder">Your suggested courses will appear here, in the order to take them, with links, fees and funding.</p>
-      </div>
-      <p class="disclaim" style="margin:0;padding:10px 16px">AI suggestions from the courses on this page. Confirm fees, funding eligibility and dates with each provider before registering.</p>
+    <div class="panel out" id="trainingOut" aria-label="Training assistant suggestions" aria-live="polite">
+      <p class="placeholder">Course suggestions will appear here with provider links, fees, funding and dates where listed. Describe your training goals to get started.</p>
     </div>
   </section>
 
