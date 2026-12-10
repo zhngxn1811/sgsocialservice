@@ -127,6 +127,21 @@ test('ICPA workshops are discoverable by category and by either delivery format'
   assert.match(T.card(workshop, data.taxonomy, TODAY), /<span class="tag">OCD intervention<\/span>/);
 });
 
+test('the new EFT and couples courses appear under the right approaches', () => {
+  const today = '2026-12-10';
+  const matching = (filters: object) => Array.from(T.filterCourses(data.courses, filters, today), (course: any) => course.id);
+  assert.ok(matching({ approach: ['emotion-focused'], upcoming: true }).includes('caper-eft-level-2-self-other'));
+  assert.ok(matching({ approach: ['emotion-focused'], upcoming: true }).includes('caper-eft-level-2-self-self'));
+  assert.ok(matching({ approach: ['emotionally-focused'] }).includes('suss-cou550'));
+  assert.ok(!matching({ approach: ['emotion-focused'] }).includes('suss-cet339'));
+  assert.equal(matching({ q: 'CET339' }).length, 1);
+  assert.deepEqual(matching({ approach: ['gottman'], q: 'Willow', upcoming: true }), ['willow-gottman-level-1', 'willow-gottman-level-2']);
+  assert.ok(matching({ approach: ['gottman'], q: 'CET336' }).includes('suss-cet336'));
+  assert.ok(matching({ approach: ['couples-work'], q: 'discernment' }).includes('suss-cou306'));
+  const selfSelf = data.courses.find((course: any) => course.id === 'caper-eft-level-2-self-self');
+  assert.match(T.card(selfSelf, data.taxonomy, today), /16 December 2026/);
+});
+
 test('fees, accreditation and grants show on the card, with a fee sort and accreditation filter', () => {
   const asist = data.courses.find((x: any) => x.id === 'sasw-asist');
   const html = T.card(asist, data.taxonomy, TODAY);
