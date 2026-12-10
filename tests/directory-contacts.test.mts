@@ -162,3 +162,17 @@ test('includes the 55 revised FSC entries with the supplied contact fields', () 
     if (centre.other) assert.ok(card(centre).includes('href="mailto:'));
   }
 });
+
+test('renders neurodivergence referral contacts for services with multiple locations', () => {
+  const { services } = JSON.parse(readFileSync(new URL('../public/services.json', import.meta.url), 'utf8'));
+  const kkh = services.find((service: { id: string }) => service.id === 'kkh-child-development');
+  const shine = services.find((service: { id: string }) => service.id === 'shine-educational-psychology-service-en3');
+  for (const listing of [kkh, shine]) {
+    assert.ok(listing.cats.includes('neurodivergence'));
+    assert.ok(listing.cats.includes('youth'));
+  }
+  assert.match(card(kkh), /href="tel:68860776">6886 0776<\/a> \(DCD Clinic @ Punggol\)/);
+  const shineCard = card(shine);
+  assert.equal(shineCard.match(/<dt>Address<\/dt><dd><a href="https:\/\/www\.google\.com\/maps\//g)?.length, 3);
+  assert.match(shineCard, /href="mailto:epsenquiry@shine\.org\.sg"/);
+});
