@@ -226,87 +226,54 @@
   }
 
   // ---------- training assistant ----------
-  // The conversation lives in this tab only. Nothing is stored on the server.
   function startAssistant() {
-    const md = t => root.SGSSMarkdown.md(t);
-    const log = $("#chatLog"), ask = $("#trainAsk"), btn = $("#trainAskBtn");
-    if (!log || !ask || !btn) return;
-    const PLACEHOLDER = '<p class="placeholder">Your suggested courses will appear here, in the order to take them, with links, fees and funding.</p>';
-    let convo = [], ctl = null;
-    const nearBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 80;
-    function addMsg(cls, html) {
-      if (!convo.length && log.querySelector(".placeholder")) log.innerHTML = "";
-      const el = document.createElement("div");
-      el.className = `msg ${cls}`;
-      el.innerHTML = html;
-      log.appendChild(el);
-      return el;
-    }
+    const out = $("#trainingOut"), ask = $("#trainAsk"), btn = $("#trainAskBtn");
+    if (!out || !ask || !btn) return;
+    const buttonLabel = btn.textContent;
+    const disclaimer = '<p class="disclaim">AI-generated training guidance or approval request. Verify dates, fees and funding eligibility with the provider, and review any draft before sending.</p>';
+    const { md, assistantReply, interruptionNotice, streamAccept } = root.SGSSMarkdown;
+    const renderReply = (text, complete) => md(text) + (complete ? "" : `<p class="err">${interruptionNotice(text)}</p>`) + (text ? disclaimer : "");
     async function send() {
       if (btn.disabled) return;
-      const text = ask.value.trim();
-      if (text.length < 3) { ask.focus(); return; }
-      if (convo.length >= 29) { addMsg("bot", '<p class="err">This conversation is getting long. Press "Start over" to begin a new one.</p>'); return; }
-      const first = !convo.length;
-      addMsg("user", esc(text));
-      convo.push({ role: "user", content: text });
-      ask.value = "";
-      const bot = addMsg("bot", '<p class="thinking">Looking through the courses…</p>');
-      log.scrollTop = log.scrollHeight;
-      btn.disabled = true; btn.textContent = "Thinking…"; $("#chatStatus").textContent = "Writing…";
-      const request = ctl = new AbortController();
-      const { assistantReply, interruptionNotice, streamAccept } = root.SGSSMarkdown;
+      const trainingRequest = ask.value.trim();
+      if (trainingRequest.length < 3) {
+        out.innerHTML = '<p class="err">Add a bit more about what you’d like to learn.</p>';
+        ask.focus();
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Thinking…";
+      out.innerHTML = '<p class="placeholder">Preparing course suggestions or a training approval request…</p>';
       let acc = "";
       try {
-        const r = await fetch("/api/training-assistant", { method: "POST", headers: { "Content-Type": "application/json", Accept: streamAccept }, body: JSON.stringify({ messages: convo }), signal: request.signal });
+        const r = await fetch("/api/training-assistant", { method: "POST", headers: { "Content-Type": "application/json", Accept: streamAccept }, body: JSON.stringify({ trainingRequest }) });
         if (!r.ok) {
           const e = await r.json().catch(() => ({}));
-          if (request.signal.aborted) return;
-          bot.innerHTML = `<p class="err">${esc(e.error || "Something went wrong. Try again in a moment.")}</p>`;
-          convo.pop(); ask.value = text; return;
+          out.innerHTML = `<p class="err">${esc(e.error || "Something went wrong. Try again in a moment.")}</p>`;
+          return;
         }
         const reader = r.body.getReader(), dec = new TextDecoder();
         for (;;) {
           const { done, value } = await reader.read();
           if (done) break;
-          const stick = nearBottom();
           acc += dec.decode(value, { stream: true });
           const draft = assistantReply(acc, true).text;
-          if (draft) bot.innerHTML = md(draft);
-          if (stick) log.scrollTop = log.scrollHeight; // follow the answer unless the reader has scrolled up
+          if (draft) out.innerHTML = renderReply(draft, true);
         }
-        if (request.signal.aborted) return;
         const reply = assistantReply(acc + dec.decode(), true);
-        bot.innerHTML = md(reply.text);
-        if (!reply.complete) {
-          bot.innerHTML += `<p class="err">${interruptionNotice(reply.text)}</p>`;
-          convo.pop(); ask.value = text; return;
-        }
-        convo.push({ role: "assistant", content: reply.text.slice(0, 8000) });
-        if (first) btn.textContent = "Send reply";
+        out.innerHTML = renderReply(reply.text, reply.complete);
       } catch {
-        if (!request.signal.aborted) {
-          const draft = assistantReply(acc, true).text;
-          bot.innerHTML = md(draft) + `<p class="err">${interruptionNotice(draft)}</p>`;
-          convo.pop(); ask.value = text;
-        }
+        out.innerHTML = renderReply(assistantReply(acc, true).text, false);
       } finally {
-        if (ctl === request) {
-          ctl = null;
-          btn.disabled = false;
-          if (btn.textContent === "Thinking…") btn.textContent = convo.length ? "Send reply" : "Suggest courses";
-          $("#chatStatus").textContent = "";
-          ask.placeholder = 'Reply to refine your plan, e.g. "only courses with PCG funding"';
-        }
+        btn.disabled = false;
+        btn.textContent = buttonLabel;
       }
     }
     btn.addEventListener("click", send);
     ask.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) send(); });
-    $("#trainResetBtn").addEventListener("click", () => {
-      ctl?.abort(); ctl = null; convo = [];
-      $("#chatStatus").textContent = "";
-      log.innerHTML = PLACEHOLDER;
-      btn.textContent = "Suggest courses"; btn.disabled = false; ask.value = ""; ask.focus();
+    $("#trainClearBtn").addEventListener("click", () => {
+      ask.value = "";
+      ask.focus();
     });
   }
 

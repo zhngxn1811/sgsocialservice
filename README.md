@@ -247,7 +247,7 @@ The training page lives at **`/training/`**. It lists courses for social workers
 
 Course suggestions from `/training/submit-course/` are separate from service submissions. Review the `training-course` submissions in Netlify Forms, then add approved listings to `public/training/courses.json`. Submitting the form does not publish a listing.
 
-The page has its own AI assistant, separate from the directory and jobs assistants. It acts as a senior clinical supervisor and professional development adviser, asks what the person wants to learn, and suggests courses from the list in a sensible order, with links, fees, funding and accreditation.
+The page has its own AI training assistant. Like the Case Resourcing Assistant, it handles each request independently and shows one answer at a time. It uses the published Training Directory to suggest or compare courses, with links, dates, fees, funding and accreditation where listed. It can also draft an employer approval request based on a listed course.
 
 **Settings** (optional):
 
