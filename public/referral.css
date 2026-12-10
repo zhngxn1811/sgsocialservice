@@ -1,0 +1,17 @@
+.referral-panel{padding:clamp(18px,3.2vw,30px);border-top:3px solid var(--teal)}
+.referral-heading{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.referral-heading h2{font-size:clamp(1.45rem,2.8vw,2.05rem);letter-spacing:-.035em;line-height:1.08}
+.referral-icon{flex:none;color:var(--teal);transform:rotate(6deg)}
+.referral-intro{color:var(--muted);margin:12px 0 18px}
+#referral-signup:not([hidden]){display:grid;gap:12px}
+.referral-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.referral-panel .btn{justify-content:center;text-decoration:none}
+.referral-status:not(:empty){margin-block:12px}
+.referral-status[data-error]{color:var(--accent)}
+.referral-panel [hidden]{display:none}
+.referral-landing{background:var(--teal-soft);border-bottom:1px solid var(--line)}
+.referral-landing-inner{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,68px);align-items:center;padding-block:clamp(36px,8vw,96px)}
+.referral-landing-intro h1{font-size:clamp(2.4rem,5.2vw,4.35rem);line-height:1;letter-spacing:-.045em}
+.referral-landing-intro > p:not(.eyebrow){max-width:38ch;font-size:clamp(1.05rem,2.1vw,1.35rem);line-height:1.4;margin:16px 0 24px}
+.referral-landing-intro > a{font-weight:600;text-underline-offset:.2em}
+@media(max-width:720px){.referral-landing-inner{grid-template-columns:1fr}}

@@ -107,6 +107,11 @@ export function renderResourceIndex(posts: ResourceCard[], base: string) {
       <div><p class="eyebrow">SG Social Services · Editorial</p><h1>Resources</h1><p class="resources-lede">${indexDescription}</p></div>
       <div class="resources-hero-mark" aria-hidden="true"><span>FIELD NOTES</span><span>SG / 01</span></div>
     </header>
+    <section class="resources-download" aria-labelledby="download-title">
+      <div><p class="eyebrow">Free printable PDF</p><h2 id="download-title">The Singapore Referral Cheat Sheet</h2>
+        <p>A quick reference to keep handy when planning social service referrals in Singapore.</p></div>
+      <a class="btn teal" href="/referral-cheat-sheet">Get the cheat sheet <span aria-hidden="true">→</span></a>
+    </section>
     ${featured ? `<section class="resources-feature" aria-labelledby="feature-title">
       <div class="resources-feature-label"><span class="eyebrow">Start here</span><span class="resources-feature-mark" aria-hidden="true">↘</span></div>
       <div class="resources-feature-body"><h2 id="feature-title"><a href="${postPath(featured.slug)}">${escape(featured.title)}</a></h2>

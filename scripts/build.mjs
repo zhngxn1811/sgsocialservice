@@ -254,6 +254,7 @@ export async function build({ root = ROOT, outDir = path.join(root, "dist"), sit
   const footer = between(source, "<footer>", "</footer>", "footer");
   const { esc } = render;
   const total = directory.services.length;
+  const referralForm = (await readFile(path.join(root, "content", "referral-form.html"), "utf8")).trim();
   let home = applyMeta(await readFile(path.join(pub, "index.html"), "utf8"), homeMeta, esc);
   home = replaceMarker(home, "head", shareTags(esc, base, `${base}/`) + "\n" + jsonLd({
     "@context": "https://schema.org",
@@ -268,10 +269,15 @@ export async function build({ root = ROOT, outDir = path.join(root, "dist"), sit
   home = replaceMarker(home, "service-count", number.format(total));
   home = replaceMarker(home, "issue-count", number.format(pages.length));
   home = replaceMarker(home, "training-count", number.format(training.courses.length));
+  home = replaceMarker(home, "referral-form", referralForm);
   const featured = ["mental", "family", "financial", "youth", "disability", "crisis"];
   const featuredPages = featured.map(id => pages.find(page => page.id === id)).filter(Boolean);
   home = replaceMarker(home, "featured-issues", `<ul>${featuredPages.map(page => `<li><a href="/help/${esc(page.slug)}/">${esc(page.label)} <span aria-hidden="true">→</span></a></li>`).join("")}</ul><p><a href="/service-directory#browseTitle">See all presenting issues</a></p>`);
   await writeFile(path.join(outDir, "index.html"), home);
+
+  const referralPage = await readFile(path.join(pub, "referral-cheat-sheet.html"), "utf8");
+  const referralPageWithHead = replaceMarker(referralPage, "head", shareTags(esc, base, `${base}/referral-cheat-sheet`));
+  await writeFile(path.join(outDir, "referral-cheat-sheet.html"), replaceMarker(referralPageWithHead, "referral-form", referralForm));
 
   let serviceDirectory = applyMeta(source, directoryMeta, esc);
   serviceDirectory = replaceMarker(serviceDirectory, "head", shareTags(esc, base, `${base}/service-directory`) + "\n" + jsonLd({
