@@ -24,8 +24,7 @@
 .chat-panel{display:flex;flex-direction:column;min-height:320px;padding:0;overflow:hidden}
 .chat-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .chat-head h2{font-size:17px;margin:0}
-/* The recommendations box scrolls when the answer is longer than the box. There is no limit on length. */
-.chat-log{flex:1;max-height:min(70vh,720px);min-height:280px;overflow-y:auto;overscroll-behavior:contain;padding:16px;scroll-behavior:smooth}
+.chat-log{flex:1;overscroll-behavior:contain;padding:16px}
 .chat-log:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 .chat-log .placeholder{color:var(--muted)}
 .msg{margin-bottom:16px}
