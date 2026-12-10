@@ -7,7 +7,7 @@
   const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const anchor = (href, label, external = false) => `<a href="${esc(href)}"${external ? ' target="_blank" rel="noopener"' : ''}>${esc(label)}</a>`;
-  const mapLink = (address, url) => website(url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`, address);
+  const mapLink = (address, url, label = address) => website(url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`, label);
   function website(value, label = value) {
     try {
       const url = new URL(/^[\w+.-]+:/.test(value) ? value : `https://${value}`);
@@ -34,7 +34,8 @@
   function contactRow(contact) {
     const hours = contact.trim().match(/^((?:(?:Office|Hotline)\s+)?(?:operating|opening)\s+hours|Office hours|Hotline hours):\s*(.+)$/i);
     const booking = contact.trim().match(/^Session booking:\s*(.+)$/i);
-    const match = contact.trim().match(/^(WhatsApp(?:\/SMS)?|SMS(?:\/WhatsApp)?|Email|Skype|Website|Address):?\s+(.+)$/i);
+    const address = contact.trim().match(/^Address:?\s+(.+)(?:\r?\n(\*.+))?$/i);
+    const match = contact.trim().match(/^(WhatsApp(?:\/SMS)?|SMS(?:\/WhatsApp)?|Email|Skype|Website):?\s+(.+)$/i);
     const emergency = contact.trim().match(/^(.+?) SMS:\s*(.+)$/i);
     let label, value, detail;
     if (hours) {
@@ -43,13 +44,16 @@
     } else if (booking) {
       label = 'Session booking';
       detail = website(booking[1]);
+    } else if (address) {
+      label = 'Address';
+      const [, addressText, note] = address;
+      detail = note ? `${mapLink(addressText.replace('*', ''), undefined, addressText)}<br>${esc(note)}` : mapLink(addressText);
     } else if (match) {
-      label = ({ whatsapp: 'WhatsApp', sms: 'SMS', email: 'Email', skype: 'Skype', website: 'Website', address: 'Address', 'whatsapp/sms': 'WhatsApp/SMS', 'sms/whatsapp': 'SMS/WhatsApp' })[match[1].toLowerCase()];
+      label = ({ whatsapp: 'WhatsApp', sms: 'SMS', email: 'Email', skype: 'Skype', website: 'Website', 'whatsapp/sms': 'WhatsApp/SMS', 'sms/whatsapp': 'SMS/WhatsApp' })[match[1].toLowerCase()];
       value = match[2];
       if (/WhatsApp|SMS/.test(label)) detail = numbers(value, label);
       else if (label === 'Email') detail = anchor(`mailto:${value}`, value);
       else if (label === 'Skype') detail = anchor(`skype:${value}?chat`, value);
-      else if (label === 'Address') detail = mapLink(value);
       else detail = website(value);
     } else if (emergency) {
       label = 'SMS';
