@@ -20,6 +20,11 @@
   to = "/service-directory.html"
   status = 200
 
+[[redirects]]
+  from = "/referral-cheat-sheet"
+  to = "/referral-cheat-sheet.html"
+  status = 200
+
 # The page asks for /api/services; serve the static directory file
 [[redirects]]
   from = "/api/services"

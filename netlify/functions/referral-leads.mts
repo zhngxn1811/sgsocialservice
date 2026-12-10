@@ -50,7 +50,7 @@ export function makeHandler({
     if (path !== "/api/referral-leads") return json(404, { error: "Not found." });
     if (req.method !== "POST") return json(405, { error: "Use POST." });
     const origin = req.headers.get("Origin");
-    if (origin && origin !== url.origin) return json(403, { error: "Submit the form from the home page." });
+    if (origin && origin !== url.origin) return json(403, { error: "Submit the form on SG Social Services." });
     if (req.headers.get("Content-Type")?.split(";")[0].trim() !== "application/x-www-form-urlencoded") return json(415, { error: "Submit the signup form." });
     const raw = await req.text().catch(() => null);
     if (raw === null || raw.length > 8192) return json(400, { error: "The signup could not be read." });

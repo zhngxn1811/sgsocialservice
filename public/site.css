@@ -26,6 +26,7 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
 
 .directory-intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding-block:22px 4px}
 .directory-intro h1{font-size:28px}
+.directory-intro-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .btn{font:600 15px var(--body);border-radius:8px;padding:10px 16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.teal{background:var(--teal);border-color:var(--teal);color:var(--bg)}

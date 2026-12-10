@@ -27,6 +27,12 @@ test('article content supports headings, bullets, emphasis and HTTPS links but n
   assert.doesNotMatch(renderResourcePost({ ...post, title: '<img src=x onerror=x>' }, base), /<img src=x/);
 });
 
+test('the resources index links to the signup rather than exposing the PDF', () => {
+  const archive = renderResourceIndex([], base);
+  assert.match(archive, /<section class="resources-download"[\s\S]*?<h2 id="download-title">The Singapore Referral Cheat Sheet<\/h2>[\s\S]*?href="\/referral-cheat-sheet"/);
+  assert.doesNotMatch(archive, /drive\.google\.com\/file/);
+});
+
 test('post fields are trimmed and validated and slugs do not depend on markup', () => {
   assert.equal(resourceSlug('  Passion isn’t a pay plan!  '), 'passion-isnt-a-pay-plan');
   assert.equal(resourceSlug('😊'), 'article');

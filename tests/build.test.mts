@@ -28,6 +28,7 @@ test('service directory has every listing in its HTML, before any JavaScript run
   assert.ok(html.includes(`${directory.services.length} of ${directory.services.length} services`));
   assert.ok(!html.includes('<!-- build:'), 'a build marker was left unfilled');
   assert.ok(html.includes(`<link rel="canonical" href="${SITE}/service-directory">`));
+  assert.match(html, /href="\/referral-cheat-sheet">Download The Singapore Referral Cheat Sheet/);
   assert.ok(html.includes(`<meta property="og:image" content="${SITE}/og-image.png">`));
   assert.equal(jsonLdBlocks(html)[0]['@type'], 'CollectionPage');
 });
@@ -70,6 +71,20 @@ test('all static pages share one branded header and theme control', async () => 
   }
   assert.ok(existsSync(path.join(outDir, 'brand/sgss-logo-light.webp')));
   assert.ok(existsSync(path.join(outDir, 'brand/sgss-logo-dark.webp')));
+});
+
+test('the referral landing page shares the home signup before revealing the PDF', async () => {
+  const { read } = await buildInto();
+  const landing = await read('referral-cheat-sheet.html');
+  const home = await read('index.html');
+  assert.match(landing, /<h1>The Singapore Referral Cheat Sheet<\/h1>/);
+  assert.ok(landing.includes(`<link rel="canonical" href="${SITE}/referral-cheat-sheet">`));
+  assert.match(landing, /<script src="\/referral-signup\.js" type="module"><\/script>/);
+  const form = /<form id="referral-signup"[\s\S]*?<\/form>/;
+  assert.match(landing, form);
+  assert.equal(landing.match(form)?.[0], home.match(form)?.[0]);
+  assert.match(landing, /id="referral-download"[^>]* hidden>/);
+  assert.doesNotMatch(landing, /drive\.google\.com\/file|<!-- build:/);
 });
 
 test('course suggestions use the Netlify review form', async () => {

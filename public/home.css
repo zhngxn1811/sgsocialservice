@@ -8,17 +8,6 @@
 .home-counts strong{display:block;margin-block-end:3px;color:var(--teal);font:700 clamp(1.45rem,3.2vw,2.4rem)/1 var(--display);font-variant-numeric:tabular-nums}
 .home-intro .btn,.home-giving .btn{text-decoration:none;display:inline-flex;gap:8px;align-items:center}
 .home-hero-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
-.home-referral{padding:clamp(18px,3.2vw,30px);border-top:3px solid var(--teal)}
-.referral-heading{display:flex;justify-content:space-between;align-items:start;gap:12px}
-.referral-heading h2{font-size:clamp(1.45rem,2.8vw,2.05rem);letter-spacing:-.035em;line-height:1.08}
-.referral-icon{flex:none;color:var(--teal);transform:rotate(6deg)}
-.referral-intro{color:var(--muted);margin:12px 0 18px}
-#referral-signup:not([hidden]){display:grid;gap:12px}
-.referral-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.home-referral .btn{justify-content:center;text-decoration:none}
-.referral-status:not(:empty){margin-block:12px}
-.referral-status[data-error]{color:var(--accent)}
-.home-referral [hidden]{display:none}
 .home-index{font-family:var(--mono);font-size:.72rem;letter-spacing:.085em}
 .home-directories,.home-issues,.home-giving{margin-block:clamp(32px,6vw,72px)}
 .home-section-heading{margin-bottom:18px}
