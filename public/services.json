@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10",
+  "updated": "2026-12-12",
   "categories": [
     {
       "id": "crisis",
@@ -5703,6 +5703,30 @@
         "Internal Family Systems",
         "Online",
         "Central"
+      ]
+    },
+    {
+      "id": "the-psycho-soma-trauma-processing",
+      "name": "Trauma Processing with EMDR Therapy and TRE in Singapore",
+      "org": "The Psycho Soma",
+      "cats": [
+        "trauma",
+        "private-practice",
+        "mental"
+      ],
+      "h24": false,
+      "desc": "The Psycho Soma is a private counselling and psychotherapy practice in Singapore offering individual therapy, trauma-informed counselling and somatic therapy. It integrates evidence-based and neuroscience-informed approaches, including Attachment-Focused EMDR, Brainspotting, TRE (Tension & Trauma Releasing Exercises), Neurogenic Yoga and Cognitive Behavioural Therapy (CBT).\n\nThe practice works with both mind and body to help individuals navigate anxiety, stress, trauma, relationship difficulties and emotional challenges, while developing a greater sense of inner safety and self-understanding. Sessions are available in person and online via Zoom.",
+      "phone": "9072 3845",
+      "other": "WhatsApp: 9072 3845; Email: hello@thepsychosoma.com; Operating hours: Tue–Fri, 9 am–9 pm and Sat, 9 am–4 pm. Other days and times are available on request.",
+      "address": "34 Boon Leat Terrace, #05-21A, Singapore 119866",
+      "tags": [
+        "Trauma-Informed",
+        "Counselling",
+        "Psychotherapy",
+        "Somatic therapy",
+        "EMDR",
+        "TRE",
+        "Online"
       ]
     },
     {
