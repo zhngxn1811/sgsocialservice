@@ -54,6 +54,10 @@
       "label": "Domestic & family violence"
     },
     {
+      "id": "shelter",
+      "label": "Shelter"
+    },
+    {
       "id": "financial",
       "label": "Financial assistance & debt"
     },
@@ -947,7 +951,8 @@
       "cats": [
         "migrant",
         "violence",
-        "faith-based"
+        "faith-based",
+        "shelter"
       ],
       "desc": "Residential shelter care for migrant domestic workers in difficult circumstances, including abuse or neglect. Carehaven is run in partnership with the Centre for Domestic Employees (CDE) and offers care and wellbeing programmes for residents.",
       "phone": "(+65) 6555 0188",
@@ -1001,7 +1006,8 @@
       "org": "Humanitarian Organisation for Migration Economics",
       "cats": [
         "migrant",
-        "violence"
+        "violence",
+        "shelter"
       ],
       "desc": "Shelter, legal and welfare support for migrant workers, including domestic workers facing abuse.",
       "phone": "6344 0224",
@@ -5488,7 +5494,8 @@
       "name": "Catholic Welfare Services – Shelters for Rough Sleepers",
       "org": "Catholic Welfare Services",
       "cats": [
-        "faith-based"
+        "faith-based",
+        "shelter"
       ],
       "h24": false,
       "desc": "Temporary housing and social work support to help rough sleepers move towards long-term housing.\n\nCWS runs three shelters: Bethlehem Shelter in Ang Mo Kio accommodates up to 8 individuals and one family of four; S3P Shelter at Thomson (SLF Building, with MSF) accommodates up to 5 clients; Gift of Joy Shelter in Telok Kurau (with Willing Hearts) accommodates up to 16 individuals and two families of four.\n\nTo refer, use the shelter referral form on the CWS programmes page.",
@@ -6037,7 +6044,8 @@
       "name": "Casa Raudha",
       "org": "Casa Raudha",
       "cats": [
-        "violence"
+        "violence",
+        "shelter"
       ],
       "h24": false,
       "desc": "Shelter and restoration support for domestic violence survivors and their families.",
@@ -6207,7 +6215,8 @@
       "cats": [
         "financial",
         "substance",
-        "family"
+        "family",
+        "shelter"
       ],
       "h24": false,
       "desc": "Transit Point shelters, interim and shared housing, job support, and Hope Arise alcohol recovery centre for men.",
@@ -6696,7 +6705,8 @@
       "name": "Adventist Home for the Elders",
       "org": "Adventist Home for the Elders",
       "cats": [
-        "seniors"
+        "seniors",
+        "shelter"
       ],
       "h24": false,
       "desc": "Licensed 38-bed sheltered home for elderly and destitute seniors.",
@@ -6783,7 +6793,8 @@
       "name": "Kheng Chiu Loke Tin Kee Home",
       "org": "Kheng Chiu Loke Tin Kee Home",
       "cats": [
-        "seniors"
+        "seniors",
+        "shelter"
       ],
       "h24": false,
       "desc": "160-resident sheltered home for elderly in Tampines.",
@@ -6919,7 +6930,8 @@
       "name": "SASCO Senior Citizens' Home",
       "org": "SASCO Senior Citizens' Home",
       "cats": [
-        "seniors"
+        "seniors",
+        "shelter"
       ],
       "h24": false,
       "desc": "Sheltered home for destitute elderly, plus senior care and active ageing centres.",
