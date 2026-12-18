@@ -55,6 +55,14 @@
     "social_title": "",
     "social_description": ""
   },
+  "shelter": {
+    "slug": "shelter",
+    "title": "Shelter services in Singapore",
+    "description": "Find shelter services in Singapore for people sleeping rough, survivors of family violence, migrant workers and seniors who need sheltered housing.",
+    "intro": "Browse temporary shelters and sheltered homes in Singapore. Check each listing for who it serves, and confirm availability and referral requirements directly with the provider.",
+    "social_title": "",
+    "social_description": ""
+  },
   "financial": {
     "slug": "financial-assistance-debt",
     "title": "Financial assistance and debt help in Singapore",

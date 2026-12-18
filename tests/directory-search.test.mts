@@ -140,6 +140,20 @@ test('the LGBTQ+ filter includes new and existing support services', () => {
   assert.match(get('#grid').innerHTML, /Nothing matches/);
 });
 
+test('the Shelter filter shows only listings that offer shelter or sheltered housing', () => {
+  const { get } = setup();
+  get('#cats').listeners.click({ target: { closest: () => ({ dataset: { cat: 'shelter' } }) } });
+  assert.match(get('#cats').innerHTML, /data-cat="shelter" aria-pressed="true">Shelter/);
+  const displayedIds = () => [...get('#grid').innerHTML.matchAll(/data-report="([^"]+)"/g)].map(match => match[1]);
+  const firstPage = displayedIds();
+  get('#nextPage').listeners.click();
+  assert.deepEqual([...firstPage, ...displayedIds()].sort(), [
+    'adventist-home-for-the-elders', 'casa-raudha', 'cws-shelters-rough-sleepers', 'home',
+    'kheng-chiu-loke-tin-kee-home', 'new-hope-community-services', 'salvation-army-carehaven',
+    'sasco-senior-citizens-home',
+  ]);
+});
+
 test('the Private Practice filter includes all four Heartscape Psychology listings', () => {
   const { get, search } = setup();
   get('#cats').listeners.click({ target: { closest: () => ({ dataset: { cat: 'private-practice' } }) } });
