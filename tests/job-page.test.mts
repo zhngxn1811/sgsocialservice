@@ -53,6 +53,13 @@ test('structured data lets search engines show the job until it closes', () => {
   assert.equal(ld.hiringOrganization.name, 'New Hope Community Services Limited');
 });
 
+test('pay per session is shown to readers but not given to search engines as monthly pay', () => {
+  const { html } = renderJobPage(job({ salary_min: 100, salary_max: 100, salary_type: 'Per counselling session' }), BASE, '2026-11-24');
+  assert.match(html, /<dt>Salary<\/dt><dd>\$100 per counselling session<\/dd>/);
+  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1]);
+  assert.equal(ld.baseSalary, undefined);
+});
+
 test('registration and application windows are not presented as open vacancies', () => {
   for (const [application_action, label] of [
     ['register', 'How to register'],
