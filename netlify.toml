@@ -10,20 +10,10 @@
 
 [[redirects]]
   from = "/"
-  to = "/service-directory?report=:report"
+  to = "/service-directory/?report=:report"
   query = {report = ":report"}
   status = 301
   force = true
-
-[[redirects]]
-  from = "/service-directory"
-  to = "/service-directory.html"
-  status = 200
-
-[[redirects]]
-  from = "/referral-cheat-sheet"
-  to = "/referral-cheat-sheet.html"
-  status = 200
 
 # The page asks for /api/services; serve the static directory file
 [[redirects]]
@@ -35,42 +25,6 @@
   from = "/help/trauma-informed/"
   to = "/help/trauma-sexual-violence/"
   status = 301
-
-[[redirects]]
-  from = "/recommend"
-  to = "/recommend.html"
-  status = 200
-
-[[redirects]]
-  from = "/report"
-  to = "/report.html"
-  status = 200
-
-# Tidy URLs for the extra pages
-[[redirects]]
-  from = "/admin"
-  to = "/admin.html"
-  status = 200
-
-[[redirects]]
-  from = "/admin/resources"
-  to = "/admin/resources.html"
-  status = 200
-
-[[redirects]]
-  from = "/admin/leads"
-  to = "/admin/leads.html"
-  status = 200
-
-[[redirects]]
-  from = "/privacy"
-  to = "/privacy.html"
-  status = 200
-
-[[redirects]]
-  from = "/sitemap"
-  to = "/sitemap.html"
-  status = 200
 
 [[redirects]]
   from = "/apple-touch-icon.png"
@@ -115,3 +69,101 @@
   for = "/admin.html"
   [headers.values]
     X-Robots-Tag = "noindex"
+
+[[redirects]]
+  from = "/help/crest-youth/"
+  to = "/help/crest/"
+  status = 301
+  force = true
+
+[functions.search-pages]
+  included_files = ["dist/_seo/**"]
+
+[[headers]]
+  for = "/_seo/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[redirects]]
+  from = "/service-directory.html"
+  to = "/service-directory/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/referral-cheat-sheet.html"
+  to = "/referral-cheat-sheet/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/recommend.html"
+  to = "/recommend/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/report.html"
+  to = "/report/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/admin.html"
+  to = "/admin/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/admin/resources.html"
+  to = "/admin/resources/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/admin/leads.html"
+  to = "/admin/leads/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/privacy.html"
+  to = "/privacy/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/sitemap.html"
+  to = "/sitemap/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/jobs/post.html"
+  to = "/jobs/post/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/admin/jobs.html"
+  to = "/admin/jobs/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/admin/training.html"
+  to = "/admin/training/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/admin/stats.html"
+  to = "/admin/stats/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/admin/seo.html"
+  to = "/admin/seo/"
+  status = 301
+  force = true

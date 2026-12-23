@@ -134,3 +134,16 @@ a.btn{display:inline-block;text-decoration:none}
 .submission-intro h1{font-size:clamp(28px,5vw,38px)}
 .submission-intro p:not(.eyebrow){color:var(--muted);max-width:60ch}
 .submission-page .modal{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+
+.help-now {
+  margin-block: 1rem;
+  padding: .65rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+  font-size: .9rem;
+}
+.help-now ul { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: .25rem 0 0; padding: 0; list-style: none; }
+.help-table { overflow-x: auto; margin-block: 1rem; }
+.help-table table { border-collapse: collapse; width: 100%; }
+.help-table caption { text-align: left; font-weight: 700; }
+.help-table th, .help-table td { padding: .5rem; text-align: left; vertical-align: top; border-bottom: 1px solid currentColor; }

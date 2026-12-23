@@ -10,20 +10,21 @@
 //
 // You never edit dist/ by hand. Edit public/services.json and content/categories.json as before.
 //
-// The site address comes from Netlify's URL variable (your custom domain once it's set as primary).
-// To override it, set SITE_URL. Run locally with: node scripts/build.mjs
+// Published canonical URLs always use the primary HTTPS domain.
 
-import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { directoryDates, fileDate } from "./directory-freshness.mjs";
+import { cp, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { RULES, SITE_NAME, checkSeo, resolveMeta, validateDirectory } from "./seo.mjs";
+import { RULES, SITE_NAME, checkSeo, readStaticMeta, resolveMeta, validateDirectory } from "./seo.mjs";
 import { seoPreviewHtml } from "./seo-preview.mjs";
 import { navigation, navigationAssets } from "../netlify/lib/site-navigation.mjs";
 
+import { sitemapXml, breadcrumbs, canonicalOrigin, freshness, iconLinks, jsonLd, siteSchema } from "../netlify/lib/page-seo.mjs";
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-const jsonLd = data => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
 const slugify = s => String(s).toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 function between(html, start, end, what) {
@@ -41,16 +42,18 @@ function replaceMarker(html, name, content) {
 
 export function categoryPages(directory, copy) {
   return directory.categories
+    .filter(c => c.id !== "crest-youth")
     .map(c => {
       const extra = copy[c.id] || {};
-      const services = directory.services.filter(s => s.cats.includes(c.id));
-      const title = (extra.title || "").trim() || `${c.label} services in Singapore`;
+      const services = directory.services.filter(s => s.cats.includes(c.id) || (c.id === "crest" && s.cats.includes("crest-youth")));
+      const title = (extra.title || "").trim().replace("{count}", String(services.length)) || `${c.label} services in Singapore`;
       const description = (extra.description || "").trim() || `${c.label}: services and helplines in Singapore for counsellors and social workers making referrals.`;
       return {
         ...c,
         slug: (extra.slug || "").trim() || slugify(c.label),
         title, // the page heading
         description,
+        updated: directory.updated,
         intro: (extra.intro || "").trim() || `Services and helplines in Singapore for ${c.label.toLowerCase()}.`,
         meta: resolveMeta({ ...extra, title, description }), // search and social preview text
         services,
@@ -76,31 +79,68 @@ function shareTags(esc, base, url) {
 <meta name="twitter:image" content="${esc(base)}/og-image.png">`;
 }
 
-function categoryHtml({ page, pages, base, crisis, footer, render }) {
+const urgentHelp = `<aside class="help-now" aria-labelledby="help-now-title">
+  <strong id="help-now-title">Need help now?</strong>
+  <ul>
+    <li>Emergency: <a href="tel:995">995</a> (ambulance) / <a href="tel:999">999</a> (police)</li>
+    <li>Samaritans of Singapore: <a href="tel:1767">1767</a></li>
+    <li>National mindline: <a href="tel:1771">1771</a></li>
+    <li>IMH Mental Health Helpline: 6389 2222 (former number. Call <a href="tel:1771">1771</a> for mental health support.)</li>
+    <li>National Anti-Violence and Sexual Harassment Helpline: <a href="tel:18007770000">1800 777 0000</a></li>
+  </ul>
+</aside>`;
+
+const regions = new Set(["Central", "East", "North", "North-East", "West", "South", "Islandwide"]);
+function serviceArea(service, category) {
+  if (category === "msf-sso") return service.name.split(" @ ")[1] || "";
+  if (category === "msf-fsc" && service.tags?.[0] === "FSC") return service.tags[1] || "";
+  return service.tags?.find(tag => regions.has(tag)) || "";
+}
+
+function orderedServices(services, category) {
+  return [...services].sort((a, b) => {
+    const area = service => serviceArea(service, category) || "\uffff";
+    return area(a).localeCompare(area(b), "en-SG") || a.name.localeCompare(b.name, "en-SG");
+  });
+}
+
+function officeTable(services, category, esc) {
+  return `<div class="help-table" tabindex="0" role="region" aria-label="Service contacts">
+    <table><caption>Contacts by area</caption>
+      <thead><tr><th scope="col">Area</th><th scope="col">Name</th><th scope="col">Address</th><th scope="col">Phone</th><th scope="col">Hours</th></tr></thead>
+      <tbody>${services.filter(service => service.id !== "fsc").map(service => {
+        const hours = service.h24 ? "24 hours" : service.other?.match(/(?:^|;\s*)[^;]*hours:\s*([^;]+)/i)?.[1];
+        const remote = service.tags?.includes("No walk-ins") ? " (remote service, no walk-ins)" : "";
+        return `<tr><td>${esc(serviceArea(service, category) || "—")}</td><th scope="row">${esc(service.name + remote)}</th>
+          <td>${esc(service.address || "—")}</td><td>${esc(service.phone || "—")}</td><td>${esc(hours || "—")}</td></tr>`;
+      }).join("")}</tbody>
+    </table>
+  </div>`;
+}
+
+export function categoryHtml({ page, pages, base, footer, render, comcare }) {
   const { esc, card } = render;
   const url = `${base}/help/${page.slug}/`;
   const n = page.services.length;
+  const services = ["crest", "msf-sso", "msf-fsc"].includes(page.id)
+    ? orderedServices(page.services, page.id) : page.services;
+  const cards = list => `<div class="grid">${list.map(service => card(service, { contactFirst: true })).join("")}</div>`;
   const data = {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Service directory", item: `${base}/service-directory` },
-          { "@type": "ListItem", position: 2, name: page.label, item: url },
-        ],
-      },
+      breadcrumbs(base, ["Help", "/service-directory/"], [page.label, `/help/${page.slug}/`]),
       {
         "@type": "CollectionPage",
         name: page.title,
         description: page.meta.description,
         url,
+        dateModified: page.updated,
         inLanguage: "en-SG",
         isPartOf: { "@type": "WebSite", name: "SG Social Services", url: `${base}/` },
         mainEntity: {
           "@type": "ItemList",
           numberOfItems: n,
-          itemListElement: page.services.map((s, i) => ({
+          itemListElement: services.map((s, i) => ({
             "@type": "ListItem",
             position: i + 1,
             item: {
@@ -128,8 +168,6 @@ function categoryHtml({ page, pages, base, crisis, footer, render }) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="/site.css">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="apple-mobile-web-app-title" content="SG Social">
@@ -146,30 +184,30 @@ ${jsonLd(data)}
 <link rel="stylesheet" href="/theme.css">
 <script src="/theme.js"></script>
 <script src="/track.js" defer></script>
-<script src="/profile.js" defer></script>
 </head>
 <body>
-${crisis}
-
 <main>
   <section class="wrap issue-hero" aria-labelledby="pageTitle">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/service-directory">Directory</a> <span aria-hidden="true">›</span> <span aria-current="page">${esc(page.label)}</span></nav>
     <h1 id="pageTitle">${esc(page.title)}</h1>
     <p>${esc(page.intro)}</p>
+    ${freshness(page.updated)}
+    ${urgentHelp}
   </section>
 
   <section class="wrap" aria-labelledby="listTitle">
+    <h2 id="listTitle">${n} ${n === 1 ? "service" : "services"}</h2>
+    ${page.id === "msf-sso" && comcare ? `<p>ComCare hotline: <a href="tel:${esc(comcare.replace(/[^0-9]/g, ""))}">${esc(comcare)}</a>. A dash means an office-specific detail is unavailable. Check with MSF for office hours.</p>` : ""}
+    ${page.id === "msf-fsc" ? '<p><a href="https://www.msf.gov.sg/directories#familytab">Find your centre using the MSF locator</a></p>' : ""}
+    ${["msf-sso", "msf-fsc"].includes(page.id) ? officeTable(services, page.id, esc) : ""}
+    ${page.id === "crest" ? `<nav aria-label="Programme sections"><a href="#crest-teams">CREST</a> · <a href="#crest-youth-teams">CREST-Youth</a></nav>
+      <section id="crest-teams"><h3>CREST teams</h3>${cards(services.filter(s => !s.cats.includes("crest-youth")))}</section>
+      <section id="crest-youth-teams"><h3>CREST-Youth teams</h3>${cards(services.filter(s => s.cats.includes("crest-youth")))}</section>`
+      : cards(services)}
     <div class="cta">
       <p><strong>Working with more than one presenting issue?</strong> Describe the de-identified case to the assistant and it suggests which services fit, in what order.</p>
       <a class="btn teal" href="/service-directory#assistant">Use the case assistant</a>
     </div>
-    <div class="dir-head">
-      <div>
-        <h2 id="listTitle">${n} ${n === 1 ? "service" : "services"}</h2>
-        <p class="meta">Contact details last checked Nov 2026. Confirm hours and eligibility before referring.</p>
-      </div>
-    </div>
-    <div class="grid">${page.services.map(card).join("")}</div>
   </section>
 
   ${browseNav(pages, esc, page.id)}
@@ -181,7 +219,7 @@ ${footer}
 // "Report an update" opens the form in the directory, already set to this listing.
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-report]");
-  if (b) location.href = "/service-directory?report=" + encodeURIComponent(b.dataset.report);
+  if (b) location.href = "/service-directory/?report=" + encodeURIComponent(b.dataset.report);
 });
 </script>
 </body>
@@ -189,37 +227,76 @@ document.addEventListener("click", e => {
 `;
 }
 
-function sitemap(base, pages, date) {
-  const urls = [
-    { loc: `${base}/`, priority: "1.0" },
-    { loc: `${base}/service-directory`, priority: "0.9" },
-    ...pages.map(p => ({ loc: `${base}/help/${p.slug}/`, priority: "0.8" })),
-    { loc: `${base}/jobs/`, priority: "0.9" },
-    { loc: `${base}/training/`, priority: "0.8" },
-    { loc: `${base}/resources`, priority: "0.8" },
-    { loc: `${base}/training/submit-course/`, priority: "0.5" },
-    { loc: `${base}/sitemap`, priority: "0.3" },
-    { loc: `${base}/privacy.html`, priority: "0.3" },
+function sitemapEntries(pages, directoryDate, trainingDate, sourceDate) {
+  return [
+    ["/", directoryDate],
+    ["/service-directory/", directoryDate],
+    ...pages.map(page => [`/help/${page.slug}/`, page.updated]),
+    ["/jobs/"],
+    ["/training/", trainingDate],
+    ["/resources/"],
+    ...["/jobs/post/", "/training/submit-course/", "/referral-cheat-sheet/", "/recommend/", "/report/", "/sitemap/", "/privacy/"]
+      .map(route => [route, sourceDate(route)]),
   ];
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `  <url><loc>${u.loc.replace(/&/g, "&amp;")}</loc><lastmod>${date}</lastmod><priority>${u.priority}</priority></url>`).join("\n")}
-</urlset>
-`;
 }
 
-async function addNavigation(outDir) {
+const staticDescriptions = {
+  "/admin/": "Manage submissions to the SG Social Services directory and review suggested listing additions and corrections before publishing changes to the directory.",
+  "/admin/jobs/": "Review job submissions, manage listings on the Singapore social service jobs board and check application links from the SG Social Services admin page.",
+  "/admin/training/": "Review training course submissions and manage which courses appear in the SG Social Services directory for counsellors and other helping professionals.",
+  "/admin/stats/": "Review SG Social Services usage statistics, including site traffic, directory visits and activity across the search and referral tools in the dashboard.",
+  "/admin/leads/": "View and manage sign-ups for the SG Social Services referral cheat sheet, including the contact details people shared when requesting the printable guide.",
+  "/admin/resources/": "Draft, edit and publish articles in the SG Social Services resource library for readers interested in referrals and Singapore’s helping professions.",
+  "/training/course-submitted/": "Confirm that your training course was submitted for review and return to the Singapore training directory to browse courses for helping professionals.",
+};
+
+function pageRoute(relative) {
+  const route = relative.split(path.sep).join("/");
+  return "/" + (route.endsWith("index.html") ? route.slice(0, -"index.html".length) : route.replace(/\.html$/, "/"));
+}
+
+export async function finalizeHtml(outDir, base, trainingDate) {
   for (const relative of await readdir(outDir, { recursive: true })) {
     if (!relative.endsWith(".html")) continue;
     const file = path.join(outDir, relative);
-    const html = await readFile(file, "utf8");
-    await writeFile(file, html.replace("</head>", `${navigationAssets}\n</head>`)
-      .replace(/<body\b[^>]*>/i, tag => `${tag}\n${navigation(`/${relative.split(path.sep).join("/")}`)}`));
+    let html = await readFile(file, "utf8");
+    const route = pageRoute(relative);
+    const url = base + route;
+    const meta = readStaticMeta(html);
+    if (!meta.description) {
+      const description = staticDescriptions[route];
+      if (description) html = html.replace("</head>", `<meta name="description" content="${description}">\n</head>`);
+    }
+    html = html.replace(/<link\s+rel="(?:icon|apple-touch-icon)"[^>]*>\s*/gi, "")
+      .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, "")
+      .replace(/(<meta property="og:url" content=")[^"]*/g, (_, start) => start + url);
+    const isBoard = route === "/jobs/" || route === "/training/";
+    const section = route.startsWith("/jobs/") ? ["Jobs", "/jobs/"]
+      : route.startsWith("/training/") ? ["Training", "/training/"] : null;
+    const pageData = section ? jsonLd({ "@graph": [
+      breadcrumbs(base, section, ...(isBoard ? [] : [[meta.title, route]])),
+      { "@type": "WebPage", "@id": `${url}#page`, url, name: meta.title,
+        ...(route === "/training/" ? { dateModified: trainingDate } : {}) },
+    ] }) : "";
+    if (route === "/training/") html = html.replace("</h1>", `</h1>\n    <!-- data-freshness -->${freshness(trainingDate)}<!-- /data-freshness -->`);
+    if (route === "/jobs/") html = html.replace("</h1>", "</h1>\n    <!-- data-freshness --><!-- /data-freshness -->");
+    await writeFile(file, html.replace("</head>", `${navigationAssets}
+<link rel="canonical" href="${url}">
+${iconLinks}
+${route === "/" ? "" : jsonLd(siteSchema(base))}
+${isBoard ? `<!-- page-data -->${pageData}<!-- /page-data -->` : pageData}
+</head>`)
+      .replace(/<body\b[^>]*>/i, tag => `${tag}\n${navigation(route)}`));
+    if (path.basename(relative) !== "index.html") {
+      const index = path.join(outDir, route.slice(1), "index.html");
+      await mkdir(path.dirname(index), { recursive: true });
+      await rename(file, index);
+    }
   }
 }
 
 export async function build({ root = ROOT, outDir = path.join(root, "dist"), siteUrl, date } = {}) {
-  const base = String(siteUrl || process.env.SITE_URL || process.env.URL || "http://localhost:8888").replace(/\/+$/, "");
+  const base = String(siteUrl || canonicalOrigin).replace(/\/+$/, "");
   const today = date || new Date().toISOString().slice(0, 10);
   const pub = path.join(root, "public");
 
@@ -241,6 +318,9 @@ export async function build({ root = ROOT, outDir = path.join(root, "dist"), sit
   const copy = await readJson(path.join(root, "content", "categories.json"), {});
   const site = await readJson(path.join(root, "content", "site.json"), {});
   const pages = categoryPages(directory, copy);
+  const updated = directoryDates(root, pages, directory);
+  for (const page of pages) page.updated = updated.get(page.id) || directory.updated;
+  const comcare = directory.services.find(service => service.id === "comcare")?.phone;
   const homeMeta = resolveMeta(site.home);
   const directoryMeta = resolveMeta(site.directory);
   const privacyMeta = resolveMeta(site.privacy);
@@ -250,20 +330,12 @@ export async function build({ root = ROOT, outDir = path.join(root, "dist"), sit
   await cp(pub, outDir, { recursive: true });
 
   const source = await readFile(path.join(pub, "service-directory.html"), "utf8");
-  const crisis = between(source, '<div class="crisis"', "</div>\n</div>", "crisis strip");
   const footer = between(source, "<footer>", "</footer>", "footer");
   const { esc } = render;
   const total = directory.services.length;
   const referralForm = (await readFile(path.join(root, "content", "referral-form.html"), "utf8")).trim();
   let home = applyMeta(await readFile(path.join(pub, "index.html"), "utf8"), homeMeta, esc);
-  home = replaceMarker(home, "head", shareTags(esc, base, `${base}/`) + "\n" + jsonLd({
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: SITE_NAME,
-    url: `${base}/`,
-    description: homeMeta.description,
-    inLanguage: "en-SG",
-  }));
+  home = replaceMarker(home, "head", shareTags(esc, base, `${base}/`) + "\n" + jsonLd(siteSchema(base)));
   const number = new Intl.NumberFormat("en-SG");
   const training = await readJson(path.join(pub, "training", "courses.json"));
   home = replaceMarker(home, "service-count", number.format(total));
@@ -282,7 +354,7 @@ export async function build({ root = ROOT, outDir = path.join(root, "dist"), sit
   let serviceDirectory = applyMeta(source, directoryMeta, esc);
   serviceDirectory = replaceMarker(serviceDirectory, "head", shareTags(esc, base, `${base}/service-directory`) + "\n" + jsonLd({
     "@context": "https://schema.org", "@type": "CollectionPage", name: directoryMeta.title,
-    url: `${base}/service-directory`, description: directoryMeta.description, inLanguage: "en-SG",
+    url: `${base}/service-directory/`, description: directoryMeta.description, inLanguage: "en-SG",
     isPartOf: { "@type": "WebSite", name: SITE_NAME, url: `${base}/` },
   }));
   serviceDirectory = replaceMarker(serviceDirectory, "count", `${total} of ${total} services`);
@@ -295,7 +367,7 @@ export async function build({ root = ROOT, outDir = path.join(root, "dist"), sit
   for (const page of pages) {
     const dir = path.join(outDir, "help", page.slug);
     await mkdir(dir, { recursive: true });
-    await writeFile(path.join(dir, "index.html"), categoryHtml({ page, pages, base, crisis, footer, render }));
+    await writeFile(path.join(dir, "index.html"), categoryHtml({ page, pages, base, footer, render, comcare }));
   }
 
   // Privacy page: its own search and preview text, plus a canonical link.
@@ -307,8 +379,6 @@ export async function build({ root = ROOT, outDir = path.join(root, "dist"), sit
 <meta property="og:description" content="${esc(privacyMeta.socialDescription)}">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 `;
     privacy = privacy.replace("</head>", () => extra + "</head>");
     await writeFile(path.join(outDir, "privacy.html"), privacy);
@@ -322,23 +392,38 @@ export async function build({ root = ROOT, outDir = path.join(root, "dist"), sit
   await writeFile(path.join(outDir, "sitemap.html"), htmlSitemap);
   const courseForm = path.join(outDir, "training", "submit-course", "index.html");
   await writeFile(courseForm, replaceMarker(await readFile(courseForm, "utf8"), "head", shareTags(esc, base, `${base}/training/submit-course/`)));
-  await writeFile(path.join(outDir, "sitemap.xml"), sitemap(base, pages, today));
+  const sourceDate = route => {
+    const stem = route.slice(1, -1);
+    const nested = `public/${stem}/index.html`;
+    const file = existsSync(path.join(root, nested)) ? nested : `public/${stem}.html`;
+    return fileDate(root, file);
+  };
+  const entries = sitemapEntries(pages, fileDate(root, "public/services.json") || directory.updated, training.updated, sourceDate);
+  await writeFile(path.join(outDir, "sitemap.xml"), sitemapXml(base, entries));
+  await mkdir(path.join(outDir, "_seo"), { recursive: true });
+  await writeFile(path.join(outDir, "_seo", "sitemap.json"), JSON.stringify(entries));
   const robots = existsSync(path.join(pub, "robots.txt")) ? await readFile(path.join(pub, "robots.txt"), "utf8") : "User-agent: *\nAllow: /\n";
   await writeFile(path.join(outDir, "robots.txt"), robots.trimEnd() + `\n\nSitemap: ${base}/sitemap.xml\n`);
 
   // SEO checks, shown in the deploy log and on /admin/seo. Warnings never stop a deploy.
   const seoPages = [
     { name: "Home", path: "/", meta: homeMeta },
-    { name: "Service directory", path: "/service-directory", meta: directoryMeta },
+    { name: "Service directory", path: "/service-directory/", meta: directoryMeta },
     ...pages.map(p => ({ name: p.label, path: `/help/${p.slug}/`, meta: p.meta })),
-    { name: "Privacy", path: "/privacy.html", meta: privacyMeta },
+    ...await Promise.all(["jobs", "training"].map(async name => ({
+      name, path: `/${name}/`, meta: readStaticMeta(await readFile(path.join(pub, name, "index.html"), "utf8")),
+    }))),
+    { name: "Privacy", path: "/privacy/", meta: privacyMeta },
   ];
   const issues = checkSeo(seoPages);
   await mkdir(path.join(outDir, "admin"), { recursive: true });
   await writeFile(path.join(outDir, "admin", "seo.html"), seoPreviewHtml({ pages: seoPages, issues, base, rules: RULES, esc, builtAt: today }));
   // For the /admin/stats dashboard: which /help/ address belongs to which presenting issue.
   await writeFile(path.join(outDir, "admin", "issues.json"), JSON.stringify(pages.map(p => ({ id: p.id, label: p.label, slug: p.slug }))));
-  await addNavigation(outDir);
+  await finalizeHtml(outDir, base, training.updated);
+  for (const name of ["jobs", "training"]) {
+    await cp(path.join(outDir, name, "index.html"), path.join(outDir, "_seo", `${name}.txt`));
+  }
 
   return { base, pages: pages.map(p => ({ id: p.id, slug: p.slug, count: p.services.length })), total, issues };
 }

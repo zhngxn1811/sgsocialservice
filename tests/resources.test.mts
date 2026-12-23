@@ -7,11 +7,11 @@ const post = { slug: 'field-notes', title: 'Field notes', author: 'Zeke', summar
 
 test('the archive and article render navigable canonical URLs without JavaScript', () => {
   const archive = renderResourceIndex([post], base);
-  assert.match(archive, /<a href="\/resources" aria-current="page">Resources<\/a>/);
-  assert.match(archive, /<a href="\/resources\/field-notes">Field notes<\/a>/);
+  assert.match(archive, /<a href="\/resources\/" aria-current="page">Resources<\/a>/);
+  assert.match(archive, /<a href="\/resources\/field-notes\/">Field notes<\/a>/);
   assert.doesNotMatch(archive, /Full article/);
   const detail = renderResourcePost(post, base);
-  assert.match(detail, /<link rel="canonical" href="https:\/\/example\.test\/resources\/field-notes">/);
+  assert.match(detail, /<link rel="canonical" href="https:\/\/example\.test\/resources\/field-notes\/">/);
   assert.match(detail, /<time datetime="2026-11-25">25 November 2026<\/time>/);
   assert.match(detail, /<p>Full article\.<\/p>/);
   assert.match(renderResourceIndex([], base), /No articles have been published yet/);

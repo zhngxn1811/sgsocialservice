@@ -44,7 +44,7 @@ test('a refreshed job shows its listed level and links to the current source', (
 
 test('structured data lets search engines show the job until it closes', () => {
   const { html } = renderJobPage(job(), BASE, '2026-11-24');
-  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1]);
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(block => JSON.parse(block[1])).find(data => data["@type"] === "JobPosting");
   assert.equal(ld['@type'], 'JobPosting');
   assert.equal(ld.validThrough, '2026-12-19T23:59:59+08:00');
   assert.deepEqual(ld.employmentType, ['FULL_TIME']);
@@ -56,7 +56,7 @@ test('structured data lets search engines show the job until it closes', () => {
 test('pay per session is shown to readers but not given to search engines as monthly pay', () => {
   const { html } = renderJobPage(job({ salary_min: 100, salary_max: 100, salary_type: 'Per counselling session' }), BASE, '2026-11-24');
   assert.match(html, /<dt>Salary<\/dt><dd>\$100 per counselling session<\/dd>/);
-  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1]);
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(block => JSON.parse(block[1])).find(data => data["@type"] === "JobPosting");
   assert.equal(ld.baseSalary, undefined);
 });
 

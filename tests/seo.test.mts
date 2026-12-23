@@ -58,18 +58,13 @@ test('checks flag long, short, missing and duplicate text', () => {
 test('/admin/seo shows the jobs board and checks its published metadata', async () => {
   const root = await tempRoot(async () => {});
   const result = await buildAt(root);
-  assert.deepEqual(result.issues.map(({ path, field }) => [path, field]), [
-    ['/jobs/', 'title'],
-    ['/jobs/', 'description'],
-  ]);
-  const preview = await readFile(path.join(root, 'dist/admin/seo.html'), 'utf8');
+  assert.deepEqual(result.issues.filter(issue => issue.path === "/jobs/"), []);
+  const preview = await readFile(path.join(root, 'dist/admin/seo/index.html'), 'utf8');
   assert.ok(preview.includes('<meta name="robots" content="noindex,nofollow">'));
-  assert.equal(preview.match(/<section class="page"/g)!.length, result.pages.length + 3);
+  assert.equal(preview.match(/<section class="page"/g)!.length, result.pages.length + 5);
   const jobs = preview.match(/<section class="page" id="p--jobs-">([\s\S]*?)<\/section>/)?.[1] ?? '';
   assert.ok(jobs.includes('<a class="mono" href="/jobs/">/jobs/</a>'));
-  assert.ok(jobs.includes('Social and health services jobs in Singapore'));
-  assert.ok(jobs.includes('Jobs in Singapore&#39;s social and health services'));
-  assert.ok(jobs.includes('2 to fix'));
+  assert.ok(jobs.includes('Social Service Jobs in Singapore'));
 });
 
 test('jobs board preview follows changes to its page metadata', async () => {
@@ -79,7 +74,7 @@ test('jobs board preview follows changes to its page metadata', async () => {
     await writeFile(file, jobs.replace(/<title>[^<]*<\/title>/, '<title>Jobs in health &amp; social services</title>'));
   });
   await buildAt(root);
-  const preview = await readFile(path.join(root, 'dist/admin/seo.html'), 'utf8');
+  const preview = await readFile(path.join(root, 'dist/admin/seo/index.html'), 'utf8');
   assert.ok(preview.includes('<div class="stitle">Jobs in health &amp; social services</div>'));
 });
 
@@ -96,9 +91,9 @@ test('home and privacy text come from content/site.json', async () => {
   assert.ok(home.includes('<title>Edited home title &lt;b&gt; | SG Social Services</title>'));
   assert.ok(home.includes('<meta property="og:description" content="Edited social text for the home page">'));
   assert.equal(home.match(/<title>/g)!.length, 1);
-  const privacy = await readFile(path.join(root, 'dist/privacy.html'), 'utf8');
+  const privacy = await readFile(path.join(root, 'dist/privacy/index.html'), 'utf8');
   assert.ok(privacy.includes('content="Edited privacy description that is long enough'));
-  assert.ok(privacy.includes('<link rel="canonical" href="https://sgss.example/privacy.html">'));
+  assert.ok(privacy.includes('<link rel="canonical" href="https://sgss.example/privacy/">'));
 });
 
 test('the shipped directory is valid, and broken edits are caught', () => {

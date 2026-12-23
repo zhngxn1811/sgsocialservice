@@ -82,7 +82,7 @@ test('the prompt makes it a seasoned recruiter that only recommends listed jobs,
   assert.match(s, /Recommend ONLY jobs from the JOBS list/);
   assert.match(s, /There is no word-count limit/);
   assert.match(s, /\*\*\[Job title, Employer\]\(job page URL\)\*\*/);
-  assert.match(s, /job page: https:\/\/site\.sg\/jobs\/senior-sw \| apply: https:\/\/www\.mycareersfuture\.gov\.sg\/job\/x/);
+  assert.match(s, /job page: https:\/\/site\.sg\/jobs\/senior-sw\/ \| apply: https:\/\/www\.mycareersfuture\.gov\.sg\/job\/x/);
   assert.match(s, /JOBS \(2 of 5 open roles on the board as of 2026-11-24 Singapore time/);
   assert.match(s, /individual vacancies only, not employer career pages/);
   assert.match(s, /graduate diploma accepted per listing \| seniority: senior/);

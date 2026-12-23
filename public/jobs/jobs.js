@@ -83,7 +83,7 @@
     const pay = salary(j);
     const action = j.application_action === "register" ? "How to register"
       : j.application_action === "check-window" ? "Check application windows" : "Apply";
-    const destination = j.external_listing ? esc(j.apply_url) : `/jobs/${esc(j.id)}`;
+    const destination = j.external_listing ? esc(j.apply_url) : `/jobs/${esc(j.id)}/`;
     const emailApplication = j.apply_url.startsWith("mailto:");
     const external = emailApplication ? "" : ' target="_blank" rel="noopener noreferrer"';
     return `<article class="job-card">

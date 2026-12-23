@@ -284,7 +284,7 @@ test('legacy link-only submissions go directly to the original listing', () => {
 test('full employer submissions show local job details and an email application action', () => {
   const html = browserJobs().card(pub({ id: 'submitted-example', apply_url: 'mailto:careers@example.test' }),
     { orgTypes: [], qualifications: [], natures: [] }, '2026-11-24');
-  assert.match(html, /href="\/jobs\/submitted-example">View job/);
+  assert.match(html, /href="\/jobs\/submitted-example\/">View job/);
   assert.match(html, /href="mailto:careers@example.test">Apply by email/);
 });
 

@@ -9,7 +9,10 @@ mock.module('../db/index.ts', { namedExports: { getDb: () => ({
     if (unavailable) throw new Error('Database unavailable');
     saved = job;
   } }),
-  select: () => ({ from: () => ({ where: () => ({ limit: async () => saved ? [saved] : [] }) }) }),
+  select: () => ({ from: () => ({ where: () => {
+    const rows = async () => saved ? [saved] : [];
+    return Object.assign(rows(), { limit: rows });
+  } }) }),
 }) } });
 
 const { default: submitJob } = await import('../netlify/functions/job-submissions.mts');

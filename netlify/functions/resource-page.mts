@@ -1,3 +1,4 @@
+import { canonicalOrigin } from "../lib/page-seo.mjs";
 import type { Config, Context } from "@netlify/functions";
 import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "../../db/index.js";
@@ -6,12 +7,12 @@ import { renderResourceError, renderResourceIndex, renderResourcePost, resourceS
 
 const card = {
   slug: resourcePosts.slug, title: resourcePosts.title, author: resourcePosts.author,
-  summary: resourcePosts.summary, published_on: resourcePosts.published_on,
+  summary: resourcePosts.summary, published_on: resourcePosts.published_on, updated_at: resourcePosts.updated_at,
 };
 
 export default async (req: Request, context: Context) => {
   if (req.method !== "GET" && req.method !== "HEAD") return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
-  const base = (Netlify.env.get("SITE_URL") || Netlify.env.get("URL") || new URL(req.url).origin).replace(/\/$/, "");
+  const base = canonicalOrigin;
   const page = (status: number, html: string) => new Response(req.method === "HEAD" ? null : html, {
     status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
   });
