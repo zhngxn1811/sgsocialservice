@@ -6,7 +6,7 @@ export const SITE_NAME = "SG Social Services";
 export const RULES = {
   titleMax: 60,           // Google cuts longer titles off with "..."
   titleMin: 15,
-  descriptionMin: 70,     // shorter ones tell a searcher too little
+  descriptionMin: 140,     // shorter ones tell a searcher too little
   descriptionMax: 155,    // Google cuts longer ones off
   socialTitleMax: 70,     // LinkedIn and WhatsApp cut around here
   socialDescriptionMax: 200,

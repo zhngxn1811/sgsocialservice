@@ -2,7 +2,7 @@
   "crisis": {
     "slug": "suicide-prevention-crisis",
     "title": "Suicide prevention and crisis support in Singapore",
-    "description": "24-hour crisis lines, suicide prevention services and psychiatric emergency care in Singapore, for counsellors and social workers making urgent referrals.",
+    "description": "Find crisis lines, suicide prevention services and psychiatric emergency care in Singapore, with contact details for people seeking or finding urgent help.",
     "intro": "Crisis lines, suicide prevention services and emergency psychiatric care in Singapore. If someone is at immediate risk, call 995 and follow your agency's risk protocol.",
     "social_title": "",
     "social_description": ""
@@ -10,7 +10,7 @@
   "mental": {
     "slug": "mental-health-counselling",
     "title": "Mental health and counselling services in Singapore",
-    "description": "Find mental health services and counselling in Singapore, with helplines, community support and youth services to guide your next referral.",
+    "description": "Find mental health services and counselling in Singapore, with contacts for helplines, youth services and community teams offering early support.",
     "intro": "Counselling helplines, community mental health teams and early-support services in Singapore, from first-line emotional support to clinical care.",
     "social_title": "",
     "social_description": ""
@@ -26,7 +26,7 @@
   "addictions": {
     "slug": "addictions",
     "title": "Gambling, alcohol and gaming addiction help in Singapore",
-    "description": "Treatment, helplines and peer support for gambling, alcohol, gaming and other addictions in Singapore, including support for affected families.",
+    "description": "Find treatment, helplines and peer support for gambling, alcohol, gaming and other addictions in Singapore, including help for affected family members.",
     "intro": "Assessment, treatment and peer support for gambling, alcohol, gaming and other behavioural addictions in Singapore, including services for affected family members.",
     "social_title": "",
     "social_description": ""
@@ -34,7 +34,7 @@
   "substance": {
     "slug": "substance-abuse",
     "title": "Substance abuse treatment and aftercare in Singapore",
-    "description": "Drug and alcohol treatment, aftercare and reintegration support in Singapore for clients in recovery and their families.",
+    "description": "Find drug and alcohol treatment, aftercare and reintegration services in Singapore, with contacts for people in recovery and family members seeking help.",
     "intro": "Treatment, aftercare and reintegration services in Singapore for people affected by drug and alcohol use, and for their families.",
     "social_title": "",
     "social_description": ""
@@ -65,9 +65,9 @@
   },
   "financial": {
     "slug": "financial-assistance-debt",
-    "title": "Financial assistance and debt help in Singapore",
-    "description": "ComCare, debt counselling, government support schemes and other financial assistance in Singapore, for practitioners helping clients in hardship.",
-    "intro": "Financial assistance schemes, debt counselling and practical help for households in Singapore facing hardship, arrears or unmanageable debt.",
+    "title": "Financial Assistance Singapore: Schemes & Where to Apply",
+    "description": "Find ComCare, debt counselling and other financial assistance in Singapore. Check provider contacts and where to apply for support with household costs.",
+    "intro": "Find ComCare and other financial assistance schemes in Singapore, plus debt counselling. Check the listings for provider contacts and application information.",
     "social_title": "",
     "social_description": ""
   },
@@ -82,7 +82,7 @@
   "youth": {
     "slug": "children-youth",
     "title": "Children and youth support services in Singapore",
-    "description": "Helplines, counselling and wellbeing services in Singapore for children, teenagers and young adults, and for the adults supporting them.",
+    "description": "Helplines, counselling and wellbeing services in Singapore for children, teenagers and young adults, and for the parents and adults supporting them.",
     "intro": "Helplines, counselling and wellbeing services in Singapore for children, teenagers and young adults, and for the parents and professionals around them.",
     "social_title": "",
     "social_description": ""
@@ -90,7 +90,7 @@
   "seniors": {
     "slug": "seniors-caregivers",
     "title": "Seniors and caregiver support in Singapore",
-    "description": "Eldercare options, caregiver support and counselling for seniors in Singapore, including home care, day care and respite services.",
+    "description": "Find eldercare, caregiver support and counselling in Singapore. Browse contacts for home care, day care and respite services for older adults and families.",
     "intro": "Eldercare options, caregiver support and counselling in Singapore for older adults and the people caring for them.",
     "social_title": "",
     "social_description": ""
@@ -105,8 +105,8 @@
   },
   "migrant": {
     "slug": "migrant-workers",
-    "title": "Migrant worker support services in Singapore",
-    "description": "Help for migrant and domestic workers in Singapore with employment disputes, welfare, shelter and emergencies.",
+    "title": "Help for Migrant Workers in Singapore: Services & Hotlines",
+    "description": "Find services and hotlines for migrant and domestic workers in Singapore, including help with employment disputes, welfare, shelter and emergencies.",
     "intro": "Support in Singapore for migrant workers and migrant domestic workers facing employment disputes, welfare concerns, abuse or emergencies.",
     "social_title": "",
     "social_description": ""
@@ -114,7 +114,7 @@
   "faith-based": {
     "slug": "faith-based",
     "title": "Faith-Based services in Singapore",
-    "description": "Find Faith-Based social services in Singapore, including befriending and outreach for migrant workers, with contact details for referrals.",
+    "description": "Find Faith-Based social services in Singapore, including befriending and outreach for migrant workers, with contact details for making referrals.",
     "intro": "Social services provided by faith-based organisations in Singapore, including befriending, outreach and community support.",
     "social_title": "",
     "social_description": ""
@@ -122,24 +122,24 @@
   "legal": {
     "slug": "legal-help",
     "title": "Free and low-cost legal help in Singapore",
-    "description": "Legal aid, free legal clinics and protection order information in Singapore, for practitioners helping clients who can't afford a lawyer.",
+    "description": "Find legal aid, free legal clinics and protection order information in Singapore, with contacts for people who need advice and cannot afford a lawyer.",
     "intro": "Legal aid, free legal clinics and court information in Singapore for clients who need legal help but can't afford a lawyer.",
     "social_title": "",
     "social_description": ""
   },
   "msf-fsc": {
     "slug": "msf-family-service-centres",
-    "title": "MSF Family Service Centres in Singapore",
-    "description": "Find MSF Family Service Centres in Singapore for counselling, family services and referral support, with addresses, phone numbers and email contacts.",
-    "intro": "Family Service Centres in the MSF network provide community-based casework, counselling and referrals for individuals and families. Browse the centres below or use the MSF locator to find your nearest centre.",
+    "title": "Family Service Centres Singapore: Find Your Nearest FSC",
+    "description": "Find a Family Service Centre in Singapore by area. Compare addresses and phone numbers for listed centres, or use the MSF locator to find your nearest FSC.",
+    "intro": "Browse Family Service Centres by area, with addresses and phone numbers. Use the MSF locator to find the centre serving your address.",
     "social_title": "",
     "social_description": ""
   },
   "msf-sso": {
     "slug": "msf-social-service-offices",
-    "title": "MSF Social Service Offices in Singapore",
-    "description": "Find MSF Social Service Offices in Singapore for ComCare and social support, with addresses, Google Maps links and remote service notices.",
-    "intro": "Social Service Offices run by the Ministry of Social and Family Development for ComCare financial assistance and social support. Find office addresses and Google Maps links below. Chua Chu Kang and Sembawang operate remotely with no walk-in services.",
+    "title": "MSF Social Service Offices: All {count} SSOs by Area",
+    "description": "Find MSF Social Service Offices in Singapore in one table, sorted by area, with addresses, remote-service notices and the shared ComCare hotline.",
+    "intro": "Find Social Service Offices by area for ComCare and social support. The table shows addresses and remote-service notices. For enquiries, use the shared ComCare hotline.",
     "social_title": "",
     "social_description": ""
   },
@@ -153,33 +153,25 @@
   },
   "crest": {
     "slug": "crest",
-    "title": "CREST mental health outreach in Singapore",
-    "description": "Find CREST community mental health outreach services in Singapore, including youth support, early detection, caregiver support and referrals.",
-    "intro": "Community mental health outreach services offering awareness, early detection, emotional support and links to care, including CREST support for young people and caregivers.",
+    "title": "CREST & CREST-Youth: Mental Health Support by Area",
+    "description": "Find CREST and CREST-Youth teams in Singapore by area. Browse contacts for early mental health support, caregiver help and referrals to further care.",
+    "intro": "Find Community Resource, Engagement and Support Teams (CREST) and CREST-Youth teams by area for early mental health support and links to care.",
     "social_title": "",
     "social_description": ""
   },
   "comit": {
     "slug": "comit",
-    "title": "COMIT mental health support in Singapore",
+    "title": "COMIT Singapore: What It Is, Who It Helps & How to Refer",
     "description": "Find Community Intervention Team (COMIT) services in Singapore for mental health assessment, counselling, case management and caregiver support.",
-    "intro": "Community Intervention Teams provide mental health assessment, counselling, therapy, case management and caregiver support, working with healthcare and community partners.",
-    "social_title": "",
-    "social_description": ""
-  },
-  "crest-youth": {
-    "slug": "crest-youth",
-    "title": "CREST-Youth mental health support in Singapore",
-    "description": "Find CREST-Youth and community youth mental health teams in Singapore, offering emotional support, counselling and help for young people and caregivers.",
-    "intro": "Youth mental health outreach teams offer a first stop for young people facing stress, emotional difficulties or mental health concerns, with support for their caregivers and links to further help.",
+    "intro": "Community Intervention Teams (COMIT) provide mental health assessment, counselling and case management, with support for caregivers. Check each team’s listing for referral contacts and whether it accepts referrals from GPs or other agencies.",
     "social_title": "",
     "social_description": ""
   },
   "healthcare": {
     "slug": "healthcare",
-    "title": "Healthcare services in Singapore",
-    "description": "Find hospital and polyclinic services in Singapore, with contact details and referral requirements for counsellors and social workers.",
-    "intro": "Hospital and polyclinic services in Singapore. Check each listing for the care available, appointment contacts and referral requirements.",
+    "title": "IMH Clinics, Hospitals & Polyclinics in Singapore",
+    "description": "Find IMH clinics including Clinic B, hospitals and polyclinics in Singapore. Check listings for appointment contacts, services and referral requirements.",
+    "intro": "Find Institute of Mental Health (IMH) clinics, including IMH Clinic B, as well as hospitals and polyclinics. Check listings for appointment contacts and referrals.",
     "social_title": "",
     "social_description": ""
   },
@@ -202,7 +194,7 @@
   "private-practice": {
     "slug": "private-practice",
     "title": "Private practice counselling in Singapore",
-    "description": "Find private counselling, psychotherapy and LGBTQ+ affirming therapy in Singapore, with contact details and appointment information.",
+    "description": "Find private counselling and psychotherapy in Singapore, including LGBTQ+ affirming providers. Check each practice for contacts and appointment options.",
     "intro": "Find private practices in Singapore offering counselling, psychotherapy and other support. Check listings for specialisations, appointment options and any available subsidies.",
     "social_title": "",
     "social_description": ""

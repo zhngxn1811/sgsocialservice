@@ -1,0 +1,32 @@
+export const resourceIndexMeta = {
+  title: "Social Service Resources in Singapore",
+  description: "Read guides to Singapore social services, referrals and counselling practice, and download a printable cheat sheet for planning your next referral.",
+};
+
+export const articleMeta = {
+  "counselling-practicum-singapore": ["Counselling Practicum in Singapore: What Sites Expect", "Preparing for counselling practicum in Singapore? Learn what placement sites look for, how to approach supervision and what to ask before you start."],
+  "counselling-young-people-mistakes": ["Counselling Young People: Common Mistakes for Interns", "Learn why trainee counsellors can lose trust with young clients by fixing too fast, staying too vague or leaning on technique, and what to try instead."],
+  "therapy-for-trainee-counsellors": ["Personal Therapy for Trainee Counsellors", "Explore why personal therapy matters in counsellor training, how it helps trainees notice their blind spots and what that means for work with clients."],
+  "counselling-placement-mistakes": ["Counselling Placement Mistakes: How to Respond", "Made a mistake during counselling placement? Use a reflection framework to examine what happened, bring it to supervision and decide what to do next."],
+  "free-counselling-singapore": ["Free and Low-Cost Counselling in Singapore", "Looking for affordable counselling in Singapore? Learn where to start, from national mindline and Family Service Centres to services for young people."],
+  "family-service-centre-singapore": ["How Family Service Centres Work in Singapore", "Learn what Family Service Centres do, who can approach one and how they differ from Social Service Offices and FAM@FSC. Find the directory for contacts."],
+  "palliative-hospice-care-singapore": ["Palliative and Hospice Care in Singapore: A Family Guide", "Compare home, day and inpatient hospice care in Singapore. Learn how referrals work and what families can ask when planning care for someone close."],
+  "caregiver-support-singapore": ["Caregiver Support in Singapore: Grants and Respite", "Caring for an older adult or someone with a disability in Singapore? Learn about caregiver grants, respite care and practical support for families."],
+  "financial-assistance-singapore": ["How Financial Assistance Works in Singapore", "Learn how ComCare and Social Service Offices help households in Singapore, what to expect when seeking financial help and where to turn for debt advice."],
+  "the-help-nobody-is-counting": ["How Singapore Measures Its Helping Professions", "Explore what Singapore measures about its helping professions, which parts of social service work are harder to count and how others can support it."],
+  "who-does-what-and-who-do-you-call": ["Social Worker, Counsellor or Psychologist in Singapore?", "Learn how social workers, counsellors and psychologists differ in Singapore, what each can help with and where to turn when you are unsure whom to call."],
+  "five-crises-at-once": ["What a Social Worker’s Caseload Looks Like", "Follow a social worker’s caseload when several people need help at once, and see how crises, referrals and paperwork compete for attention in practice."],
+  "passion-isnt-a-pay-plan": ["Pay and Retention in Singapore Social Services", "Explore how pay affects whether people can stay in Singapore’s social service sector, and why loving the work does not make the costs of staying disappear."],
+  "who-helps-the-helpers": ["Who Supports Singapore’s Helping Professionals?", "Explore the emotional cost of supporting people through difficult times and what supervision, therapy and support can mean for helping professionals."],
+  "what-you-can-do-on-monday": ["Practical Ways to Support Singapore Social Services", "Find practical ways to support Singapore’s social service sector this week, with ideas for people who want to help through their time, skills or giving."],
+  "the-long-road-to-a-counsellor": ["Why It Takes Time to See a Counsellor in Singapore", "Explore why a counselling appointment can take time in Singapore and what it takes to train and support the people who provide mental health care."],
+  "falling-between-schemes": ["When Families Fall Between Singapore Support Schemes", "Follow a family whose circumstances do not quite fit the criteria for help, and explore what gaps between support schemes can mean in everyday life."],
+  "working-and-caring": ["Balancing Work and Elder Care in Singapore", "Explore the choices people make when they hold down a job and care for an older family member, and the practical costs that working carers can face."],
+  "older-and-more-alone": ["Growing Older Alone in Singapore", "Read about growing older alone in Singapore and why social connection matters, with a look at isolation and people who help older adults stay connected."],
+  "the-twenty-minute-search": ["Finding the Right Social Service in Singapore", "Read why finding the right service can take longer than asking for help, and how clearer referral information can help people connect with support."],
+  "running-on-empty": ["Burnout and Compassion Fatigue in Helping Professions", "Learn how burnout, vicarious trauma and compassion fatigue affect people in helping roles, and why recognising the strain matters for their support."],
+  "the-power-of-boring-money": ["Why Regular Giving Matters to Social Services", "Explore why steady donations help social service organisations plan and sustain their work, even when regular giving draws less attention than big gifts."],
+  "your-day-job-donated": ["Skilled Volunteering for Social Service Organisations", "Learn how donating skills from your day job can help social service organisations, and why matching those skills to what an organisation needs matters."],
+  "hire-the-helper": ["Why Social Service Experience Belongs on a CV", "See what social service experience can tell a hiring manager about a candidate, and why the skills learned in helping roles deserve a place on a CV."],
+  "ask-the-helper-how-they-are": ["How to Check In With a Friend in a Helping Role", "Read how to check in with a friend who spends their working days caring for others, and why making room for an honest answer can make a difference."],
+};

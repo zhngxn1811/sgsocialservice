@@ -1,3 +1,5 @@
+import { breadcrumbs, iconLinks, siteSchema, jsonLd as pageJsonLd } from "./page-seo.mjs";
+import { fullTitle } from "../../scripts/seo.mjs";
 // The page for one job: /jobs/<id>. Built on request from the database by netlify/functions/job-page.mts.
 // Every piece of job text is escaped. Descriptions are plain text (see htmlToText), never portal HTML.
 import { experienceLabel, isVacancy, labelFor, salaryLabel, type JobRecord } from "./jobs.mjs";
@@ -41,9 +43,6 @@ const HEAD = (title: string, description: string, url: string, extra = "") => `<
 <link rel="stylesheet" href="/site.css">
 ${navigationAssets}
 <link rel="stylesheet" href="/jobs/jobs.css">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#18262B" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#E6ECEA" media="(prefers-color-scheme: dark)">
@@ -53,6 +52,8 @@ ${navigationAssets}
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_SG">
 <link rel="canonical" href="${esc(url)}">
+${iconLinks}
+${pageJsonLd(siteSchema(new URL(url).origin))}
 <meta property="og:url" content="${esc(url)}">
 ${extra}
 <link rel="stylesheet" href="/theme.css">
@@ -68,18 +69,62 @@ const FOOT = `<footer><div class="wrap">SG Social Services is an independent, vo
 </body>
 </html>`;
 
-export function renderJobPage(job: JobRecord, base: string, today: string): { status: number; html: string } {
-  const url = `${base}/jobs/${job.id}`;
+function shorten(value: string, max: number) {
+  if (value.length <= max) return value;
+  const start = value.slice(0, max - 1);
+  const breakAt = start.lastIndexOf(" ");
+  return (breakAt >= max - 12 ? start.slice(0, breakAt) : start) + "…";
+}
+
+type SearchJob = Pick<JobRecord, "id" | "title" | "org" | "summary" | "application_action">;
+
+function baseJobMeta(job: SearchJob) {
+  const role = `${job.title} at ${job.org}`.replace(/\s+/g, " ").trim();
+  const title = fullTitle(shorten(role, 60));
+  const summary = job.summary.trim().replace(/\s+/g, " ");
+  const action = job.application_action === "register" ? "how to register"
+    : job.application_action === "check-window" ? "where to check application dates" : "how to apply";
+  const introduction = shorten(role, 88);
+  const details = `Read the Singapore listing for details, requirements and ${action}.`;
+  const description = shorten(`${introduction} — ${details} ${summary}`.trim(), 155);
+  return { title, description };
+}
+
+export function jobSearchMeta(job: SearchJob, peers: SearchJob[] = []) {
+  const meta = baseJobMeta(job);
+  const key = (value: string) => value.toLowerCase();
+  let sharedTitle = false;
+  let sharedDescription = false;
+  for (const other of peers) {
+    if (other.id === job.id) continue;
+    const candidate = baseJobMeta(other);
+    sharedTitle ||= key(candidate.title) === key(meta.title);
+    sharedDescription ||= key(candidate.description) === key(meta.description);
+    if (sharedTitle && sharedDescription) break;
+  }
+  // Some employers publish separate listings with the same role, employer and summary.
+  // Show their existing listing references only when needed to distinguish the search results.
+  const reference = job.id.split("-").at(-1) || job.id;
+  const titleSuffix = ` | ${reference}`;
+  const descriptionSuffix = ` Ref ${reference}.`;
+  return {
+    title: sharedTitle ? shorten(meta.title.split(" | SG Social Services")[0], 60 - titleSuffix.length) + titleSuffix : meta.title,
+    description: sharedDescription ? shorten(meta.description, 155 - descriptionSuffix.length) + descriptionSuffix : meta.description,
+  };
+}
+
+export function renderJobPage(job: JobRecord, base: string, today: string, peers: SearchJob[] = []): { status: number; html: string } {
+  const url = `${base}/jobs/${encodeURIComponent(job.id)}/`;
   const open = job.status === "open" && (!job.closes_at || job.closes_at >= today);
-  const title = `${job.title} at ${job.org} | SG Social Services Jobs`;
-  const desc = job.summary || `${job.title} at ${job.org}, Singapore.`;
+  const { title, description: desc } = jobSearchMeta(job, peers);
+  const crumbs = pageJsonLd(breadcrumbs(base, ["Jobs", "/jobs/"], [job.title, `/jobs/${encodeURIComponent(job.id)}/`]));
   const salary = salaryLabel(job);
   const vacancy = isVacancy(job);
 
   if (!open) {
     return {
       status: 410,
-      html: HEAD(title, desc, url, '<meta name="robots" content="noindex">') + `<main class="wrap job-page">
+      html: HEAD(title, desc, url, crumbs + '<meta name="robots" content="noindex">') + `<main class="wrap job-page">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/jobs/">Jobs board</a> <span aria-hidden="true">›</span> <span aria-current="page">${esc(job.title)}</span></nav>
   <h1>${esc(job.title)}</h1>
   <p class="job-org">${esc(job.org)}</p>
@@ -130,7 +175,7 @@ export function renderJobPage(job: JobRecord, base: string, today: string): { st
     : emailApplication ? "Apply by email" : job.source === "submission" ? "Open application page"
     : /^Indeed\b/.test(job.source_name) ? "Apply on Indeed"
     : job.source === "mycareersfuture" ? "Apply on MyCareersFuture" : `Apply${job.source_name ? ` on ${job.source_name}` : ""}`;
-  const html = HEAD(title, desc, url, vacancy ? jsonLd(ld) : "") + `<main class="wrap job-page">
+  const html = HEAD(title, desc, url, crumbs + (vacancy ? jsonLd(ld) : "")) + `<main class="wrap job-page">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/jobs/">Jobs board</a> <span aria-hidden="true">›</span> <span aria-current="page">${esc(job.title)}</span></nav>
   <div class="job-head">
     <div>

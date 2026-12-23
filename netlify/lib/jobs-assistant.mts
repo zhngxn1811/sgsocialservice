@@ -128,7 +128,7 @@ export function jobLine(j: AssistantJob, i: number, base?: string): string {
     ...(j.skills.length ? [`skills: ${j.skills.slice(0, 8).join(", ")}`] : []),
     `summary: ${j.summary.replace(/\s+/g, " ")}`,
     ...(requirements ? [`listed requirements: ${requirements.length > 1500 ? `${requirements.slice(0, 1500)}… (see original listing)` : requirements}`] : []),
-    ...(base === undefined ? [] : [`job page: ${j.external_listing ? j.apply_url : `${base}/jobs/${j.id}`}`, `apply: ${j.apply_url}`]),
+    ...(base === undefined ? [] : [`job page: ${j.external_listing ? j.apply_url : `${base}/jobs/${j.id}/`}`, `apply: ${j.apply_url}`]),
   ].join(" | ");
 }
 

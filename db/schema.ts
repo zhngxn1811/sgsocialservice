@@ -29,6 +29,11 @@ export const hiddenTrainingCourses = pgTable('hidden_training_courses', {
   id: text('id').primaryKey(),
 });
 
+export const trainingDirectoryFreshness = pgTable('training_directory_freshness', {
+  id: boolean('id').primaryKey().default(true),
+  changed_at: timestamp('changed_at', { withTimezone: true, mode: 'string' }).notNull(),
+}, table => [check('training_directory_freshness_singleton', sql`${table.id}`)]);
+
 export const submissions = pgTable('submissions', {
   id: text('id').primaryKey(),
   created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().defaultNow(),

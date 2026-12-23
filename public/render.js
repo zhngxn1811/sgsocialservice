@@ -65,7 +65,7 @@
     return `<dt>${label}</dt><dd>${detail}</dd>`;
   }
 
-  function card(s) {
+  function card(s, { contactFirst = false } = {}) {
     const description = (s.desc || '').trim().split(/\r?\n[^\S\r\n]*\r?\n/)
       .map(paragraph => paragraph.trim()).filter(Boolean)
       .map(paragraph => `<p>${esc(paragraph).replace(/\r?\n/g, '<br>')}</p>`).join('');
@@ -74,9 +74,10 @@
     const contacts = address + (s.other || "").split(/;\s*/).filter(Boolean).map(contactRow).join("");
     const web = s.web ? website(s.web, s.web.replace(/^https?:\/\//, "")) : "";
     const webLinks = [web, ...(s.links || []).map(link => website(link.url, link.label))].filter(Boolean).join('<br>');
+    const details = `<dl class="contact">${s.phone ? `<dt>Call</dt><dd class="mono">${numbers(s.phone, 'Call')}</dd>` : ""}${contacts}${webLinks ? `<dt>Website</dt><dd>${webLinks}</dd>` : ''}</dl>`;
     return `<article class="card${s.cats.includes("crisis") ? " crisis-card" : ""}">
-    <h3>${esc(s.name)}</h3><p class="org">${esc(s.org)}</p>${description}<div class="tags">${tags}</div>
-    <dl class="contact">${s.phone ? `<dt>Call</dt><dd class="mono">${numbers(s.phone, 'Call')}</dd>` : ""}${contacts}${webLinks ? `<dt>Website</dt><dd>${webLinks}</dd>` : ''}</dl>
+    <h3>${esc(s.name)}</h3><p class="org">${esc(s.org)}</p>
+    ${contactFirst ? `<div class="tags">${tags}</div>${details}${description}` : `${description}<div class="tags">${tags}</div>${details}`}
     <div class="foot"><span></span><button class="linkbtn" type="button" data-report="${esc(s.id)}">Report an update</button></div></article>`;
   }
 

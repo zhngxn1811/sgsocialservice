@@ -143,7 +143,7 @@ On every deploy, Netlify runs `scripts/build.mjs`, which copies `public/` into `
 - **Structured data** (JSON-LD) describing the site, each issue page and its services.
 - **Icons**: favicon, iPhone home-screen icon and `site.webmanifest`, so "Add to Home Screen" looks like an app.
 
-Links in the sitemap and share tags use your site's main address, which Netlify supplies automatically (your custom domain once it's set as primary). To override it, set a `SITE_URL` environment variable.
+Sitemap links, share tags and canonical URLs use the primary address, `https://sgsocialservices.app/`.
 
 ### Editing search and preview text (Pages CMS)
 
