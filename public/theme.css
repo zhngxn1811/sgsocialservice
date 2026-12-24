@@ -58,10 +58,6 @@
 .theme-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 
 .donation-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 24px;
   box-sizing: border-box;
   width: min(calc(100% - 32px), 920px);
   margin: 36px auto;
@@ -100,28 +96,3 @@
 }
 .donation-panel .donation-button:hover { text-decoration: underline; }
 .donation-button:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
-.donation-goals {
-  padding: 16px;
-  border-radius: 8px;
-  background: var(--teal-soft);
-}
-.donation-goals strong { color: var(--ink); }
-.donation-campaign progress {
-  display: block;
-  width: 100%;
-  height: 12px;
-  margin: 8px 0 6px;
-  accent-color: var(--teal);
-}
-.donation-panel .donation-app {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 12px;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-}
-@media (max-width: 640px) {
-  .donation-panel { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-}
