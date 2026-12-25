@@ -4,7 +4,7 @@ import { desc } from "drizzle-orm";
 import { getDb } from "../../db/index.js";
 import { referralLeads } from "../../db/schema.js";
 
-const documentUrl = "https://drive.google.com/file/d/1BHwwaHHboNK1haEPToPSjYvXkHZBrxTs/view?usp=sharing";
+const documentUrl = "https://drive.google.com/file/d/1RwlYdXcanSirlSCiRuQIDFlR9BUYQMnO/view?usp=sharing";
 const pageSize = 50;
 const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
 const json = (status: number, body: unknown) => Response.json(body, { status, headers });

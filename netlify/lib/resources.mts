@@ -121,7 +121,7 @@ export function renderResourceIndex(posts: ResourceCard[], base: string) {
     <section class="resources-download" aria-labelledby="download-title">
       <div><p class="eyebrow">Free printable PDF</p><h2 id="download-title">The Singapore Referral Cheat Sheet</h2>
         <p>A quick reference to keep handy when planning social service referrals in Singapore.</p></div>
-      <a class="btn teal" href="/referral-cheat-sheet">Get the cheat sheet <span aria-hidden="true">→</span></a>
+      <a class="btn teal" href="https://drive.google.com/file/d/1RwlYdXcanSirlSCiRuQIDFlR9BUYQMnO/view?usp=sharing">Get the cheat sheet <span aria-hidden="true">→</span></a>
     </section>
     ${featured ? `<section class="resources-feature" aria-labelledby="feature-title">
       <div class="resources-feature-label"><span class="eyebrow">Start here</span><span class="resources-feature-mark" aria-hidden="true">↘</span></div>
