@@ -49,8 +49,16 @@ test('structured data lets search engines show the job until it closes', () => {
   assert.equal(ld.validThrough, '2026-12-19T23:59:59+08:00');
   assert.deepEqual(ld.employmentType, ['FULL_TIME']);
   assert.equal(ld.jobLocation.address.addressCountry, 'SG');
+  assert.equal(ld.jobLocation.address.addressRegion, 'Singapore');
+  assert.equal(ld.experienceRequirements.monthsOfExperience, 24);
   assert.equal(ld.baseSalary.value.unitText, 'MONTH');
   assert.equal(ld.hiringOrganization.name, 'New Hope Community Services Limited');
+});
+
+test('structured data omits monthsOfExperience when no experience is required', () => {
+  const { html } = renderJobPage(job({ min_years: 0 }), BASE, '2026-11-24');
+  assert.match(html, /"@type":"JobPosting"/);
+  assert.doesNotMatch(html, /monthsOfExperience/);
 });
 
 test('pay per session is shown to readers but not given to search engines as monthly pay', () => {

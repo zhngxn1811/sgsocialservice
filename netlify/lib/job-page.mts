@@ -158,13 +158,13 @@ export function renderJobPage(job: JobRecord, base: string, today: string, peers
     datePosted: job.posted_at || today,
     ...(job.closes_at && !job.closing_date_estimated ? { validThrough: `${job.closes_at}T23:59:59+08:00` } : {}),
     hiringOrganization: { "@type": "Organization", name: job.org },
-    jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: "Singapore", addressCountry: "SG" } },
+    jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: "Singapore", addressRegion: "Singapore", addressCountry: "SG" } },
     ...(employmentTypes(job.employment_type).length ? { employmentType: employmentTypes(job.employment_type) } : {}),
     // schema.org has no unit for pay per session or visit, so leave it out rather than call it monthly.
     ...((job.salary_min || job.salary_max) && !/session|visit/i.test(job.salary_type) ? {
       baseSalary: { "@type": "MonetaryAmount", currency: "SGD", value: { "@type": "QuantitativeValue", ...(job.salary_min ? { minValue: job.salary_min } : {}), ...(job.salary_max ? { maxValue: job.salary_max } : {}), unitText: /year|annual/i.test(job.salary_type) ? "YEAR" : /hour/i.test(job.salary_type) ? "HOUR" : "MONTH" } },
     } : {}),
-    ...(job.min_years !== null ? { experienceRequirements: { "@type": "OccupationalExperienceRequirements", monthsOfExperience: job.min_years * 12 } } : {}),
+    ...(job.min_years !== null && Number.isFinite(job.min_years) && job.min_years > 0 ? { experienceRequirements: { "@type": "OccupationalExperienceRequirements", monthsOfExperience: job.min_years * 12 } } : {}),
     url,
   };
 
