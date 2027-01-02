@@ -33,7 +33,7 @@ test('service directory has every listing in its HTML, before any JavaScript run
   assert.equal(jsonLdBlocks(html)[0]['@type'], 'CollectionPage');
 });
 
-test('landing page has crawlable counts, help links, and a donation call to action', async () => {
+test('landing page has crawlable counts, help links, and Tandem Labs branding', async () => {
   const { read, result } = await buildInto();
   const home = await read('index.html');
   const training = JSON.parse(await readFile(path.join(ROOT, 'public/training/courses.json'), 'utf8'));
@@ -47,7 +47,8 @@ test('landing page has crawlable counts, help links, and a donation call to acti
   assert.match(home, /<section class="home-hero"[\s\S]*?<form id="referral-signup" action="\/api\/referral-leads" method="post"/);
   assert.ok(home.includes('<script src="/referral-signup.js" type="module"></script>'));
   assert.doesNotMatch(home, /home-assistant|drive\.google\.com\/file/);
-  assert.match(home, /href="https:\/\/buymeacoffee\.com\/sgsocialservices">Support us/);
+  assert.doesNotMatch(home, /buymeacoffee|donations\.js|>Support us|>Home<\/a>/i);
+  assert.match(home, /class="platform-partner" href="https:\/\/wearetandemlabs\.com"/);
   assert.ok(!home.includes('<!-- build:'));
   assert.equal(jsonLdBlocks(home)[0]['@graph'][0]['@type'], 'WebSite');
 });
